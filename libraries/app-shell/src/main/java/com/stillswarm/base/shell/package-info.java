@@ -1,2 +1,2 @@
-/** Root UI scaffold and future lifecycle-scoped navigation/snackbar coordination. */
+/** Root UI scaffold, lifecycle-scoped navigation handler, and shared Settings/About pages. */
 package com.stillswarm.base.shell;

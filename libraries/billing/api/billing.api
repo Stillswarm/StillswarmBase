@@ -1,0 +1,104 @@
+public enum com.stillswarm.base.billing.CheckoutState {
+	public static final field com.stillswarm.base.billing.CheckoutState AwaitingResult
+	public static final field com.stillswarm.base.billing.CheckoutState Cancelled
+	public static final field com.stillswarm.base.billing.CheckoutState Failed
+	public static final field com.stillswarm.base.billing.CheckoutState Idle
+	public static final field com.stillswarm.base.billing.CheckoutState Pending
+	public static final field com.stillswarm.base.billing.CheckoutState Preparing
+	public static final field com.stillswarm.base.billing.CheckoutState Purchased
+	public static fun getEntries(): kotlin.enums.EnumEntries
+	public static fun valueOf(java.lang.String): com.stillswarm.base.billing.CheckoutState
+	public static fun values(): com.stillswarm.base.billing.CheckoutState[]
+}
+
+public final class com.stillswarm.base.billing.BillingProduct {
+	public constructor (java.lang.String, java.lang.String, java.lang.String)
+	public final fun component1(): java.lang.String
+	public final fun component2(): java.lang.String
+	public final fun component3(): java.lang.String
+	public final fun copy(java.lang.String, java.lang.String, java.lang.String): com.stillswarm.base.billing.BillingProduct
+	public final fun getFormattedPrice(): java.lang.String
+	public final fun getId(): java.lang.String
+	public final fun getTitle(): java.lang.String
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.billing.BillingSession : com.stillswarm.base.billing.Billing {
+	public constructor (java.util.Set, com.stillswarm.base.billing.BillingBackend, com.stillswarm.base.billing.PurchaseVerifier, com.stillswarm.base.billing.EntitlementCache, long)
+	public final fun checkoutChanged(com.stillswarm.base.billing.CheckoutState): void
+	public final fun reportFailure(java.lang.String): void
+	public fun getState(): kotlinx.coroutines.flow.StateFlow
+	public fun refresh(kotlin.coroutines.Continuation): java.lang.Object
+}
+
+public final class com.stillswarm.base.billing.BillingState {
+	public constructor ()
+	public constructor (java.util.List, java.util.Set, java.util.Set, boolean, boolean, com.stillswarm.base.billing.CheckoutState, java.lang.String)
+	public final fun component1(): java.util.List
+	public final fun component2(): java.util.Set
+	public final fun component3(): java.util.Set
+	public final fun component4(): boolean
+	public final fun component5(): boolean
+	public final fun component6(): com.stillswarm.base.billing.CheckoutState
+	public final fun component7(): java.lang.String
+	public final fun copy(java.util.List, java.util.Set, java.util.Set, boolean, boolean, com.stillswarm.base.billing.CheckoutState, java.lang.String): com.stillswarm.base.billing.BillingState
+	public final fun getCheckout(): com.stillswarm.base.billing.CheckoutState
+	public final fun getError(): java.lang.String
+	public final fun getLoading(): boolean
+	public final fun getOwnedProductIds(): java.util.Set
+	public final fun getPendingProductIds(): java.util.Set
+	public final fun getProducts(): java.util.List
+	public final fun getReconciled(): boolean
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.billing.OwnedPurchase {
+	public constructor (java.lang.String, java.util.Set, boolean, boolean, java.lang.String, java.lang.String)
+	public final fun component1(): java.lang.String
+	public final fun component2(): java.util.Set
+	public final fun component3(): boolean
+	public final fun component4(): boolean
+	public final fun component5(): java.lang.String
+	public final fun component6(): java.lang.String
+	public final fun copy(java.lang.String, java.util.Set, boolean, boolean, java.lang.String, java.lang.String): com.stillswarm.base.billing.OwnedPurchase
+	public final fun getAcknowledged(): boolean
+	public final fun getOriginalJson(): java.lang.String
+	public final fun getPending(): boolean
+	public final fun getProductIds(): java.util.Set
+	public final fun getSignature(): java.lang.String
+	public final fun getToken(): java.lang.String
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.billing.PreferenceEntitlementCache : com.stillswarm.base.billing.EntitlementCache {
+	public constructor (com.stillswarm.base.storage.PreferenceStore, java.lang.String)
+	public fun read(kotlin.coroutines.Continuation): java.lang.Object
+	public fun write(java.util.Set, kotlin.coroutines.Continuation): java.lang.Object
+}
+
+public interface com.stillswarm.base.billing.Billing {
+	public abstract fun getState(): kotlinx.coroutines.flow.StateFlow
+	public abstract fun refresh(kotlin.coroutines.Continuation): java.lang.Object
+}
+
+public interface com.stillswarm.base.billing.BillingBackend {
+	public abstract fun acknowledge(java.lang.String, kotlin.coroutines.Continuation): java.lang.Object
+	public abstract fun products(kotlin.coroutines.Continuation): java.lang.Object
+	public abstract fun purchases(kotlin.coroutines.Continuation): java.lang.Object
+}
+
+public interface com.stillswarm.base.billing.EntitlementCache {
+	public abstract fun read(kotlin.coroutines.Continuation): java.lang.Object
+	public abstract fun write(java.util.Set, kotlin.coroutines.Continuation): java.lang.Object
+}
+
+public interface com.stillswarm.base.billing.PurchaseVerifier {
+	public abstract fun verify(com.stillswarm.base.billing.OwnedPurchase, kotlin.coroutines.Continuation): java.lang.Object
+}
+

@@ -8,6 +8,14 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.androidx.baselineprofile)
+    id("stillswarm.detekt")
+}
+
+val localGoogleServices = file("google-services.json")
+val ciGoogleServices = file("google-services.ci.json")
+if (!localGoogleServices.exists() && ciGoogleServices.exists()) {
+    ciGoogleServices.copyTo(localGoogleServices, overwrite = false)
 }
 
 val billingProperties = Properties().apply {
@@ -82,6 +90,8 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baseline-profile"))
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

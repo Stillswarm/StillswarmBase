@@ -55,10 +55,9 @@ and app-colour toggles across launches and reports persistence failures.
 using the same preference adapter. Real DataStore unit tests cover disk persistence,
 concurrency, rollback, observation, and failure propagation.
 
-Future `:config` can depend on this module to persist overrides and accepted remote
-snapshots. Validation, precedence, fetch timing, and session activation remain in
-`:config`; that integration is not implemented yet. Use one transaction (or one
-serialized value) per config snapshot, not independent writes for each key.
+`:libraries:config` depends on this module to persist overrides and accepted remote
+snapshots. Validation, precedence, fetch timing, and session activation live in
+`:libraries:config`, using one serialized JSON preference value per snapshot.
 
 Room, credentials/encryption, attachments, backup/export/import, and blanket data
 clearing are outside this implementation. Android backup policy remains app-owned.

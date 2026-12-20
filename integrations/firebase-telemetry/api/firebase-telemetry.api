@@ -1,0 +1,12 @@
+public final class com.stillswarm.base.firebase.telemetry.FirebaseTelemetry : com.stillswarm.base.telemetry.Telemetry {
+	public constructor (com.google.firebase.analytics.FirebaseAnalytics, com.google.firebase.crashlytics.FirebaseCrashlytics, boolean, boolean, kotlin.jvm.functions.Function1)
+	public fun breadcrumb(java.lang.String): void
+	public fun getAnalyticsEnabled(): boolean
+	public fun getCrashReportingEnabled(): boolean
+	public fun recordException(java.lang.Throwable): void
+	public fun screen(java.lang.String): void
+	public fun setAnalyticsEnabled(boolean): void
+	public fun setCrashReportingEnabled(boolean): void
+	public fun track(com.stillswarm.base.telemetry.TelemetryEvent): void
+}
+

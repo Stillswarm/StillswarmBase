@@ -21,3 +21,4 @@ local.properties
 
 # Firebase Android app configuration is supplied locally or by CI.
 **/google-services.json
+**/__pycache__/

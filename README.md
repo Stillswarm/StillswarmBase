@@ -8,17 +8,19 @@ All library modules have Android build files, namespaces, manifests, resources, 
 
 The existing `app` scaffold was moved to `demo-app`, preserving its application ID, resources, and tests. The missing launcher activity was supplied.
 
-## Build
+## Build & CI
 
-Use the Android Studio bundled JDK and the installed SDK matching the existing project (compile/target 37, min 24). AGP provides built-in Kotlin support; do not add the legacy Kotlin Android plugin.
+Use the Android Studio bundled JDK (or JDK 21) and Android SDK 37 (compile/target 37, min 24). AGP provides built-in Kotlin support; do not add the legacy Kotlin Android plugin.
 
 ```sh
+python3 scripts/sitr.py          # Incremental Detekt + ABI check + unit tests + release lint
 ./gradlew assembleDebug
 ./gradlew testDebugUnitTest
+./gradlew detekt
 ./gradlew publishAllPublicationsToVerificationRepository
 ```
 
-The last command publishes libraries locally to `build/maven-repository` for verification. `publishToMavenLocal` is also available. GitHub Packages publication and release-tag automation are configured; see [PUBLISHING.md](PUBLISHING.md).
+`publishAllPublicationsToVerificationRepository` stages libraries locally to `build/maven-repository` for standalone consumer verification (`scripts/verify-maven-consumer.sh`). `publishToMavenLocal` is also available. Branch CI (`ci.yml`), consumer Baseline Profiles (`:baseline-profile`), and Option A manual releases (`release.yml`) are documented in [docs/CI_AND_RELEASE.md](docs/CI_AND_RELEASE.md) and [PUBLISHING.md](PUBLISHING.md).
 
 ## Modules
 

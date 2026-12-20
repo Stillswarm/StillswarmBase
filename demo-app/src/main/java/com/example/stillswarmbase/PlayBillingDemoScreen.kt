@@ -61,7 +61,8 @@ internal fun PlayBillingDemoScreen(onBack: () -> Unit) {
                             )
                             Text(
                                 text =
-                                    "Add billing.productId and billing.publicKey to local.properties, then rebuild. See integrations/play-billing/README.md for setup."
+                                    "Add billing.productId and billing.publicKey to local.properties, " +
+                                        "then rebuild. See integrations/play-billing/README.md for setup."
                             )
                         } else {
                             val state by billing.state.collectAsStateWithLifecycle()

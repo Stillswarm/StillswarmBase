@@ -1,0 +1,132 @@
+public final class com.stillswarm.base.navigation.DeepLinkHandler {
+	public constructor (com.stillswarm.base.navigation.DeepLinkResolver, com.stillswarm.base.navigation.Navigator, com.stillswarm.base.navigation.Destination)
+	public final fun handle(android.content.Intent): com.stillswarm.base.navigation.DeepLinkResult
+}
+
+public final class com.stillswarm.base.navigation.DeepLinkOrigin {
+	public constructor (java.lang.String, java.lang.String, int)
+	public final fun component1(): java.lang.String
+	public final fun component2(): java.lang.String
+	public final fun component3(): int
+	public final fun copy(java.lang.String, java.lang.String, int): com.stillswarm.base.navigation.DeepLinkOrigin
+	public final fun getHost(): java.lang.String
+	public final fun getPort(): int
+	public final fun getScheme(): java.lang.String
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.navigation.DeepLinkResult$Invalid : com.stillswarm.base.navigation.DeepLinkResult {
+	public constructor (java.lang.String)
+	public final fun component1(): java.lang.String
+	public final fun copy(java.lang.String): com.stillswarm.base.navigation.DeepLinkResult$Invalid
+	public final fun getReason(): java.lang.String
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.navigation.DeepLinkResult$Resolved : com.stillswarm.base.navigation.DeepLinkResult {
+	public constructor (com.stillswarm.base.navigation.Destination)
+	public final fun component1(): com.stillswarm.base.navigation.Destination
+	public final fun copy(com.stillswarm.base.navigation.Destination): com.stillswarm.base.navigation.DeepLinkResult$Resolved
+	public final fun getDestination(): com.stillswarm.base.navigation.Destination
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.navigation.DeepLinkResult$Unsupported : com.stillswarm.base.navigation.DeepLinkResult {
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+	public static final field com.stillswarm.base.navigation.DeepLinkResult$Unsupported INSTANCE
+}
+
+public final class com.stillswarm.base.navigation.NavigationCoordinator : androidx.lifecycle.ViewModel, com.stillswarm.base.navigation.Navigator {
+	protected fun onCleared(): void
+	public constructor ()
+	public final fun getRequests(): kotlinx.coroutines.flow.Flow
+	public fun back(): void
+	public fun navigate(com.stillswarm.base.navigation.Destination): void
+	public fun openDeepLink(com.stillswarm.base.navigation.Destination, com.stillswarm.base.navigation.Destination): void
+	public fun replace(com.stillswarm.base.navigation.Destination): void
+	public fun resetTo(com.stillswarm.base.navigation.Destination): void
+}
+
+public final class com.stillswarm.base.navigation.NavigationRequest$Back : com.stillswarm.base.navigation.NavigationRequest {
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+	public static final field com.stillswarm.base.navigation.NavigationRequest$Back INSTANCE
+}
+
+public final class com.stillswarm.base.navigation.NavigationRequest$Navigate : com.stillswarm.base.navigation.NavigationRequest {
+	public constructor (com.stillswarm.base.navigation.Destination)
+	public final fun component1(): com.stillswarm.base.navigation.Destination
+	public final fun copy(com.stillswarm.base.navigation.Destination): com.stillswarm.base.navigation.NavigationRequest$Navigate
+	public final fun getDestination(): com.stillswarm.base.navigation.Destination
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.navigation.NavigationRequest$OpenDeepLink : com.stillswarm.base.navigation.NavigationRequest {
+	public constructor (com.stillswarm.base.navigation.Destination, com.stillswarm.base.navigation.Destination)
+	public final fun component1(): com.stillswarm.base.navigation.Destination
+	public final fun component2(): com.stillswarm.base.navigation.Destination
+	public final fun copy(com.stillswarm.base.navigation.Destination, com.stillswarm.base.navigation.Destination): com.stillswarm.base.navigation.NavigationRequest$OpenDeepLink
+	public final fun getDestination(): com.stillswarm.base.navigation.Destination
+	public final fun getRoot(): com.stillswarm.base.navigation.Destination
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.navigation.NavigationRequest$Replace : com.stillswarm.base.navigation.NavigationRequest {
+	public constructor (com.stillswarm.base.navigation.Destination)
+	public final fun component1(): com.stillswarm.base.navigation.Destination
+	public final fun copy(com.stillswarm.base.navigation.Destination): com.stillswarm.base.navigation.NavigationRequest$Replace
+	public final fun getDestination(): com.stillswarm.base.navigation.Destination
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.navigation.NavigationRequest$ResetTo : com.stillswarm.base.navigation.NavigationRequest {
+	public constructor (com.stillswarm.base.navigation.Destination)
+	public final fun component1(): com.stillswarm.base.navigation.Destination
+	public final fun copy(com.stillswarm.base.navigation.Destination): com.stillswarm.base.navigation.NavigationRequest$ResetTo
+	public final fun getDestination(): com.stillswarm.base.navigation.Destination
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.navigation.ValidatingDeepLinkResolver : com.stillswarm.base.navigation.DeepLinkResolver {
+	public constructor (java.util.Set, kotlin.jvm.functions.Function1)
+	public fun resolve(java.lang.String): com.stillswarm.base.navigation.DeepLinkResult
+}
+
+public interface com.stillswarm.base.navigation.DeepLinkResolver {
+	public abstract fun resolve(java.lang.String): com.stillswarm.base.navigation.DeepLinkResult
+}
+
+public interface com.stillswarm.base.navigation.DeepLinkResult {
+}
+
+public interface com.stillswarm.base.navigation.Destination {
+}
+
+public interface com.stillswarm.base.navigation.NavigationRequest {
+}
+
+public interface com.stillswarm.base.navigation.Navigator {
+	public abstract fun back(): void
+	public abstract fun navigate(com.stillswarm.base.navigation.Destination): void
+	public abstract fun openDeepLink(com.stillswarm.base.navigation.Destination, com.stillswarm.base.navigation.Destination): void
+	public abstract fun replace(com.stillswarm.base.navigation.Destination): void
+	public abstract fun resetTo(com.stillswarm.base.navigation.Destination): void
+}
+

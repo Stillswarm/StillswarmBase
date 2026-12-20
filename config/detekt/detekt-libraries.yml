@@ -1,0 +1,12 @@
+style:
+  ForbiddenImport:
+    active: true
+    imports:
+      - value: 'com.google.firebase.*'
+        reason: 'Core :libraries:* modules must remain vendor-independent; use :integrations:*.'
+      - value: 'com.android.billingclient.*'
+        reason: 'Core :libraries:* modules must remain vendor-independent; use :integrations:play-billing.'
+      - value: 'com.google.android.gms.*'
+        reason: 'Core :libraries:* modules must remain vendor-independent; use :integrations:*.'
+      - value: 'android.content.SharedPreferences'
+        reason: 'Use :libraries:storage DataStore PreferenceStore instead of legacy SharedPreferences.'

@@ -1,2 +1,2 @@
-/** Local unit tests for Optional Firebase Remote Config adapter; SDK wiring is deferred. */
+/** Local unit tests for the Firebase Remote Config adapter. */
 package com.stillswarm.base.firebase.config;

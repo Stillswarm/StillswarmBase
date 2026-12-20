@@ -1,0 +1,14 @@
+public final class com.stillswarm.base.play.billing.LocalSignatureVerifier : com.stillswarm.base.billing.PurchaseVerifier {
+	public constructor (java.lang.String, java.lang.String)
+	public fun verify(com.stillswarm.base.billing.OwnedPurchase, kotlin.coroutines.Continuation): java.lang.Object
+}
+
+public final class com.stillswarm.base.play.billing.PlayBilling : com.stillswarm.base.billing.Billing, java.lang.AutoCloseable {
+	public constructor (android.content.Context, java.util.Set, com.stillswarm.base.billing.PurchaseVerifier, com.stillswarm.base.billing.EntitlementCache)
+	public final fun onResume(kotlin.coroutines.Continuation): java.lang.Object
+	public final fun purchase(android.app.Activity, java.lang.String, kotlin.coroutines.Continuation): java.lang.Object
+	public fun close(): void
+	public fun getState(): kotlinx.coroutines.flow.StateFlow
+	public fun refresh(kotlin.coroutines.Continuation): java.lang.Object
+}
+

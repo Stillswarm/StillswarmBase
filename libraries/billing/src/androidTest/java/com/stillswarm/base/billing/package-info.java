@@ -1,2 +1,2 @@
-/** Device integration tests for Purchase and entitlement infrastructure; implementation is not yet provided. */
+/** Device integration tests for store-independent lifetime purchase and entitlement infrastructure. */
 package com.stillswarm.base.billing;

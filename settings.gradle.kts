@@ -40,3 +40,4 @@ include(":demo-app")
 include(":starter-template")
 
 include(":integrations:play-billing")
+include(":baseline-profile")

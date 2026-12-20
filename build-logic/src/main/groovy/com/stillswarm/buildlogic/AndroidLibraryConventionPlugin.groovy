@@ -10,6 +10,7 @@ import org.gradle.api.artifacts.repositories.PasswordCredentials
 class AndroidLibraryConventionPlugin implements Plugin<Project> {
     void apply(Project project) {
         project.pluginManager.apply('maven-publish')
+        project.pluginManager.apply('stillswarm.detekt')
         project.group = project.providers.gradleProperty('foundationGroup').get()
         project.version = project.providers.gradleProperty('foundationVersion').get()
 
@@ -27,6 +28,28 @@ class AndroidLibraryConventionPlugin implements Plugin<Project> {
             }
             android.publishing {
                 singleVariant('release') { withSourcesJar() }
+            }
+
+            def androidComponents = project.extensions.getByName('androidComponents')
+            def apiFile = project.layout.projectDirectory.file("api/${project.name}.api")
+            def singleArtifactAar = androidComponents.getClass().classLoader
+                .loadClass('com.android.build.api.artifact.SingleArtifact$AAR')
+                .INSTANCE
+            androidComponents.onVariants(androidComponents.selector().withBuildType('release')) { variant ->
+                def aarProvider = variant.artifacts.get(singleArtifactAar)
+                project.tasks.register('apiDump', AbiDumpTask) { task ->
+                    task.group = 'verification'
+                    task.description = 'Writes the public ABI snapshot for this library module.'
+                    task.aarFile.set(aarProvider)
+                    task.apiFile.set(apiFile)
+                }
+                project.tasks.register('apiCheck', AbiCheckTask) { task ->
+                    task.group = 'verification'
+                    task.description = 'Verifies the release AAR public ABI matches the tracked api/*.api snapshot.'
+                    task.aarFile.set(aarProvider)
+                    task.apiFile.set(apiFile)
+                    task.modulePath.set(project.path)
+                }
             }
             project.afterEvaluate {
                 project.extensions.getByName('publishing').publications.create('release', MavenPublication) {

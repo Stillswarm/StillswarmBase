@@ -1,0 +1,45 @@
+public final class com.stillswarm.base.storage.DataStorePreferenceStore : com.stillswarm.base.storage.PreferenceStore {
+	public constructor (androidx.datastore.core.DataStore)
+	public fun edit(kotlin.jvm.functions.Function1, kotlin.coroutines.Continuation): java.lang.Object
+	public fun get(com.stillswarm.base.storage.PreferenceKey, kotlin.coroutines.Continuation): java.lang.Object
+	public fun observe(com.stillswarm.base.storage.PreferenceKey): kotlinx.coroutines.flow.Flow
+	public fun remove(com.stillswarm.base.storage.PreferenceKey, kotlin.coroutines.Continuation): java.lang.Object
+	public fun set(com.stillswarm.base.storage.PreferenceKey, java.lang.Object, kotlin.coroutines.Continuation): java.lang.Object
+	public fun update(com.stillswarm.base.storage.PreferenceKey, kotlin.jvm.functions.Function1, kotlin.coroutines.Continuation): java.lang.Object
+}
+
+public final class com.stillswarm.base.storage.DataStorePreferenceStoreKt {
+	public static final fun defaultPreferenceStore(android.content.Context): com.stillswarm.base.storage.PreferenceStore
+}
+
+public final class com.stillswarm.base.storage.PreferenceKey {
+	public final fun getDefaultValue(): java.lang.Object
+	public final fun getName(): java.lang.String
+	public static final field com.stillswarm.base.storage.PreferenceKey$Companion Companion
+}
+
+public final class com.stillswarm.base.storage.PreferenceKey$Companion {
+	public final fun boolean(java.lang.String, boolean): com.stillswarm.base.storage.PreferenceKey
+	public final fun double(java.lang.String, double): com.stillswarm.base.storage.PreferenceKey
+	public final fun float(java.lang.String, float): com.stillswarm.base.storage.PreferenceKey
+	public final fun int(java.lang.String, int): com.stillswarm.base.storage.PreferenceKey
+	public final fun long(java.lang.String, long): com.stillswarm.base.storage.PreferenceKey
+	public final fun string(java.lang.String, java.lang.String): com.stillswarm.base.storage.PreferenceKey
+	public final fun stringSet(java.lang.String, java.util.Set): com.stillswarm.base.storage.PreferenceKey
+}
+
+public interface com.stillswarm.base.storage.PreferenceEditor {
+	public abstract fun get(com.stillswarm.base.storage.PreferenceKey): java.lang.Object
+	public abstract fun remove(com.stillswarm.base.storage.PreferenceKey): void
+	public abstract fun set(com.stillswarm.base.storage.PreferenceKey, java.lang.Object): void
+}
+
+public interface com.stillswarm.base.storage.PreferenceStore {
+	public abstract fun edit(kotlin.jvm.functions.Function1, kotlin.coroutines.Continuation): java.lang.Object
+	public abstract fun get(com.stillswarm.base.storage.PreferenceKey, kotlin.coroutines.Continuation): java.lang.Object
+	public abstract fun observe(com.stillswarm.base.storage.PreferenceKey): kotlinx.coroutines.flow.Flow
+	public abstract fun remove(com.stillswarm.base.storage.PreferenceKey, kotlin.coroutines.Continuation): java.lang.Object
+	public abstract fun set(com.stillswarm.base.storage.PreferenceKey, java.lang.Object, kotlin.coroutines.Continuation): java.lang.Object
+	public abstract fun update(com.stillswarm.base.storage.PreferenceKey, kotlin.jvm.functions.Function1, kotlin.coroutines.Continuation): java.lang.Object
+}
+

@@ -1,0 +1,13 @@
+# Consumer Baseline Profile for foundation-ui.
+# Bundled into foundation-ui.aar and merged into downstream shell apps by AGP/R8.
+HSPLcom/stillswarm/base/ui/StillswarmThemeKt;->**(**)**
+HSPLcom/stillswarm/base/ui/StillswarmColors;->**(**)**
+HSPLcom/stillswarm/base/ui/StillswarmTypographyKt;->**(**)**
+HSPLcom/stillswarm/base/ui/Dimens;->**(**)**
+HSPLcom/stillswarm/base/ui/components/AppTopBarKt;->**(**)**
+HSPLcom/stillswarm/base/ui/components/ButtonsKt;->**(**)**
+HSPLcom/stillswarm/base/ui/components/AppCardKt;->**(**)**
+HSPLcom/stillswarm/base/ui/components/AppSnackbarKt;->**(**)**
+HSPLcom/stillswarm/base/ui/components/AppBottomSheetKt;->**(**)**
+HSPLcom/stillswarm/base/ui/components/AppDialogKt;->**(**)**
+HSPLcom/stillswarm/base/ui/components/AppFabKt;->**(**)**

@@ -1,0 +1,78 @@
+public final class com.stillswarm.base.telemetry.NoOpTelemetry : com.stillswarm.base.telemetry.Telemetry {
+	public fun breadcrumb(java.lang.String): void
+	public fun getAnalyticsEnabled(): boolean
+	public fun getCrashReportingEnabled(): boolean
+	public fun recordException(java.lang.Throwable): void
+	public fun screen(java.lang.String): void
+	public fun setAnalyticsEnabled(boolean): void
+	public fun setCrashReportingEnabled(boolean): void
+	public fun track(com.stillswarm.base.telemetry.TelemetryEvent): void
+	public static final field com.stillswarm.base.telemetry.NoOpTelemetry INSTANCE
+}
+
+public final class com.stillswarm.base.telemetry.TelemetryEvent {
+	public constructor (java.lang.String, java.util.Map)
+	public final fun getName(): java.lang.String
+	public final fun getParameters(): java.util.Map
+}
+
+public final class com.stillswarm.base.telemetry.TelemetryValue$Decimal : com.stillswarm.base.telemetry.TelemetryValue {
+	public constructor (double)
+	public final fun component1(): double
+	public final fun copy(double): com.stillswarm.base.telemetry.TelemetryValue$Decimal
+	public final fun getValue(): double
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.telemetry.TelemetryValue$Flag : com.stillswarm.base.telemetry.TelemetryValue {
+	public constructor (boolean)
+	public final fun component1(): boolean
+	public final fun copy(boolean): com.stillswarm.base.telemetry.TelemetryValue$Flag
+	public final fun getValue(): boolean
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.telemetry.TelemetryValue$Integer : com.stillswarm.base.telemetry.TelemetryValue {
+	public constructor (long)
+	public final fun component1(): long
+	public final fun copy(long): com.stillswarm.base.telemetry.TelemetryValue$Integer
+	public final fun getValue(): long
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.telemetry.TelemetryValue$Text : com.stillswarm.base.telemetry.TelemetryValue {
+	public constructor (java.lang.String)
+	public final fun component1(): java.lang.String
+	public final fun copy(java.lang.String): com.stillswarm.base.telemetry.TelemetryValue$Text
+	public final fun getValue(): java.lang.String
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public interface com.stillswarm.base.telemetry.Analytics {
+	public abstract fun getAnalyticsEnabled(): boolean
+	public abstract fun screen(java.lang.String): void
+	public abstract fun setAnalyticsEnabled(boolean): void
+	public abstract fun track(com.stillswarm.base.telemetry.TelemetryEvent): void
+}
+
+public interface com.stillswarm.base.telemetry.CrashReporter {
+	public abstract fun breadcrumb(java.lang.String): void
+	public abstract fun getCrashReportingEnabled(): boolean
+	public abstract fun recordException(java.lang.Throwable): void
+	public abstract fun setCrashReportingEnabled(boolean): void
+}
+
+public interface com.stillswarm.base.telemetry.Telemetry : com.stillswarm.base.telemetry.Analytics, com.stillswarm.base.telemetry.CrashReporter {
+}
+
+public interface com.stillswarm.base.telemetry.TelemetryValue {
+}
+

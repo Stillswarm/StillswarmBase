@@ -1,0 +1,5 @@
+public final class com.stillswarm.base.firebase.config.FirebaseRemoteConfigSource : com.stillswarm.base.config.RemoteConfigSource {
+	public constructor (com.google.firebase.remoteconfig.FirebaseRemoteConfig, long)
+	public fun fetch(kotlin.coroutines.Continuation): java.lang.Object
+}
+

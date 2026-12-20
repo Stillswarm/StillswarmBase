@@ -1,0 +1,6 @@
+# Consumer Baseline Profile for foundation-app-shell.
+# Bundled into foundation-app-shell.aar and merged into downstream shell apps by AGP/R8.
+HSPLcom/stillswarm/base/shell/StillswarmAppShellKt;->**(**)**
+HSPLcom/stillswarm/base/shell/NavigationHandlerKt;->**(**)**
+HSPLcom/stillswarm/base/shell/pages/SettingsScreenKt;->**(**)**
+HSPLcom/stillswarm/base/shell/pages/AboutScreenKt;->**(**)**
