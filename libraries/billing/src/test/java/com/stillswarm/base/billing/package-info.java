@@ -1,2 +1,2 @@
-/** Local unit tests for Purchase and entitlement infrastructure; implementation is not yet provided. */
+/** Local unit tests for store-independent lifetime purchase and entitlement infrastructure. */
 package com.stillswarm.base.billing;

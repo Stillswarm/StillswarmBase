@@ -1,2 +1,2 @@
-/** Local unit tests for Optional Firebase Analytics and Crashlytics adapters; SDK wiring is deferred. */
+/** Local unit tests for the Firebase Analytics and Crashlytics adapter. */
 package com.stillswarm.base.firebase.telemetry;

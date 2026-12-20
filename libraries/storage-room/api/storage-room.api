@@ -1,0 +1,11 @@
+public interface com.stillswarm.base.storage.room.BaseDao {
+	public abstract fun delete(java.lang.Object, kotlin.coroutines.Continuation): java.lang.Object
+	public abstract fun deleteAll(java.util.List, kotlin.coroutines.Continuation): java.lang.Object
+	public abstract fun insert(java.lang.Object, kotlin.coroutines.Continuation): java.lang.Object
+	public abstract fun insertAll(java.util.List, kotlin.coroutines.Continuation): java.lang.Object
+	public abstract fun update(java.lang.Object, kotlin.coroutines.Continuation): java.lang.Object
+	public abstract fun updateAll(java.util.List, kotlin.coroutines.Continuation): java.lang.Object
+	public abstract fun upsert(java.lang.Object, kotlin.coroutines.Continuation): java.lang.Object
+	public abstract fun upsertAll(java.util.List, kotlin.coroutines.Continuation): java.lang.Object
+}
+

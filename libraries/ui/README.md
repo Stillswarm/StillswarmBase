@@ -17,7 +17,7 @@ Override matching container/on-colour roles together where needed to preserve co
 
 ## Shared screens
 
-Wrap each shared Settings/About/Privacy destination in `StillswarmBaseTheme { ... }`. This restores base colours and fonts while inheriting the parent Stillswarm light/dark preference. Place a Surface or Scaffold inside to paint the background. No shared Settings/About screen exists yet.
+Wrap each shared Settings/About/Privacy destination in `StillswarmBaseTheme { ... }`. This restores base colours and fonts while inheriting the parent Stillswarm light/dark preference. Place a Surface or Scaffold inside to paint the background. Shared `SettingsScreen` and `AboutScreen` live in `:libraries:app-shell`.
 
 ## Type and spacing
 

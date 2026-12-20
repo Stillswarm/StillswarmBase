@@ -1,2 +1,2 @@
-/** Local unit tests for Backup, export, and import infrastructure; app databases remain app-owned. */
+/** Local unit tests for typed Preferences DataStore storage. */
 package com.stillswarm.base.storage;

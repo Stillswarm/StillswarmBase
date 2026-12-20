@@ -65,24 +65,16 @@ does not automatically get access to a different repository's packages; configur
 appropriate access or use a classic read token. Never commit a token or paste one
 into a chat, build log, URL, or command-line property.
 
-## Cut a release
+## Cut a release (Option A — Manual Trigger)
 
-1. Set `foundationVersion` in `gradle.properties` to a new stable `x.y.z` version.
-2. Commit and push the reviewed source. Do not include local credentials or
-   `google-services.json`.
-3. Push the matching annotated tag, for example `v0.1.3`.
-4. The **Publish foundation** workflow validates the version, runs unit
-   tests and release lint for all libraries, stages all Maven artifacts, and compiles an
-   independent consumer against them. It then publishes with the repository's
-   scoped `GITHUB_TOKEN` and repeats the consumer check against GitHub Packages.
-5. Check the entire workflow succeeds, including the hosted-consumer step, before
-   switching shell apps to that version. Remote publication is not atomic across
-   modules: a failed run may leave a partial version; inspect it before retrying.
+Releases are triggered manually via `.github/workflows/release.yml` (`workflow_dispatch`), keeping `master` PR-protected:
 
-Keep release versions immutable; do not move a published tag or replace its jars.
-Use the workflow's manual dispatch **on an existing matching tag** for a diagnosed
-retry. No long-lived publishing token is needed in GitHub Actions. Repository
-Actions must be enabled and allowed to write packages.
+1. Run **Release foundation (Option A)** with `mode = prepare-pr` and `version = x.y.z` (optionally setting `refresh_baseline_profile = true` to regenerate consumer Baseline Profiles). This opens a `release/vx.y.z` PR updating `foundationVersion` in `gradle.properties`.
+2. Wait for `CI` (`ci.yml`) to pass and merge the Release PR into `master`.
+3. Run **Release foundation (Option A)** on `master` with `mode = publish`. The workflow validates that `vx.y.z` is unreleased, runs `apiCheck` + unit tests across all 12 modules, stages and verifies an independent consumer, publishes to GitHub Packages, re-verifies hosted artifacts, pushes annotated tag `vx.y.z`, and creates the GitHub Release.
+4. Check the entire workflow succeeds, including the hosted-consumer step, before switching shell apps to that version. Remote publication is not atomic across modules: a failed run may leave a partial version; inspect it before retrying.
+
+Keep release versions immutable; do not move a published tag or replace its jars. No long-lived publishing token is needed in GitHub Actions. Repository Actions must be enabled and allowed to write packages.
 
 ## Local verification / optional manual publishing
 

@@ -1,2 +1,2 @@
-/** Backup, export, and import infrastructure; app databases remain app-owned. */
+/** Typed local preferences backed by Jetpack Preferences DataStore. */
 package com.stillswarm.base.storage;

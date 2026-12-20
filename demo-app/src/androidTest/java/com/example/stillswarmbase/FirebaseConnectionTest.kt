@@ -29,7 +29,11 @@ class FirebaseConnectionTest {
         val started = android.os.SystemClock.elapsedRealtime()
         val values = withTimeout(20_000) { source.fetch() }
         val elapsed = android.os.SystemClock.elapsedRealtime() - started
-        android.util.Log.i("FirebaseSmokeTest", "Backend fetch succeeded in ${elapsed}ms: ${values.size} remote parameters; welcome_text present=${"welcome_text" in values}")
+        android.util.Log.i(
+            "FirebaseSmokeTest",
+            "Backend fetch succeeded in ${elapsed}ms: ${values.size} remote parameters; " +
+                "welcome_text present=${"welcome_text" in values}",
+        )
         Unit
     }
 }

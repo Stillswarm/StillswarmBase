@@ -1,2 +1,2 @@
-/** Device integration tests for Optional Firebase Remote Config adapter; SDK wiring is deferred. */
+/** Device integration tests for the Firebase Remote Config adapter. */
 package com.stillswarm.base.firebase.config;

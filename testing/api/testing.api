@@ -1,0 +1,67 @@
+public enum com.stillswarm.base.testing.FakeBilling$Outcome {
+	public static final field com.stillswarm.base.testing.FakeBilling$Outcome Cancelled
+	public static final field com.stillswarm.base.testing.FakeBilling$Outcome Failure
+	public static final field com.stillswarm.base.testing.FakeBilling$Outcome Pending
+	public static final field com.stillswarm.base.testing.FakeBilling$Outcome Success
+	public static fun getEntries(): kotlin.enums.EnumEntries
+	public static fun valueOf(java.lang.String): com.stillswarm.base.testing.FakeBilling$Outcome
+	public static fun values(): com.stillswarm.base.testing.FakeBilling$Outcome[]
+}
+
+public final class com.stillswarm.base.testing.FakeBilling : com.stillswarm.base.billing.Billing {
+	public constructor ()
+	public final fun completePending(kotlin.coroutines.Continuation): java.lang.Object
+	public final fun getNextOutcome(): com.stillswarm.base.testing.FakeBilling$Outcome
+	public final fun getOffline(): boolean
+	public final fun purchase(kotlin.coroutines.Continuation): java.lang.Object
+	public final fun revoke(kotlin.coroutines.Continuation): java.lang.Object
+	public final fun setNextOutcome(com.stillswarm.base.testing.FakeBilling$Outcome): void
+	public final fun setOffline(boolean): void
+	public fun getState(): kotlinx.coroutines.flow.StateFlow
+	public fun refresh(kotlin.coroutines.Continuation): java.lang.Object
+	public static final field com.stillswarm.base.testing.FakeBilling$Companion Companion
+	public static final field java.lang.String PRODUCT_ID
+}
+
+public final class com.stillswarm.base.testing.FakeBilling$Companion {
+}
+
+public final class com.stillswarm.base.testing.FakeRemoteConfigSource : com.stillswarm.base.config.RemoteConfigSource {
+	public constructor ()
+	public constructor (java.util.Map, long, java.lang.Exception)
+	public final fun getDelayMillis(): long
+	public final fun getFailure(): java.lang.Exception
+	public final fun getFetchCount(): int
+	public final fun getValues(): java.util.Map
+	public final fun setDelayMillis(long): void
+	public final fun setFailure(java.lang.Exception): void
+	public final fun setValues(java.util.Map): void
+	public fun fetch(kotlin.coroutines.Continuation): java.lang.Object
+}
+
+public final class com.stillswarm.base.testing.InMemoryPreferenceStore : com.stillswarm.base.storage.PreferenceStore {
+	public constructor ()
+	public fun edit(kotlin.jvm.functions.Function1, kotlin.coroutines.Continuation): java.lang.Object
+	public fun get(com.stillswarm.base.storage.PreferenceKey, kotlin.coroutines.Continuation): java.lang.Object
+	public fun observe(com.stillswarm.base.storage.PreferenceKey): kotlinx.coroutines.flow.Flow
+	public fun remove(com.stillswarm.base.storage.PreferenceKey, kotlin.coroutines.Continuation): java.lang.Object
+	public fun set(com.stillswarm.base.storage.PreferenceKey, java.lang.Object, kotlin.coroutines.Continuation): java.lang.Object
+	public fun update(com.stillswarm.base.storage.PreferenceKey, kotlin.jvm.functions.Function1, kotlin.coroutines.Continuation): java.lang.Object
+}
+
+public final class com.stillswarm.base.testing.RecordingTelemetry : com.stillswarm.base.telemetry.Telemetry {
+	public constructor ()
+	public final fun getBreadcrumbs(): java.util.List
+	public final fun getEvents(): java.util.List
+	public final fun getExceptions(): java.util.List
+	public final fun getScreens(): java.util.List
+	public fun breadcrumb(java.lang.String): void
+	public fun getAnalyticsEnabled(): boolean
+	public fun getCrashReportingEnabled(): boolean
+	public fun recordException(java.lang.Throwable): void
+	public fun screen(java.lang.String): void
+	public fun setAnalyticsEnabled(boolean): void
+	public fun setCrashReportingEnabled(boolean): void
+	public fun track(com.stillswarm.base.telemetry.TelemetryEvent): void
+}
+

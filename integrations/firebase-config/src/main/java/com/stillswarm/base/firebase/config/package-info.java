@@ -1,2 +1,2 @@
-/** Optional Firebase Remote Config adapter; SDK wiring is deferred. */
+/** Optional Firebase Remote Config adapter implementing foundation-config contracts. */
 package com.stillswarm.base.firebase.config;

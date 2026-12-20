@@ -1,2 +1,2 @@
-/** Device integration tests for Backup, export, and import infrastructure; app databases remain app-owned. */
+/** Device integration tests for typed Preferences DataStore storage. */
 package com.stillswarm.base.storage;

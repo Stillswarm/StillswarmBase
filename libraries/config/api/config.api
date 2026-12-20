@@ -1,0 +1,82 @@
+public enum com.stillswarm.base.config.ConfigFetchStatus {
+	public static final field com.stillswarm.base.config.ConfigFetchStatus Applied
+	public static final field com.stillswarm.base.config.ConfigFetchStatus Cancelled
+	public static final field com.stillswarm.base.config.ConfigFetchStatus Disabled
+	public static final field com.stillswarm.base.config.ConfigFetchStatus Failed
+	public static final field com.stillswarm.base.config.ConfigFetchStatus Fetching
+	public static final field com.stillswarm.base.config.ConfigFetchStatus NotStarted
+	public static final field com.stillswarm.base.config.ConfigFetchStatus Rejected
+	public static final field com.stillswarm.base.config.ConfigFetchStatus TimedOut
+	public static fun getEntries(): kotlin.enums.EnumEntries
+	public static fun valueOf(java.lang.String): com.stillswarm.base.config.ConfigFetchStatus
+	public static fun values(): com.stillswarm.base.config.ConfigFetchStatus[]
+}
+
+public enum com.stillswarm.base.config.ConfigIssue {
+	public static final field com.stillswarm.base.config.ConfigIssue InvalidStoredValues
+	public static final field com.stillswarm.base.config.ConfigIssue StorageReadFailed
+	public static final field com.stillswarm.base.config.ConfigIssue StorageWriteFailed
+	public static fun getEntries(): kotlin.enums.EnumEntries
+	public static fun valueOf(java.lang.String): com.stillswarm.base.config.ConfigIssue
+	public static fun values(): com.stillswarm.base.config.ConfigIssue[]
+}
+
+public enum com.stillswarm.base.config.ConfigValueSource {
+	public static final field com.stillswarm.base.config.ConfigValueSource Default
+	public static final field com.stillswarm.base.config.ConfigValueSource LocalOverride
+	public static final field com.stillswarm.base.config.ConfigValueSource Remote
+	public static fun getEntries(): kotlin.enums.EnumEntries
+	public static fun valueOf(java.lang.String): com.stillswarm.base.config.ConfigValueSource
+	public static fun values(): com.stillswarm.base.config.ConfigValueSource[]
+}
+
+public final class com.stillswarm.base.config.ConfigKey {
+	public final fun getDefaultValue(): java.lang.Object
+	public final fun getName(): java.lang.String
+	public static final field com.stillswarm.base.config.ConfigKey$Companion Companion
+}
+
+public final class com.stillswarm.base.config.ConfigKey$Companion {
+	public final fun boolean(java.lang.String, boolean): com.stillswarm.base.config.ConfigKey
+	public final fun double(java.lang.String, double, kotlin.jvm.functions.Function1): com.stillswarm.base.config.ConfigKey
+	public final fun int(java.lang.String, int, kotlin.jvm.functions.Function1): com.stillswarm.base.config.ConfigKey
+	public final fun long(java.lang.String, long, kotlin.jvm.functions.Function1): com.stillswarm.base.config.ConfigKey
+	public final fun string(java.lang.String, java.lang.String, kotlin.jvm.functions.Function1): com.stillswarm.base.config.ConfigKey
+}
+
+public final class com.stillswarm.base.config.ConfigSession {
+	public constructor (java.util.List, com.stillswarm.base.storage.PreferenceStore, com.stillswarm.base.config.RemoteConfigSource, long, java.lang.String)
+	public final fun clearOverrides(kotlin.coroutines.Continuation): java.lang.Object
+	public final fun get(com.stillswarm.base.config.ConfigKey): java.lang.Object
+	public final fun getState(): kotlinx.coroutines.flow.StateFlow
+	public final fun observe(com.stillswarm.base.config.ConfigKey): kotlinx.coroutines.flow.Flow
+	public final fun removeOverride(com.stillswarm.base.config.ConfigKey, kotlin.coroutines.Continuation): java.lang.Object
+	public final fun setOverride(com.stillswarm.base.config.ConfigKey, java.lang.Object, kotlin.coroutines.Continuation): java.lang.Object
+	public final fun start(kotlin.coroutines.Continuation): java.lang.Object
+}
+
+public final class com.stillswarm.base.config.ConfigSnapshot {
+	public final fun get(com.stillswarm.base.config.ConfigKey): java.lang.Object
+	public final fun source(com.stillswarm.base.config.ConfigKey): com.stillswarm.base.config.ConfigValueSource
+}
+
+public final class com.stillswarm.base.config.ConfigState {
+	public constructor (com.stillswarm.base.config.ConfigSnapshot, boolean, com.stillswarm.base.config.ConfigFetchStatus, java.util.Set)
+	public final fun component1(): com.stillswarm.base.config.ConfigSnapshot
+	public final fun component2(): boolean
+	public final fun component3(): com.stillswarm.base.config.ConfigFetchStatus
+	public final fun component4(): java.util.Set
+	public final fun copy(com.stillswarm.base.config.ConfigSnapshot, boolean, com.stillswarm.base.config.ConfigFetchStatus, java.util.Set): com.stillswarm.base.config.ConfigState
+	public final fun getFetchStatus(): com.stillswarm.base.config.ConfigFetchStatus
+	public final fun getIssues(): java.util.Set
+	public final fun getLocalLoaded(): boolean
+	public final fun getSnapshot(): com.stillswarm.base.config.ConfigSnapshot
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public interface com.stillswarm.base.config.RemoteConfigSource {
+	public abstract fun fetch(kotlin.coroutines.Continuation): java.lang.Object
+}
+
