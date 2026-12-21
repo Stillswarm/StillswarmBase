@@ -42,20 +42,13 @@ jobs:
           fetch-depth: 0
 
       - name: Validate target version
+        id: ver
         shell: bash
         run: |
-          target="${{ github.event.inputs.version }}"
-          [[ "$target" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Provide a valid x.y.z version"; exit 1; }
-          if git rev-parse "v$target" >/dev/null 2>&1; then
-            echo "Tag v$target already exists"; exit 1
-          fi
-          current=$(sed -n 's/^foundationVersion=//p' gradle.properties)
-          python3 -c "
-          cur = tuple(map(int, '$current'.split('.')))
-          tgt = tuple(map(int, '$target'.split('.')))
-          assert tgt > cur, f'Target {tgt} must be > current {cur}'
-          "
-          echo "TARGET_VERSION=$target" >> "$GITHUB_ENV"
+          python3 scripts/verify-release-version.py \
+            --file gradle.properties \
+            --key foundationVersion \
+            --target "${{ github.event.inputs.version }}"
 
       - name: Enable KVM for Gradle Managed Device
         if: github.event.inputs.refresh_baseline_profile == 'true'
@@ -102,6 +95,7 @@ jobs:
       - name: Bump foundationVersion and open Release PR
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_VERSION: ${{ steps.ver.outputs.version }}
         shell: bash
         run: |
           branch="release/v${TARGET_VERSION}"
@@ -134,16 +128,17 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Validate unreleased foundationVersion
+      - name: Validate foundationVersion bumped above all v* tags
+        id: ver
         shell: bash
         run: |
-          version=$(sed -n 's/^foundationVersion=//p' gradle.properties)
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo 'Use a stable x.y.z version'; exit 1; }
-          if git rev-parse "v$version" >/dev/null 2>&1; then
-            echo "Tag v$version already exists. Run prepare-pr to bump foundationVersion first."
-            exit 1
-          fi
-          echo "FOUNDATION_VERSION=$version" >> "$GITHUB_ENV"
+          python3 scripts/verify-release-version.py \
+            --file gradle.properties \
+            --key foundationVersion
+
+      - name: Export FOUNDATION_VERSION
+        shell: bash
+        run: echo "FOUNDATION_VERSION=${{ steps.ver.outputs.version }}" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
         with:
