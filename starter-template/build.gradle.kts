@@ -8,6 +8,19 @@ val gitCommitCount = providers.exec {
     commandLine("git", "rev-list", "--count", "HEAD")
 }.standardOutput.asText.map { it.trim().toIntOrNull() ?: 1 }.getOrElse(1)
 
+val appVersionName = providers.fileContents(layout.projectDirectory.file("version.properties"))
+    .asText
+    .map { text ->
+        text.lineSequence()
+            .map { it.trim() }
+            .firstOrNull { it.startsWith("versionName=") }
+            ?.substringAfter("versionName=")
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+            ?: error("Missing versionName in version.properties")
+    }
+    .get()
+
 android {
     namespace = "com.stillswarm.starter"
     compileSdk = 37
@@ -16,7 +29,7 @@ android {
         minSdk = 24
         targetSdk = 37
         versionCode = gitCommitCount
-        versionName = "0.1.0"
+        versionName = appVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {

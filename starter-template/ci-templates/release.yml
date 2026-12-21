@@ -8,45 +8,124 @@ name: Release Shell App (Option A)
 on:
   workflow_dispatch:
     inputs:
-      version_name:
-        description: 'Expected versionName on master (must be > latest v* tag)'
+      mode:
+        description: 'prepare-pr: bump app/version.properties & screenshot marker via PR; publish: build, tag & upload master'
         required: true
+        type: choice
+        default: publish
+        options:
+          - publish
+          - prepare-pr
+      version:
+        description: 'Target x.y.z versionName (required for prepare-pr, e.g. 1.2.0)'
+        required: false
         type: string
+      screenshots_updated:
+        description: 'Were Play Store screenshots updated for this release? (prepare-pr only)'
+        required: false
+        type: boolean
+        default: false
+      screenshots_reason:
+        description: 'Reason screenshots did not need updating when screenshots_updated=false (prepare-pr only)'
+        required: false
+        type: string
+        default: 'No user-facing UI changes in this release.'
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: shell-app-release
   cancel-in-progress: false
 
 jobs:
-  release:
+  prepare-release-pr:
+    if: github.event.inputs.mode == 'prepare-pr'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Validate target versionName against app/version.properties and v* tags
+        id: ver
+        shell: bash
+        run: |
+          python3 scripts/verify-release-version.py \
+            --file app/version.properties \
+            --key versionName \
+            --target "${{ github.event.inputs.version }}"
+
+      - name: Bump app/version.properties, screenshots-review.json, and open Release PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_VERSION: ${{ steps.ver.outputs.version }}
+          SHOTS_UPDATED: ${{ github.event.inputs.screenshots_updated }}
+          SHOTS_REASON: ${{ github.event.inputs.screenshots_reason }}
+        shell: bash
+        run: |
+          branch="release/v${TARGET_VERSION}"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          sed -i "s/^versionName=.*/versionName=${TARGET_VERSION}/" app/version.properties
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          p = Path("app/src/main/play/screenshots-review.json")
+          updated = os.environ["SHOTS_UPDATED"].lower() == "true"
+          payload = {
+              "reviewedVersionName": os.environ["TARGET_VERSION"],
+              "updated": updated,
+          }
+          if not updated:
+              payload["reason"] = os.environ["SHOTS_REASON"].strip() or "No UI changes"
+          p.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+          PY
+          git add app/version.properties app/src/main/play/screenshots-review.json
+          git commit -m "chore(release): prepare v${TARGET_VERSION}"
+          git push -f -u origin "$branch"
+          if ! gh pr view "$branch" >/dev/null 2>&1; then
+            gh pr create \
+              --base master \
+              --head "$branch" \
+              --title "Release v${TARGET_VERSION}" \
+              --body "Bumps \`versionName=${TARGET_VERSION}\` in \`app/version.properties\` and updates \`screenshots-review.json\`. Add any new screenshots to this branch if needed, merge when CI is green, then run **Release Shell App (Option A)** with \`mode=publish\`."
+          fi
+
+  publish:
+    if: github.event.inputs.mode == 'publish'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Ensure workflow runs from master
         shell: bash
         run: |
-          [[ "$GITHUB_REF" == "refs/heads/master" ]] || { echo "Release must run on master"; exit 1; }
+          [[ "$GITHUB_REF" == "refs/heads/master" ]] || { echo "Publish mode must run on master"; exit 1; }
 
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Verify unreleased versionName & Play Store screenshots
+      - name: Verify versionName in app/version.properties was bumped above all v* tags
+        id: ver
+        shell: bash
+        run: |
+          python3 scripts/verify-release-version.py \
+            --file app/version.properties \
+            --key versionName
+
+      - name: Verify Play Store screenshots & review marker for configured versionName
         id: screenshots
         shell: bash
         run: |
-          ver="${{ github.event.inputs.version_name }}"
-          if git rev-parse "v$ver" >/dev/null 2>&1; then
-            echo "Tag v$ver already exists"; exit 1
-          fi
-          last_tag=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo "")
           python3 scripts/verify-play-screenshots.py \
             --play-dir app/src/main/play \
-            --version-name "$ver" \
-            --since-ref "$last_tag"
+            --version-name "${{ steps.ver.outputs.version }}" \
+            --since-ref "${{ steps.ver.outputs.previous_tag }}"
 
       - uses: actions/setup-java@v4
         with:
@@ -90,7 +169,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          ver="${{ github.event.inputs.version_name }}"
+          ver="${{ steps.ver.outputs.version }}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git tag -a "v${ver}" -m "Release v${ver}"

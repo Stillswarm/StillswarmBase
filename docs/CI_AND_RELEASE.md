@@ -79,20 +79,24 @@ Releases are triggered manually via [`.github/workflows/release.yml`](../.github
 
 `starter-template` ships reusable templates for generated Play Store shell apps:
 - `starter-template/ci-templates/ci.yml` — Fast `gitleaks` + `detekt` + `testDebugUnitTest` + `lintRelease` on every branch/PR.
-- `starter-template/ci-templates/release.yml` — Manual Option A release to **Google Play Closed Testing** (`--track alpha`):
-  1. **Deterministic `versionCode`:** `starter-template/build.gradle.kts` derives `versionCode` from `git rev-list --count HEAD` (no CI commit-back loops).
-  2. **Play Store Screenshot Gate (`scripts/verify-play-screenshots.py`):**
-     - Every release requires `app/src/main/play/screenshots-review.json` with `"reviewedVersionName"` matching the release `versionName`.
+- `starter-template/ci-templates/release.yml` — Symmetric two-mode Option A release (`prepare-pr` and `publish`) to **Google Play Closed Testing** (`--track alpha`):
+  1. **Single-source `versionName` + SemVer Tag Gate (`scripts/verify-release-version.py`):**
+     - `version.properties` (`versionName=x.y.z`) is read directly by `build.gradle.kts`.
+     - `mode = prepare-pr` validates `target > current versionName` and `> highest v* tag`, bumps `version.properties` + `screenshots-review.json`, and opens a `release/vx.y.z` PR.
+     - `mode = publish` reads `versionName` from `app/version.properties` on `master` and asserts it is strictly greater than all existing `v*` git tags before building anything.
+  2. **Deterministic `versionCode`:** `starter-template/build.gradle.kts` derives `versionCode` from `git rev-list --count HEAD` (no CI commit-back loops).
+  3. **Play Store Screenshot Gate (`scripts/verify-play-screenshots.py`):**
+     - Every release requires `app/src/main/play/screenshots-review.json` with `"reviewedVersionName"` matching `app/version.properties`'s `versionName`.
      - If UI/features changed, update images in `app/src/main/play/listings/en-US/graphics/phone-screenshots/` (`2–8` PNG/JPEGs, `320–3840px`, max `2:1` aspect ratio, `< 8 MB`).
-     - If no UI changes occurred, set `"updated": false` with a `"reason"` and bump `"reviewedVersionName"`. CI skips uploading unchanged graphics to Play Store.
-  3. **R8 & Size Guard (`scripts/check-artifact-size.py`):** Enforces R8 shrinking and verifies the `.aab` stays under `15.0 MiB`.
-  4. **Baseline Profiles:** Foundation AARs (`foundation-ui`, `foundation-app-shell`) bundle `src/main/baseline-prof.txt`, and `starter-template` includes `androidx.profileinstaller` so shell apps inherit AOT startup profiles automatically.
+     - If no UI changes occurred, set `"updated": false` with a `"reason"`. CI skips uploading unchanged graphics to Play Store.
+  4. **R8 & Size Guard (`scripts/check-artifact-size.py`):** Enforces R8 shrinking and verifies the `.aab` stays under `15.0 MiB`.
+  5. **Baseline Profiles:** Foundation AARs (`foundation-ui`, `foundation-app-shell`) bundle `src/main/baseline-prof.txt`, and `starter-template` includes `androidx.profileinstaller` so shell apps inherit AOT startup profiles automatically.
 
 ---
 
 ## 7. One-Time Repo Setup (Branch Ruleset)
 
-To enforce green `CI` + up-to-date branches before merging to `master` on GitHub:
+To enforce PRs, 1 write-access approving review (with `pull_request`-only Repository Admin bypass so the solo owner is never deadlocked on self-authored PRs while direct pushes to `master` remain blocked), and up-to-date green `CI` checks on `master`:
 ```sh
 bash scripts/configure-branch-ruleset.sh Stillswarm/StillswarmBase
 ```
