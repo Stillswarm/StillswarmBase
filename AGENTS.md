@@ -57,14 +57,17 @@ Read a module's `<module>/README.md` before modifying it. Respect strict depende
    - `:libraries:telemetry` (`foundation-telemetry`, `com.stillswarm.base.telemetry`) — Vendor-free `Analytics` and `CrashReporter` contracts with independent collection switches. Never auto-log PII, tokens, or raw deep-link query values.
    - `:libraries:billing` (`foundation-billing`, `com.stillswarm.base.billing`) — Store-independent `Billing`, `BillingSession`, `BillingBackend`, `PurchaseVerifier`, and `PreferenceEntitlementCache`.
 
+   - `:libraries:feedback` (`foundation-feedback`, `com.stillswarm.base.feedback`) — `FeedbackSession` (offline queue), `FeedbackDiagnosticsCollector`, `FeedbackTransport`/`HttpUrlConnectionFeedbackTransport`, `AttestationTokenProvider`. UI lives in `:libraries:app-shell` (`FeedbackHost`, auto "Send feedback" row in Settings/About). Never embed a GitHub token; reports go to `relay/feedback-worker` (Cloudflare Worker, wire contract in its README).
+
 2. **`integrations/*` (Vendor SDK adapters — published)**
    Implement contracts from `libraries/*`. Own zero app credentials (`google-services.json` and Play keys stay in the consuming app).
    - `:integrations:firebase-config` (`foundation-firebase-config`) — `FirebaseRemoteConfigSource`.
    - `:integrations:firebase-telemetry` (`foundation-firebase-telemetry`) — `FirebaseTelemetry` (Analytics + Crashlytics; collection defaults to `false` until app opts in).
+   - `:integrations:firebase-appcheck` (`foundation-firebase-appcheck`) — `FirebaseAppCheckTokenProvider` (Play Integrity).
    - `:integrations:play-billing` (`foundation-play-billing`) — `PlayBilling` (Play Billing 8.3.0) and `LocalSignatureVerifier`.
 
 3. **`testing` (`foundation-testing`, `com.stillswarm.base.testing` — published)**
-   Deterministic in-memory fakes for consumer `testImplementation`: `InMemoryPreferenceStore`, `FakeRemoteConfigSource`, `RecordingTelemetry`, `FakeBilling`. Never wire fakes into production feature gates.
+   Deterministic in-memory fakes for consumer `testImplementation`: `InMemoryPreferenceStore`, `FakeRemoteConfigSource`, `RecordingTelemetry`, `FakeBilling`, `FakeFeedbackTransport`. Never wire fakes into production feature gates.
 
 4. **Apps & Build Logic (not published)**
    - `:demo-app` — Interactive gallery + device test host exercising every module.
@@ -98,7 +101,7 @@ If you intentionally change a `public` or `protected` API in any published modul
 ./gradlew :<group>:<module>:apiDump
 ```
 
-Full-repo verification across all 12 published modules plus `starter-template` (works without `google-services.json` or emulator):
+Full-repo verification across all 14 published modules plus `starter-template` (works without `google-services.json` or emulator):
 
 ```sh
 ./gradlew \
@@ -110,8 +113,10 @@ Full-repo verification across all 12 published modules plus `starter-template` (
   :libraries:storage:testDebugUnitTest :libraries:storage:lintRelease \
   :libraries:storage-room:testDebugUnitTest :libraries:storage-room:lintRelease \
   :libraries:billing:testDebugUnitTest :libraries:billing:lintRelease \
+  :libraries:feedback:testDebugUnitTest :libraries:feedback:lintRelease \
   :integrations:firebase-config:testDebugUnitTest :integrations:firebase-config:lintRelease \
   :integrations:firebase-telemetry:testDebugUnitTest :integrations:firebase-telemetry:lintRelease \
+  :integrations:firebase-appcheck:testDebugUnitTest :integrations:firebase-appcheck:lintRelease \
   :integrations:play-billing:testDebugUnitTest :integrations:play-billing:lintRelease \
   :testing:testDebugUnitTest :testing:lintRelease \
   :starter-template:assembleDebug :starter-template:testDebugUnitTest \
@@ -129,6 +134,11 @@ FOUNDATION_MAVEN_URL="file://$PWD/build/maven-repository" \
 If `demo-app/google-services.json` is provisioned locally (or copied from `demo-app/google-services.ci.json` in CI), also verify `:demo-app:assembleDebug` and `:demo-app:testDebugUnitTest`.
 
 ---
+
+### Feedback pipeline & triage
+- Relay: `relay/feedback-worker/` (verify with `npm --prefix relay/feedback-worker test` and `run typecheck`). No webhooks: the relay creates GitHub Issues; agents pull them on demand.
+- To process user feedback, follow `.agents/skills/triage-feedback/SKILL.md` (per-issue Approve → PR with `Closes #N`, Deny → close as "not planned", Skip).
+- Spec/plan: see `docs/` and the module READMEs of `libraries/feedback`, `integrations/firebase-appcheck`, `relay/feedback-worker`.
 
 ## 6. Checklist for Adding a New Published Module
 

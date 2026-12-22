@@ -32,6 +32,8 @@ python3 scripts/sitr.py          # Incremental Detekt + ABI check + unit tests +
 - `libraries:storage-room`: optional Room BaseDao; app-owned database and query example in demo-app.
 - `libraries:storage`: typed local preferences, atomic updates, and DataStore integration.
 - `libraries:billing`: lifetime purchase reconciliation and cached entitlements.
+- `libraries:feedback`: in-app feedback models, diagnostics, offline queue, relay transport (see `relay/feedback-worker`).
+- `integrations:firebase-appcheck`: App Check (Play Integrity) attestation for feedback.
 - `integrations:play-billing`: Google Play checkout, verification, and acknowledgement.
 - `integrations:firebase-config`: optional adapter depending on config.
 - `integrations:firebase-telemetry`: optional adapter depending on telemetry.

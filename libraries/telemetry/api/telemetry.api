@@ -1,3 +1,17 @@
+public final class com.stillswarm.base.telemetry.BufferedTelemetry : com.stillswarm.base.telemetry.BreadcrumbProvider, com.stillswarm.base.telemetry.Telemetry {
+	public constructor (com.stillswarm.base.telemetry.Telemetry, int)
+	public final fun clearBreadcrumbs(): void
+	public fun breadcrumb(java.lang.String): void
+	public fun getAnalyticsEnabled(): boolean
+	public fun getCrashReportingEnabled(): boolean
+	public fun recentBreadcrumbs(): java.util.List
+	public fun recordException(java.lang.Throwable): void
+	public fun screen(java.lang.String): void
+	public fun setAnalyticsEnabled(boolean): void
+	public fun setCrashReportingEnabled(boolean): void
+	public fun track(com.stillswarm.base.telemetry.TelemetryEvent): void
+}
+
 public final class com.stillswarm.base.telemetry.NoOpTelemetry : com.stillswarm.base.telemetry.Telemetry {
 	public fun breadcrumb(java.lang.String): void
 	public fun getAnalyticsEnabled(): boolean
@@ -14,6 +28,10 @@ public final class com.stillswarm.base.telemetry.TelemetryEvent {
 	public constructor (java.lang.String, java.util.Map)
 	public final fun getName(): java.lang.String
 	public final fun getParameters(): java.util.Map
+}
+
+public final class com.stillswarm.base.telemetry.TelemetryKt {
+	public static final fun sanitizeBreadcrumb(java.lang.String, int): java.lang.String
 }
 
 public final class com.stillswarm.base.telemetry.TelemetryValue$Decimal : com.stillswarm.base.telemetry.TelemetryValue {
@@ -61,6 +79,10 @@ public interface com.stillswarm.base.telemetry.Analytics {
 	public abstract fun screen(java.lang.String): void
 	public abstract fun setAnalyticsEnabled(boolean): void
 	public abstract fun track(com.stillswarm.base.telemetry.TelemetryEvent): void
+}
+
+public interface com.stillswarm.base.telemetry.BreadcrumbProvider {
+	public abstract fun recentBreadcrumbs(): java.util.List
 }
 
 public interface com.stillswarm.base.telemetry.CrashReporter {

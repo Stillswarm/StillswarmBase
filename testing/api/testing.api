@@ -8,6 +8,12 @@ public enum com.stillswarm.base.testing.FakeBilling$Outcome {
 	public static fun values(): com.stillswarm.base.testing.FakeBilling$Outcome[]
 }
 
+public final class com.stillswarm.base.testing.FakeAttestationTokenProvider : com.stillswarm.base.feedback.AttestationTokenProvider {
+	public constructor ()
+	public constructor (java.lang.String)
+	public fun token(kotlin.coroutines.Continuation): java.lang.Object
+}
+
 public final class com.stillswarm.base.testing.FakeBilling : com.stillswarm.base.billing.Billing {
 	public constructor ()
 	public final fun completePending(kotlin.coroutines.Continuation): java.lang.Object
@@ -24,6 +30,15 @@ public final class com.stillswarm.base.testing.FakeBilling : com.stillswarm.base
 }
 
 public final class com.stillswarm.base.testing.FakeBilling$Companion {
+}
+
+public final class com.stillswarm.base.testing.FakeFeedbackTransport : com.stillswarm.base.feedback.FeedbackTransport {
+	public constructor ()
+	public constructor (com.stillswarm.base.feedback.FeedbackTransportResult)
+	public final fun getNextResult(): com.stillswarm.base.feedback.FeedbackTransportResult
+	public final fun getRequests(): java.util.List
+	public final fun setNextResult(com.stillswarm.base.feedback.FeedbackTransportResult): void
+	public fun send(com.stillswarm.base.feedback.FeedbackPayload, kotlin.coroutines.Continuation): java.lang.Object
 }
 
 public final class com.stillswarm.base.testing.FakeRemoteConfigSource : com.stillswarm.base.config.RemoteConfigSource {
@@ -49,7 +64,17 @@ public final class com.stillswarm.base.testing.InMemoryPreferenceStore : com.sti
 	public fun update(com.stillswarm.base.storage.PreferenceKey, kotlin.jvm.functions.Function1, kotlin.coroutines.Continuation): java.lang.Object
 }
 
-public final class com.stillswarm.base.testing.RecordingTelemetry : com.stillswarm.base.telemetry.Telemetry {
+public final class com.stillswarm.base.testing.RecordedFeedbackRequest {
+	public constructor (com.stillswarm.base.feedback.FeedbackPayload)
+	public final fun component1(): com.stillswarm.base.feedback.FeedbackPayload
+	public final fun copy(com.stillswarm.base.feedback.FeedbackPayload): com.stillswarm.base.testing.RecordedFeedbackRequest
+	public final fun getPayload(): com.stillswarm.base.feedback.FeedbackPayload
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.testing.RecordingTelemetry : com.stillswarm.base.telemetry.BreadcrumbProvider, com.stillswarm.base.telemetry.Telemetry {
 	public constructor ()
 	public final fun getBreadcrumbs(): java.util.List
 	public final fun getEvents(): java.util.List
@@ -58,6 +83,7 @@ public final class com.stillswarm.base.testing.RecordingTelemetry : com.stillswa
 	public fun breadcrumb(java.lang.String): void
 	public fun getAnalyticsEnabled(): boolean
 	public fun getCrashReportingEnabled(): boolean
+	public fun recentBreadcrumbs(): java.util.List
 	public fun recordException(java.lang.Throwable): void
 	public fun screen(java.lang.String): void
 	public fun setAnalyticsEnabled(boolean): void

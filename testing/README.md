@@ -17,3 +17,5 @@ failure, offline refresh, pending completion, and refund. It uses the same
 `BillingSession` reconciliation as the Play adapter, with isolated in-memory state.
 Use it only in tests or explicitly labelled demo screens; never inject it into a
 production feature gate. Its price is labelled simulated.
+
+`FakeFeedbackTransport` / `FakeAttestationTokenProvider` fake the feedback relay; `RecordingTelemetry` is also a `BreadcrumbProvider`.

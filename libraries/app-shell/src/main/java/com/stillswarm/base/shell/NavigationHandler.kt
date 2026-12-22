@@ -6,6 +6,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.NavHostController
+import com.stillswarm.base.feedback.sanitizeRouteForDiagnostics
 import com.stillswarm.base.navigation.NavigationCoordinator
 import com.stillswarm.base.navigation.NavigationRequest
 
@@ -15,6 +16,33 @@ import com.stillswarm.base.navigation.NavigationRequest
  */
 @Composable
 fun NavigationHandler(coordinator: NavigationCoordinator, navController: NavHostController) {
+    NavigationHandler(
+        coordinator = coordinator,
+        navController = navController,
+        onRouteChanged = null,
+    )
+}
+
+/**
+ * Same as the two-argument overload, and additionally reports the sanitised current route (no query or
+ * argument values) to [onRouteChanged], e.g. for feedback diagnostics.
+ */
+@Composable
+fun NavigationHandler(
+    coordinator: NavigationCoordinator,
+    navController: NavHostController,
+    onRouteChanged: ((String) -> Unit)?,
+) {
+    if (onRouteChanged != null) {
+        LaunchedEffect(
+            key1 = navController,
+            block = {
+                navController.currentBackStackEntryFlow.collect { entry ->
+                    onRouteChanged(sanitizeRouteForDiagnostics(entry.destination.route))
+                }
+            },
+        )
+    }
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(
         key1 = coordinator,

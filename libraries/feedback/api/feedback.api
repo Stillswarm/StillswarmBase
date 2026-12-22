@@ -1,0 +1,277 @@
+public enum com.stillswarm.base.feedback.DeviceTier {
+	public static final field com.stillswarm.base.feedback.DeviceTier High
+	public static final field com.stillswarm.base.feedback.DeviceTier Low
+	public static final field com.stillswarm.base.feedback.DeviceTier Mid
+	public static fun getEntries(): kotlin.enums.EnumEntries
+	public static fun valueOf(java.lang.String): com.stillswarm.base.feedback.DeviceTier
+	public static fun values(): com.stillswarm.base.feedback.DeviceTier[]
+}
+
+public enum com.stillswarm.base.feedback.FeedbackCategory {
+	public static final field com.stillswarm.base.feedback.FeedbackCategory Bug
+	public static final field com.stillswarm.base.feedback.FeedbackCategory Feature
+	public static final field com.stillswarm.base.feedback.FeedbackCategory Ux
+	public static final field com.stillswarm.base.feedback.FeedbackCategory$Companion Companion
+	public static fun getEntries(): kotlin.enums.EnumEntries
+	public static fun valueOf(java.lang.String): com.stillswarm.base.feedback.FeedbackCategory
+	public static fun values(): com.stillswarm.base.feedback.FeedbackCategory[]
+}
+
+public enum com.stillswarm.base.feedback.FeedbackValidationIssue {
+	public static final field com.stillswarm.base.feedback.FeedbackValidationIssue ContactTooLong
+	public static final field com.stillswarm.base.feedback.FeedbackValidationIssue MessageTooLong
+	public static final field com.stillswarm.base.feedback.FeedbackValidationIssue MessageTooShort
+	public static fun getEntries(): kotlin.enums.EnumEntries
+	public static fun valueOf(java.lang.String): com.stillswarm.base.feedback.FeedbackValidationIssue
+	public static fun values(): com.stillswarm.base.feedback.FeedbackValidationIssue[]
+}
+
+public final class com.stillswarm.base.feedback.AppBuildMetadata {
+	public constructor (java.lang.String, java.lang.String, long)
+	public final fun component1(): java.lang.String
+	public final fun component2(): java.lang.String
+	public final fun component3(): long
+	public final fun copy(java.lang.String, java.lang.String, long): com.stillswarm.base.feedback.AppBuildMetadata
+	public final fun getApplicationId(): java.lang.String
+	public final fun getVersionCode(): long
+	public final fun getVersionName(): java.lang.String
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+	public static final field com.stillswarm.base.feedback.AppBuildMetadata$Companion Companion
+}
+
+public final class com.stillswarm.base.feedback.AppBuildMetadata$Companion {
+	public final fun fromContext(android.content.Context): com.stillswarm.base.feedback.AppBuildMetadata
+}
+
+public final class com.stillswarm.base.feedback.FeedbackContextCollectorKt {
+	public static final fun classifyDeviceTier(int, boolean): com.stillswarm.base.feedback.DeviceTier
+	public static final fun sanitizeRouteForDiagnostics(java.lang.String): java.lang.String
+}
+
+public final class com.stillswarm.base.feedback.FeedbackDiagnostics {
+	public constructor (java.lang.String, java.lang.String, long, int, java.lang.String, java.lang.String, int, java.lang.String, java.lang.String, java.lang.String, java.util.Map, java.util.List)
+	public final fun component1(): java.lang.String
+	public final fun component10(): java.lang.String
+	public final fun component11(): java.util.Map
+	public final fun component12(): java.util.List
+	public final fun component2(): java.lang.String
+	public final fun component3(): long
+	public final fun component4(): int
+	public final fun component5(): java.lang.String
+	public final fun component6(): java.lang.String
+	public final fun component7(): int
+	public final fun component8(): java.lang.String
+	public final fun component9(): java.lang.String
+	public final fun copy(java.lang.String, java.lang.String, long, int, java.lang.String, java.lang.String, int, java.lang.String, java.lang.String, java.lang.String, java.util.Map, java.util.List): com.stillswarm.base.feedback.FeedbackDiagnostics
+	public final fun getApplicationId(): java.lang.String
+	public final fun getBreadcrumbs(): java.util.List
+	public final fun getConfigFlags(): java.util.Map
+	public final fun getCurrentRoute(): java.lang.String
+	public final fun getDeviceModel(): java.lang.String
+	public final fun getDeviceTier(): java.lang.String
+	public final fun getEntitlementStatus(): java.lang.String
+	public final fun getLocaleTag(): java.lang.String
+	public final fun getRamClassMb(): int
+	public final fun getSdkInt(): int
+	public final fun getVersionCode(): long
+	public final fun getVersionName(): java.lang.String
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.feedback.FeedbackDiagnosticsCollector {
+	public constructor (com.stillswarm.base.feedback.AppBuildMetadata, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0, com.stillswarm.base.telemetry.BreadcrumbProvider, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0)
+	public final fun collect(): com.stillswarm.base.feedback.FeedbackDiagnostics
+	public static final field com.stillswarm.base.feedback.FeedbackDiagnosticsCollector$Companion Companion
+}
+
+public final class com.stillswarm.base.feedback.FeedbackDiagnosticsCollector$Companion {
+	public final fun deviceInfoFromContext(android.content.Context): com.stillswarm.base.feedback.FeedbackDiagnosticsCollector$DeviceInfo
+}
+
+public final class com.stillswarm.base.feedback.FeedbackDiagnosticsCollector$DeviceInfo {
+	public constructor (int, java.lang.String, int, boolean)
+	public final fun component1(): int
+	public final fun component2(): java.lang.String
+	public final fun component3(): int
+	public final fun component4(): boolean
+	public final fun copy(int, java.lang.String, int, boolean): com.stillswarm.base.feedback.FeedbackDiagnosticsCollector$DeviceInfo
+	public final fun getModel(): java.lang.String
+	public final fun getRamClassMb(): int
+	public final fun getSdkInt(): int
+	public final fun isLowRamDevice(): boolean
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.feedback.FeedbackDraft {
+	public constructor (com.stillswarm.base.feedback.FeedbackCategory, java.lang.String, java.lang.String)
+	public final fun component1(): com.stillswarm.base.feedback.FeedbackCategory
+	public final fun component2(): java.lang.String
+	public final fun component3(): java.lang.String
+	public final fun copy(com.stillswarm.base.feedback.FeedbackCategory, java.lang.String, java.lang.String): com.stillswarm.base.feedback.FeedbackDraft
+	public final fun getCategory(): com.stillswarm.base.feedback.FeedbackCategory
+	public final fun getContact(): java.lang.String
+	public final fun getMessage(): java.lang.String
+	public final fun validate(): java.util.List
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+	public static final field com.stillswarm.base.feedback.FeedbackDraft$Companion Companion
+	public static final field int MAX_CONTACT_LENGTH
+	public static final field int MAX_MESSAGE_LENGTH
+	public static final field int MIN_MESSAGE_LENGTH
+}
+
+public final class com.stillswarm.base.feedback.FeedbackDraft$Companion {
+}
+
+public final class com.stillswarm.base.feedback.FeedbackPayload {
+	public constructor (int, java.lang.String, long, com.stillswarm.base.feedback.FeedbackCategory, java.lang.String, java.lang.String, com.stillswarm.base.feedback.FeedbackDiagnostics)
+	public final fun component1(): int
+	public final fun component2(): java.lang.String
+	public final fun component3(): long
+	public final fun component4(): com.stillswarm.base.feedback.FeedbackCategory
+	public final fun component5(): java.lang.String
+	public final fun component6(): java.lang.String
+	public final fun component7(): com.stillswarm.base.feedback.FeedbackDiagnostics
+	public final fun copy(int, java.lang.String, long, com.stillswarm.base.feedback.FeedbackCategory, java.lang.String, java.lang.String, com.stillswarm.base.feedback.FeedbackDiagnostics): com.stillswarm.base.feedback.FeedbackPayload
+	public final fun getCategory(): com.stillswarm.base.feedback.FeedbackCategory
+	public final fun getContact(): java.lang.String
+	public final fun getCreatedAtEpochMillis(): long
+	public final fun getDiagnostics(): com.stillswarm.base.feedback.FeedbackDiagnostics
+	public final fun getIdempotencyKey(): java.lang.String
+	public final fun getMessage(): java.lang.String
+	public final fun getSchemaVersion(): int
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+	public static final field com.stillswarm.base.feedback.FeedbackPayload$Companion Companion
+	public static final field int SCHEMA_VERSION
+}
+
+public final class com.stillswarm.base.feedback.FeedbackPayload$Companion {
+}
+
+public final class com.stillswarm.base.feedback.FeedbackQueueState {
+	public constructor ()
+	public constructor (int)
+	public final fun component1(): int
+	public final fun copy(int): com.stillswarm.base.feedback.FeedbackQueueState
+	public final fun getPendingCount(): int
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.feedback.FeedbackSession {
+	public constructor (com.stillswarm.base.storage.PreferenceStore, com.stillswarm.base.feedback.FeedbackTransport, com.stillswarm.base.feedback.FeedbackDiagnosticsCollector, java.lang.String, int, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0)
+	public final fun flushPending(kotlin.coroutines.Continuation): java.lang.Object
+	public final fun getState(): kotlinx.coroutines.flow.StateFlow
+	public final fun submit(com.stillswarm.base.feedback.FeedbackDraft, kotlin.coroutines.Continuation): java.lang.Object
+	public static final field com.stillswarm.base.feedback.FeedbackSession$Companion Companion
+	public static final field int DEFAULT_MAX_QUEUE
+}
+
+public final class com.stillswarm.base.feedback.FeedbackSession$Companion {
+}
+
+public final class com.stillswarm.base.feedback.FeedbackSubmitResult$InvalidDraft : com.stillswarm.base.feedback.FeedbackSubmitResult {
+	public constructor (java.util.List)
+	public final fun component1(): java.util.List
+	public final fun copy(java.util.List): com.stillswarm.base.feedback.FeedbackSubmitResult$InvalidDraft
+	public final fun getIssues(): java.util.List
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.feedback.FeedbackSubmitResult$QueuedOffline : com.stillswarm.base.feedback.FeedbackSubmitResult {
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+	public static final field com.stillswarm.base.feedback.FeedbackSubmitResult$QueuedOffline INSTANCE
+}
+
+public final class com.stillswarm.base.feedback.FeedbackSubmitResult$Rejected : com.stillswarm.base.feedback.FeedbackSubmitResult {
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+	public static final field com.stillswarm.base.feedback.FeedbackSubmitResult$Rejected INSTANCE
+}
+
+public final class com.stillswarm.base.feedback.FeedbackSubmitResult$Sent : com.stillswarm.base.feedback.FeedbackSubmitResult {
+	public constructor (java.lang.Integer)
+	public final fun component1(): java.lang.Integer
+	public final fun copy(java.lang.Integer): com.stillswarm.base.feedback.FeedbackSubmitResult$Sent
+	public final fun getIssueNumber(): java.lang.Integer
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.feedback.FeedbackTransportKt {
+	public static final fun preferenceFeedbackClientIdProvider(com.stillswarm.base.storage.PreferenceStore, java.lang.String): kotlin.jvm.functions.Function1
+}
+
+public final class com.stillswarm.base.feedback.FeedbackTransportResult$Delivered : com.stillswarm.base.feedback.FeedbackTransportResult {
+	public constructor (java.lang.Integer)
+	public final fun component1(): java.lang.Integer
+	public final fun copy(java.lang.Integer): com.stillswarm.base.feedback.FeedbackTransportResult$Delivered
+	public final fun getIssueNumber(): java.lang.Integer
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.feedback.FeedbackTransportResult$PermanentFailure : com.stillswarm.base.feedback.FeedbackTransportResult {
+	public constructor (java.lang.String)
+	public final fun component1(): java.lang.String
+	public final fun copy(java.lang.String): com.stillswarm.base.feedback.FeedbackTransportResult$PermanentFailure
+	public final fun getReason(): java.lang.String
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.feedback.FeedbackTransportResult$TransientFailure : com.stillswarm.base.feedback.FeedbackTransportResult {
+	public constructor (java.lang.String)
+	public final fun component1(): java.lang.String
+	public final fun copy(java.lang.String): com.stillswarm.base.feedback.FeedbackTransportResult$TransientFailure
+	public final fun getReason(): java.lang.String
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.feedback.HttpUrlConnectionFeedbackTransport : com.stillswarm.base.feedback.FeedbackTransport {
+	public constructor (java.lang.String, com.stillswarm.base.feedback.AttestationTokenProvider, kotlin.jvm.functions.Function1)
+	public fun send(com.stillswarm.base.feedback.FeedbackPayload, kotlin.coroutines.Continuation): java.lang.Object
+}
+
+public final class com.stillswarm.base.feedback.WireDiagnostics$Companion {
+	public final fun serializer(): kotlinx.serialization.KSerializer
+}
+
+public final class com.stillswarm.base.feedback.WirePayload$Companion {
+	public final fun serializer(): kotlinx.serialization.KSerializer
+}
+
+public interface com.stillswarm.base.feedback.AttestationTokenProvider {
+	public abstract fun token(kotlin.coroutines.Continuation): java.lang.Object
+}
+
+public interface com.stillswarm.base.feedback.FeedbackSubmitResult {
+}
+
+public interface com.stillswarm.base.feedback.FeedbackTransport {
+	public abstract fun send(com.stillswarm.base.feedback.FeedbackPayload, kotlin.coroutines.Continuation): java.lang.Object
+}
+
+public interface com.stillswarm.base.feedback.FeedbackTransportResult {
+}
+

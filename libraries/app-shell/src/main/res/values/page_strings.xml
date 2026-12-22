@@ -2,4 +2,22 @@
     <string name="stillswarm_settings_title">Settings</string>
     <string name="stillswarm_about_title">About</string>
     <string name="stillswarm_navigate_back">Back</string>
+    <string name="stillswarm_feedback_support_section">Support</string>
+    <string name="stillswarm_feedback_action">Send feedback</string>
+    <string name="stillswarm_feedback_action_summary">Report a bug or suggest an improvement</string>
+    <string name="stillswarm_feedback_title">Send feedback</string>
+    <string name="stillswarm_feedback_category_bug">Bug</string>
+    <string name="stillswarm_feedback_category_feature">Idea</string>
+    <string name="stillswarm_feedback_category_ux">Usability</string>
+    <string name="stillswarm_feedback_message_label">What happened?</string>
+    <string name="stillswarm_feedback_message_error">Please write at least 10 characters (max 2000).</string>
+    <string name="stillswarm_feedback_contact_label">Contact (optional)</string>
+    <string name="stillswarm_feedback_contact_error">Contact is too long.</string>
+    <string name="stillswarm_feedback_disclosure">Your message is sent with app version, device class, current screen and recent non-personal activity to help us fix issues. No account or device identifiers are included.</string>
+    <string name="stillswarm_feedback_send">Send</string>
+    <string name="stillswarm_feedback_sending">Sending…</string>
+    <string name="stillswarm_feedback_cancel">Cancel</string>
+    <string name="stillswarm_feedback_sent">Thanks! Your feedback was sent.</string>
+    <string name="stillswarm_feedback_queued">You appear to be offline. We will send your feedback later.</string>
+    <string name="stillswarm_feedback_rejected">Feedback could not be sent.</string>
 </resources>

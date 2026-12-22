@@ -10,3 +10,9 @@ Included production & CI defaults:
 - GitHub Actions templates in `ci-templates/` (`ci.yml` and two-mode Option A `release.yml` for Google Play Closed Testing uploads and `< 15 MiB` AAB size checks). See [../docs/CI_AND_RELEASE.md](../docs/CI_AND_RELEASE.md) for details.
 
 The demo and starter have different application IDs and can be installed together.
+
+## User feedback
+The starter ships `.agents/skills/triage-feedback/SKILL.md`. To collect feedback, create a `FeedbackSession`
+(`:libraries:feedback`) with `HttpUrlConnectionFeedbackTransport` pointing at the shared relay and
+`FirebaseAppCheckTokenProvider` (`:integrations:firebase-appcheck`), wrap your root in `FeedbackHost`, and register the app's
+`applicationId` → repo in the relay's `APP_REGISTRY_JSON` (`relay/feedback-worker/README.md`).

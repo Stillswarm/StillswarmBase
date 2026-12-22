@@ -38,7 +38,7 @@ This document is the source of truth for **branching, incremental CI (SITR), Det
 
 Because AGP 9.4.1 uses built-in Kotlin (where upstream BCV tasks are not registered), `build-logic` provides ASM + Kotlin-Metadata-based `:module:apiDump` and `:module:apiCheck` tasks inspecting the compiled release AAR (excluding `internal` declarations and synthetic classes).
 
-- Tracked snapshots live at `<module>/api/<module-name>.api` for all 12 published modules.
+- Tracked snapshots live at `<module>/api/<module-name>.api` for all 14 published modules.
 - If you intentionally add, rename, or remove a `public` or `protected` class, constructor, method, or field in a published module:
   ```sh
   ./gradlew :<group>:<module>:apiDump
@@ -69,7 +69,7 @@ Releases are triggered manually via [`.github/workflows/release.yml`](../.github
 2. **Step 2 — Publish (`mode = publish`)**
    - Run **Release foundation (Option A)** on `master` with `mode = publish` (or `gh workflow run release.yml --ref master -f mode=publish`):
      - Verifies `v<foundationVersion>` tag does not already exist.
-     - Runs `detekt`, `apiCheck`, `testDebugUnitTest`, and `lintRelease` across all 12 published modules.
+     - Runs `detekt`, `apiCheck`, `testDebugUnitTest`, and `lintRelease` across all 14 published modules.
      - Stages artifacts locally and runs [`scripts/verify-maven-consumer.sh`](../scripts/verify-maven-consumer.sh).
      - Publishes to GitHub Packages, re-verifies hosted artifacts, pushes tag `v<foundationVersion>`, and creates the GitHub Release.
 

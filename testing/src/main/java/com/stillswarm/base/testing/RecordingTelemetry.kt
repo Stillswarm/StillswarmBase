@@ -3,7 +3,7 @@ package com.stillswarm.base.testing
 import com.stillswarm.base.telemetry.*
 
 /** Thread-safe recorder for tests. Disabled calls are dropped, never replayed after enabling. */
-class RecordingTelemetry : Telemetry {
+class RecordingTelemetry : Telemetry, BreadcrumbProvider {
     private val lock = Any()
     private val recordedEvents = mutableListOf<TelemetryEvent>()
     private val recordedScreens = mutableListOf<String>()
@@ -28,6 +28,8 @@ class RecordingTelemetry : Telemetry {
 
     val exceptions
         get() = synchronized(lock) { recordedExceptions.toList() }
+
+    override fun recentBreadcrumbs(): List<String> = breadcrumbs
 
     override fun setAnalyticsEnabled(enabled: Boolean) =
         synchronized(lock) { analyticsAllowed = enabled }
