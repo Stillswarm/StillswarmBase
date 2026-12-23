@@ -5,7 +5,7 @@ compatibility_date = "2025-01-01"
 # Create with: npx wrangler kv namespace create FEEDBACK_KV  (paste the id below)
 [[kv_namespaces]]
 binding = "FEEDBACK_KV"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "d917647ecdab415b808d3b0af88e480b"
 
 [vars]
 # Non-secret allowlist. The target GitHub repo is resolved strictly from the verified
