@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Exclude cached billing entitlements; reconcile ownership from Google Play on new installs. -->
+    <exclude
+        domain="file"
+        path="datastore/stillswarm_entitlements.preferences_pb" />
+    <!-- Exclude device-scoped feedback offline queue and anonymous client ID. -->
+    <exclude
+        domain="file"
+        path="datastore/stillswarm_feedback.preferences_pb" />
+</full-backup-content>

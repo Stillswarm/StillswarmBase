@@ -13,12 +13,13 @@ concurrency:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   verify:
     name: CI
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,8 +48,8 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Run Detekt, Unit Tests, and Release Lint
+      - name: Run Detekt, Unit Tests, Release Lint, and R8 Release Build
         env:
           GITHUB_ACTOR: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ secrets.STILLSWARM_PACKAGES_TOKEN }}
-        run: ./gradlew detekt testDebugUnitTest lintRelease --console=plain
+          GITHUB_TOKEN: ${{ secrets.STILLSWARM_PACKAGES_TOKEN || github.token }}
+        run: ./gradlew detekt testDebugUnitTest lintRelease assembleRelease --console=plain

@@ -71,7 +71,7 @@ Read a module's `<module>/README.md` before modifying it. Respect strict depende
 
 4. **Apps & Build Logic (not published)**
    - `:demo-app` — Interactive gallery + device test host exercising every module.
-   - `:starter-template` — Clean buildable reference app scaffold for creating new shell apps.
+   - `:starter-template` — Full production reference shell app consuming published `com.stillswarm.base:foundation-*` Maven coordinates (locally substituted to workspace modules inside this monorepo via root `build.gradle.kts`), paired with `scripts/create-shell-app.sh` to scaffold standalone shell-app repositories.
    - `build-logic` — Included build defining `id("stillswarm.android.library")` (`compileSdk = 37`, `minSdk = 24`, Java 11, sources JAR, Maven publication).
 
 ---

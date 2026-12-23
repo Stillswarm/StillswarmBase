@@ -22,6 +22,12 @@ python3 scripts/sitr.py          # Incremental Detekt + ABI check + unit tests +
 
 `publishAllPublicationsToVerificationRepository` stages libraries locally to `build/maven-repository` for standalone consumer verification (`scripts/verify-maven-consumer.sh`). `publishToMavenLocal` is also available. Branch CI (`ci.yml`), consumer Baseline Profiles (`:baseline-profile`), and Option A manual releases (`release.yml`) are documented in [docs/CI_AND_RELEASE.md](docs/CI_AND_RELEASE.md) and [PUBLISHING.md](PUBLISHING.md).
 
+To scaffold a new standalone shell app from `starter-template`:
+
+```sh
+bash scripts/create-shell-app.sh --name "Focus Timer" --package com.stillswarm.focustimer --output ../FocusTimer --init-git
+```
+
 ## Modules
 
 - `libraries:ui`: Compose theme and shared visual components.
