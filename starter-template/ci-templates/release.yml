@@ -3,6 +3,9 @@
 #   - STILLSWARM_PACKAGES_TOKEN (classic read:packages)
 #   - ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
 #   - PLAY_SERVICE_ACCOUNT_JSON (Google Play Developer API service account)
+# Optional repository secrets/vars:
+#   - FIREBASE_GOOGLE_SERVICES_JSON (real google-services.json content)
+#   - BILLING_PRODUCT_ID, BILLING_PUBLIC_KEY, FEEDBACK_RELAY_URL (vars)
 name: Release Shell App (Option A)
 
 on:
@@ -33,6 +36,7 @@ on:
 
 permissions:
   contents: write
+  packages: read
   pull-requests: write
 
 concurrency:
@@ -143,10 +147,29 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Provision release keystore and optional google-services.json
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          FIREBASE_GOOGLE_SERVICES_JSON: ${{ secrets.FIREBASE_GOOGLE_SERVICES_JSON }}
+        shell: bash
+        run: |
+          keystore_path="$RUNNER_TEMP/release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore_path"
+          echo "ANDROID_KEYSTORE_PATH=$keystore_path" >> "$GITHUB_ENV"
+          if [[ -n "$FIREBASE_GOOGLE_SERVICES_JSON" ]]; then
+            printf '%s' "$FIREBASE_GOOGLE_SERVICES_JSON" > app/google-services.json
+          fi
+
       - name: Build signed Release AAB & check size (< 15 MiB)
         env:
           GITHUB_ACTOR: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ secrets.STILLSWARM_PACKAGES_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.STILLSWARM_PACKAGES_TOKEN || github.token }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          BILLING_PRODUCT_ID: ${{ vars.BILLING_PRODUCT_ID }}
+          BILLING_PUBLIC_KEY: ${{ vars.BILLING_PUBLIC_KEY }}
+          FEEDBACK_RELAY_URL: ${{ vars.FEEDBACK_RELAY_URL }}
         run: |
           ./gradlew bundleRelease --console=plain
           aab=$(find app/build/outputs/bundle/release -name '*.aab' | head -n 1)
@@ -155,7 +178,7 @@ jobs:
       - name: Upload AAB (and updated screenshots) to Play Closed Testing
         env:
           GITHUB_ACTOR: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ secrets.STILLSWARM_PACKAGES_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.STILLSWARM_PACKAGES_TOKEN || github.token }}
           ANDROID_PUBLISHER_CREDENTIALS: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
           if [[ "${{ steps.screenshots.outputs.graphics_changed }}" == "true" ]]; then
@@ -175,3 +198,8 @@ jobs:
           git tag -a "v${ver}" -m "Release v${ver}"
           git push origin "v${ver}"
           gh release create "v${ver}" --generate-notes --title "v${ver}"
+
+      - name: Clean up temporary release keystore
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/release.jks"

@@ -78,6 +78,24 @@ def module_dir_for_path(module_path: str) -> str:
     return module_path.lstrip(":").replace(":", "/")
 
 
+FOUNDATION_ARTIFACT_TO_MODULE = {
+    "foundation-ui": ":libraries:ui",
+    "foundation-navigation": ":libraries:navigation",
+    "foundation-app-shell": ":libraries:app-shell",
+    "foundation-config": ":libraries:config",
+    "foundation-telemetry": ":libraries:telemetry",
+    "foundation-storage": ":libraries:storage",
+    "foundation-storage-room": ":libraries:storage-room",
+    "foundation-billing": ":libraries:billing",
+    "foundation-feedback": ":libraries:feedback",
+    "foundation-firebase-config": ":integrations:firebase-config",
+    "foundation-firebase-telemetry": ":integrations:firebase-telemetry",
+    "foundation-firebase-appcheck": ":integrations:firebase-appcheck",
+    "foundation-play-billing": ":integrations:play-billing",
+    "foundation-testing": ":testing",
+}
+
+
 def parse_modules(repo_root: Path) -> dict[str, ModuleInfo]:
     modules: dict[str, ModuleInfo] = {}
     for mod_path in parse_settings(repo_root):
@@ -99,6 +117,10 @@ def parse_modules(repo_root: Path) -> dict[str, ModuleInfo]:
             if not dep.startswith(":"):
                 dep = f":{dep}"
             if dep != mod_path and dep not in deps:
+                deps.append(dep)
+        for match in re.finditer(r'com\.stillswarm\.base:(foundation-[a-z-]+)', text):
+            dep = FOUNDATION_ARTIFACT_TO_MODULE.get(match.group(1))
+            if dep and dep != mod_path and dep not in deps:
                 deps.append(dep)
         modules[mod_path] = ModuleInfo(
             path=mod_path,

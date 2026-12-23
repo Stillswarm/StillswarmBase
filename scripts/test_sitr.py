@@ -80,6 +80,25 @@ class SitrTest(unittest.TestCase):
         self.assertIn(":starter-template:assembleDebug", plan.tasks)
         self.assertIn(":demo-app:assembleDebug", plan.tasks)
 
+    def test_starter_template_tracks_maven_coordinates(self) -> None:
+        starter_deps = self.modules[":starter-template"].dependencies
+        for expected in (
+            ":libraries:ui",
+            ":libraries:navigation",
+            ":libraries:app-shell",
+            ":libraries:storage",
+            ":libraries:config",
+            ":libraries:telemetry",
+            ":libraries:billing",
+            ":libraries:feedback",
+            ":integrations:firebase-config",
+            ":integrations:firebase-telemetry",
+            ":integrations:firebase-appcheck",
+            ":integrations:play-billing",
+            ":testing",
+        ):
+            self.assertIn(expected, starter_deps)
+
 
 if __name__ == "__main__":
     unittest.main()
