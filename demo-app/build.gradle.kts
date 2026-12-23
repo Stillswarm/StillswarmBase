@@ -1,3 +1,4 @@
+import java.net.URI
 import java.util.Properties
 
 plugins {
@@ -27,6 +28,16 @@ fun billingString(name: String): String {
     require(value.all { it.isLetterOrDigit() || it in "_./+=-" }) { "Invalid billing property: $name" }
     return "\"$value\""
 }
+fun relayUrlString(name: String): String {
+    val value = billingProperties.getProperty(name, "").trim()
+    if (value.isNotEmpty()) {
+        val parsed = URI(value)
+        require(parsed.scheme in setOf("https", "http") && value.all { it.isLetterOrDigit() || it in ":_./+=-" }) {
+            "Invalid relay URL property: $name"
+        }
+    }
+    return "\"$value\""
+}
 
 android {
     namespace = "com.example.stillswarmbase"
@@ -42,6 +53,7 @@ android {
         versionName = "1.0"
         buildConfigField("String", "BILLING_PRODUCT_ID", billingString("billing.productId"))
         buildConfigField("String", "BILLING_PUBLIC_KEY", billingString("billing.publicKey"))
+        buildConfigField("String", "FEEDBACK_RELAY_URL", relayUrlString("feedback.relayUrl"))
 
         testInstrumentationRunner = "com.example.stillswarmbase.DemoTestRunner"
     }
@@ -68,6 +80,7 @@ room {
 }
 
 dependencies {
+    implementation(project(":integrations:firebase-appcheck"))
     implementation(project(":integrations:firebase-telemetry"))
     implementation(project(":testing"))
     implementation(project(":integrations:play-billing"))

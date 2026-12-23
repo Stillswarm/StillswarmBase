@@ -52,9 +52,9 @@ implementation("com.stillswarm.base:foundation-play-billing:0.1.3")
 testImplementation("com.stillswarm.base:foundation-testing:0.1.3")
 ```
 
-Transitive foundation dependencies use the same version. There are 12 artifacts:
+Transitive foundation dependencies use the same version. There are 14 artifacts:
 ui, navigation, app-shell, config, telemetry, storage, storage-room, billing,
-firebase-config, firebase-telemetry, play-billing, testing. The demo, starter, and
+feedback, firebase-config, firebase-telemetry, firebase-appcheck, play-billing, testing. The demo, starter, and
 build-logic are not published. Consumers still configure their own Android/Compose
 plugins, Firebase app configuration, Crashlytics build plugin (if used), signing,
 and billing products. Current artifacts use compile SDK 37 and min SDK 24; use a
@@ -71,7 +71,7 @@ Releases are triggered manually via `.github/workflows/release.yml` (`workflow_d
 
 1. Run **Release foundation (Option A)** with `mode = prepare-pr` and `version = x.y.z` (optionally setting `refresh_baseline_profile = true` to regenerate consumer Baseline Profiles). This opens a `release/vx.y.z` PR updating `foundationVersion` in `gradle.properties`.
 2. Wait for `CI` (`ci.yml`) to pass and merge the Release PR into `master`.
-3. Run **Release foundation (Option A)** on `master` with `mode = publish`. The workflow validates that `vx.y.z` is unreleased, runs `apiCheck` + unit tests across all 12 modules, stages and verifies an independent consumer, publishes to GitHub Packages, re-verifies hosted artifacts, pushes annotated tag `vx.y.z`, and creates the GitHub Release.
+3. Run **Release foundation (Option A)** on `master` with `mode = publish`. The workflow validates that `vx.y.z` is unreleased, runs `apiCheck` + unit tests across all 14 modules, stages and verifies an independent consumer, publishes to GitHub Packages, re-verifies hosted artifacts, pushes annotated tag `vx.y.z`, and creates the GitHub Release.
 4. Check the entire workflow succeeds, including the hosted-consumer step, before switching shell apps to that version. Remote publication is not atomic across modules: a failed run may leave a partial version; inspect it before retrying.
 
 Keep release versions immutable; do not move a published tag or replace its jars. No long-lived publishing token is needed in GitHub Actions. Repository Actions must be enabled and allowed to write packages.

@@ -33,3 +33,8 @@ consent decisions, and their persistence; telemetry is not implicitly controlled
 remote config. Calls made while disabled are dropped, not stored for later replay.
 SDK method calls are asynchronous submissions, not delivery acknowledgements. There
 is no foundation upload queue, retry loop, or forced flush API.
+
+## Breadcrumb buffering
+`BufferedTelemetry(delegate, maxEntries = 30)` decorates any `Telemetry`, keeping a bounded ring of non-PII breadcrumbs
+(`screen:<name>`, `event:<name>` — parameter values are never stored — and sanitised breadcrumbs). It implements
+`BreadcrumbProvider`, which feedback diagnostics read. `sanitizeBreadcrumb` redacts emails and URL query strings.

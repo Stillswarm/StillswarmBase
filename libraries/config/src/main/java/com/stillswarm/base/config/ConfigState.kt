@@ -47,6 +47,19 @@ internal constructor(
         }
     }
 
+    /** Non-secret provenance for every registered key; safe to include in diagnostics. */
+    fun activeSources(): Map<String, ConfigValueSource> =
+        keys.values.associate { key -> key.name to source(key) }
+
+    /** Effective values of boolean keys only; strings and numbers are intentionally omitted. */
+    fun booleanFlags(): Map<String, Boolean> =
+        keys.values
+            .filter { it.defaultValue is Boolean }
+            .associate { key ->
+                @Suppress("UNCHECKED_CAST")
+                key.name to get(key as ConfigKey<Boolean>)
+            }
+
     private fun checkKey(key: ConfigKey<*>) {
         require(keys[key.name] === key) { "Use the registered ConfigKey instance: ${key.name}" }
     }

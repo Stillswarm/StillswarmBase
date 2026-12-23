@@ -7,9 +7,18 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.stillswarm.base.config.ConfigKey
 import com.stillswarm.base.config.ConfigSession
 import com.stillswarm.base.config.RemoteConfigSource
+import com.stillswarm.base.firebase.appcheck.FirebaseAppCheckTokenProvider
 import com.stillswarm.base.firebase.config.FirebaseRemoteConfigSource
 import com.stillswarm.base.firebase.telemetry.FirebaseTelemetry
 import com.stillswarm.base.storage.defaultPreferenceStore
+import com.stillswarm.base.feedback.AppBuildMetadata
+import com.stillswarm.base.feedback.FeedbackDiagnosticsCollector
+import com.stillswarm.base.feedback.FeedbackSession
+import com.stillswarm.base.feedback.FeedbackTransport
+import com.stillswarm.base.feedback.FeedbackTransportResult
+import com.stillswarm.base.feedback.HttpUrlConnectionFeedbackTransport
+import com.stillswarm.base.feedback.preferenceFeedbackClientIdProvider
+import com.stillswarm.base.telemetry.BufferedTelemetry
 import com.stillswarm.base.telemetry.Telemetry
 import kotlinx.coroutines.*
 
@@ -69,6 +78,50 @@ open class DemoApplication : Application() {
     internal lateinit var telemetry: Telemetry
         private set
 
+    /** Latest sanitised route, reported by the navigation handler for feedback diagnostics. */
+    @Volatile internal var currentRoute: String = "unknown"
+
+    private lateinit var bufferedTelemetry: BufferedTelemetry
+
+    /** Real relay when `feedback.relayUrl` is set in local.properties; otherwise reports are accepted locally. */
+    protected open fun createFeedbackTransport(): FeedbackTransport =
+        if (BuildConfig.FEEDBACK_RELAY_URL.isBlank()) {
+            FeedbackTransport { FeedbackTransportResult.Delivered(issueNumber = null) }
+        } else {
+            HttpUrlConnectionFeedbackTransport(
+                relayBaseUrl = BuildConfig.FEEDBACK_RELAY_URL,
+                attestation =
+                    if (BuildConfig.FEEDBACK_RELAY_URL.startsWith("https://")) {
+                        FirebaseAppCheckTokenProvider()
+                    } else {
+                        null
+                    },
+                clientIdProvider =
+                    preferenceFeedbackClientIdProvider(
+                        storage = defaultPreferenceStore(this),
+                        namespace = "demo",
+                    ),
+            )
+        }
+
+    internal val feedbackSession by lazy {
+        FeedbackSession(
+            storage = defaultPreferenceStore(this),
+            transport = createFeedbackTransport(),
+            diagnostics =
+                FeedbackDiagnosticsCollector(
+                    metadata = AppBuildMetadata.fromContext(this),
+                    deviceProvider = { FeedbackDiagnosticsCollector.deviceInfoFromContext(this) },
+                    routeProvider = { currentRoute },
+                    breadcrumbProvider = bufferedTelemetry,
+                    configFlagsProvider = {
+                        config.state.value.snapshot.booleanFlags().mapValues { it.value.toString() }
+                    },
+                ),
+            namespace = "demo",
+        )
+    }
+
     protected open fun createTelemetry(): Telemetry =
         FirebaseTelemetry(
             analytics = FirebaseAnalytics.getInstance(this),
@@ -95,7 +148,8 @@ open class DemoApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        telemetry = createTelemetry()
+        bufferedTelemetry = BufferedTelemetry(delegate = createTelemetry())
+        telemetry = bufferedTelemetry
         config =
             ConfigSession(
                 keys = DemoConfigKeys.all,

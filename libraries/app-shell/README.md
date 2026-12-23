@@ -51,3 +51,8 @@ callback. Its optional icon, list of `AboutAction`s, and composable footer are
 omitted when absent. Apps supply real support/privacy/store actions; the library
 does not open links or infer destinations. No extra storage or Firebase dependency
 is required. In the demo gallery, open the top-right menu → Settings or About.
+
+## Feedback
+Wrap the app root with `FeedbackHost(session = ...)` (from `:libraries:feedback`). `SettingsScreen`/`AboutScreen` then show a
+"Send feedback" row automatically; pass `showFeedbackAction = false` to hide it, or `onSendFeedback` to supply your own handler.
+Without a host or callback the row is omitted. `NavigationHandler(coordinator, navController, onRouteChanged)` reports the sanitised route for diagnostics.

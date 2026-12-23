@@ -50,4 +50,42 @@ class TelemetryEventTest {
             fail("Expected rejection")
         } catch (_: IllegalArgumentException) {}
     }
+
+    @Test
+    fun sanitizeRedactsEmailsQueriesIdsAndWhitespace() {
+        assertEquals("a b", sanitizeBreadcrumb("a\n\tb"))
+        assertEquals("mail [redacted-email] now", sanitizeBreadcrumb("mail me@example.com now"))
+        assertEquals(
+            "open https://x.io/p?[redacted-query]",
+            sanitizeBreadcrumb("open https://x.io/p?token=abc"),
+        )
+        assertEquals(
+            "user [id] order [id]",
+            sanitizeBreadcrumb("user 550e8400-e29b-41d4-a716-446655440000 order 987654"),
+        )
+        assertEquals(5, sanitizeBreadcrumb("abcdefgh", maxLength = 5).length)
+    }
+
+    @Test
+    fun bufferedTelemetryKeepsBoundedNamesOnly() {
+        val buffered = BufferedTelemetry(delegate = NoOpTelemetry, maxEntries = 3)
+        buffered.screen("Home")
+        buffered.track(
+            TelemetryEvent(
+                name = "export_clicked",
+                parameters = mapOf("who" to TelemetryValue.Text("secret")),
+            ),
+        )
+        buffered.breadcrumb("hello me@example.com")
+        buffered.breadcrumb("   ")
+        assertEquals(
+            listOf("screen:Home", "event:export_clicked", "hello [redacted-email]"),
+            buffered.recentBreadcrumbs(),
+        )
+        buffered.breadcrumb("fourth")
+        assertEquals("event:export_clicked", buffered.recentBreadcrumbs().first())
+        assertEquals(3, buffered.recentBreadcrumbs().size)
+        buffered.clearBreadcrumbs()
+        assertTrue(buffered.recentBreadcrumbs().isEmpty())
+    }
 }

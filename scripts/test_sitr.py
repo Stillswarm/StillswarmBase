@@ -67,7 +67,10 @@ class SitrTest(unittest.TestCase):
             self.assertIn(expected_consumer, plan.downstream_modules)
             self.assertIn(f"{expected_consumer}:testDebugUnitTest", plan.tasks)
         self.assertNotIn(":libraries:ui", plan.downstream_modules)
-        self.assertNotIn(":starter-template", plan.downstream_modules)
+        self.assertIn(":libraries:feedback", plan.downstream_modules)
+        self.assertIn(":integrations:firebase-appcheck", plan.downstream_modules)
+        # Starter consumes app-shell, which now exposes feedback and therefore storage.
+        self.assertIn(":starter-template", plan.downstream_modules)
 
     def test_global_build_file_triggers_all_modules(self) -> None:
         plan = sitr.compute_plan(["gradle/libs.versions.toml"], self.modules)

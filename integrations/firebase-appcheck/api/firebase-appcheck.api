@@ -1,0 +1,10 @@
+public final class com.stillswarm.base.firebase.appcheck.FirebaseAppCheckTokenProvider : com.stillswarm.base.feedback.AttestationTokenProvider {
+	public constructor (com.google.firebase.appcheck.FirebaseAppCheck)
+	public fun token(kotlin.coroutines.Continuation): java.lang.Object
+	public static final field com.stillswarm.base.firebase.appcheck.FirebaseAppCheckTokenProvider$Companion Companion
+}
+
+public final class com.stillswarm.base.firebase.appcheck.FirebaseAppCheckTokenProvider$Companion {
+	public final fun installPlayIntegrity(com.google.firebase.appcheck.FirebaseAppCheck): void
+}
+

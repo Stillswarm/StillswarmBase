@@ -31,8 +31,20 @@ fun AboutScreen(
     backContentDescription: String = stringResource(R.string.stillswarm_navigate_back),
     appIcon: (@Composable () -> Unit)? = null,
     actions: List<AboutAction> = emptyList(),
+    showFeedbackAction: Boolean = true,
+    onSendFeedback: (() -> Unit)? = null,
     footer: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
+    val feedbackClick = rememberFeedbackClick(showFeedbackAction = showFeedbackAction, onSendFeedback = onSendFeedback)
+    val feedbackAction =
+        feedbackClick?.let {
+            AboutAction(
+                title = stringResource(R.string.stillswarm_feedback_action),
+                onClick = it,
+                summary = stringResource(R.string.stillswarm_feedback_action_summary),
+            )
+        }
+    val allActions = actions + listOfNotNull(feedbackAction)
     BasePage(
         title = title,
         onBack = onBack,
@@ -69,13 +81,13 @@ fun AboutScreen(
                     },
                 )
             }
-            if (actions.isNotEmpty()) item {
+            if (allActions.isNotEmpty()) item {
                 Surface(
                     shape = MaterialTheme.shapes.large,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                     content = {
                         Column {
-                            actions.forEach { action ->
+                            allActions.forEach { action ->
                                 SettingsActionRow(
                                     title = action.title,
                                     onClick = action.onClick,

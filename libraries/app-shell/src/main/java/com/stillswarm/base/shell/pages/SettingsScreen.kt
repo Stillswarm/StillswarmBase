@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import com.stillswarm.base.shell.R
 import com.stillswarm.base.shell.StillswarmAppShell
+import com.stillswarm.base.shell.feedback.LocalFeedbackController
 import com.stillswarm.base.ui.Dimens
 import com.stillswarm.base.ui.StillswarmBaseTheme
 import com.stillswarm.base.ui.components.AppTopBar
@@ -30,15 +31,53 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     title: String = stringResource(R.string.stillswarm_settings_title),
     backContentDescription: String = stringResource(R.string.stillswarm_navigate_back),
+    showFeedbackAction: Boolean = true,
+    onSendFeedback: (() -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
+    val feedbackClick = rememberFeedbackClick(showFeedbackAction = showFeedbackAction, onSendFeedback = onSendFeedback)
+    val supportTitle = stringResource(R.string.stillswarm_feedback_support_section)
+    val actionTitle = stringResource(R.string.stillswarm_feedback_action)
+    val actionSummary = stringResource(R.string.stillswarm_feedback_action_summary)
     BasePage(
         title = title,
         onBack = onBack,
         modifier = modifier,
         backContentDescription = backContentDescription,
-        content = content,
+        content = {
+            content()
+            if (feedbackClick != null) item {
+                SettingsSection(
+                    title = supportTitle,
+                    content = {
+                        SettingsActionRow(
+                            title = actionTitle,
+                            onClick = feedbackClick,
+                            summary = actionSummary,
+                        )
+                    },
+                )
+            }
+        },
     )
+}
+
+/**
+ * Returns the click handler for the shared "Send feedback" row, or null when the row must be hidden:
+ * disabled by the caller, or neither an explicit callback nor a [LocalFeedbackController] is available.
+ */
+@Composable
+internal fun rememberFeedbackClick(
+    showFeedbackAction: Boolean,
+    onSendFeedback: (() -> Unit)?,
+): (() -> Unit)? {
+    val controller = LocalFeedbackController.current
+    return when {
+        !showFeedbackAction -> null
+        onSendFeedback != null -> onSendFeedback
+        controller != null -> controller::show
+        else -> null
+    }
 }
 
 @Composable

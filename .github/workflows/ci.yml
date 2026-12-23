@@ -33,6 +33,18 @@ jobs:
       - name: Verify CI scripts
         run: python3 -m unittest discover -s scripts -p 'test_*.py' -v
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: relay/feedback-worker/package-lock.json
+
+      - name: Verify feedback relay worker
+        run: |
+          npm --prefix relay/feedback-worker ci
+          npm --prefix relay/feedback-worker run typecheck
+          npm --prefix relay/feedback-worker test
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

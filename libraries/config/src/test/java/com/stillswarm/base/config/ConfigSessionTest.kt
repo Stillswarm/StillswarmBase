@@ -274,4 +274,22 @@ class ConfigSessionTest {
             ConfigKey.long(name = "large", defaultValue = 0).accepts(Long.MAX_VALUE.toString())
         )
     }
+
+    @Test
+    fun diagnosticsExposeSourcesAndOnlyBooleanFlags() = runTest {
+        val session =
+            ConfigSession(
+                keys = keys,
+                storage = InMemoryPreferenceStore(),
+                remoteSource = FakeRemoteConfigSource(values = mapOf("limit" to "10")),
+            )
+        session.start()
+        session.setOverride(enabled, true)
+        val snapshot = session.state.value.snapshot
+        assertEquals(
+            mapOf("enabled" to ConfigValueSource.LocalOverride, "limit" to ConfigValueSource.Remote),
+            snapshot.activeSources(),
+        )
+        assertEquals(mapOf("enabled" to true), snapshot.booleanFlags())
+    }
 }

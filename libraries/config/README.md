@@ -96,3 +96,6 @@ and a fetch count. Core tests exercise precedence, snapshot replacement/rejectio
 timeouts, idempotent concurrent start, cancellation, override races, storage errors,
 observation, schema validation, and namespace isolation. The storage module separately
 tests real on-disk persistence. The optional Firebase adapter is implemented in `:integrations:firebase-config`; core remains provider-independent.
+
+## Diagnostics
+`ConfigSnapshot.activeSources()` (key → LocalOverride/Remote/Default) and `booleanFlags()` (boolean keys only) are safe to include in diagnostics such as feedback reports.

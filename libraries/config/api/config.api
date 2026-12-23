@@ -56,6 +56,8 @@ public final class com.stillswarm.base.config.ConfigSession {
 }
 
 public final class com.stillswarm.base.config.ConfigSnapshot {
+	public final fun activeSources(): java.util.Map
+	public final fun booleanFlags(): java.util.Map
 	public final fun get(com.stillswarm.base.config.ConfigKey): java.lang.Object
 	public final fun source(com.stillswarm.base.config.ConfigKey): com.stillswarm.base.config.ConfigValueSource
 }

@@ -1,0 +1,28 @@
+name = "stillswarm-feedback-relay"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+# Create with: npx wrangler kv namespace create FEEDBACK_KV  (paste the id below)
+[[kv_namespaces]]
+binding = "FEEDBACK_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+# Non-secret allowlist. The target GitHub repo is resolved strictly from the verified
+# Firebase App Check JWT `sub` (`firebaseAppId`), never from the untrusted request body.
+APP_REGISTRY_JSON = """
+{
+  "1:123456789012:android:abcdef0123456789": {
+    "applicationId": "com.stillswarm.starter",
+    "repo": "Stillswarm/StarterApp",
+    "firebaseProjectNumber": "123456789012",
+    "privateRepo": false
+  }
+}
+"""
+# Emergency incident kill switch ("true" rejects all POSTs with 503 so clients queue offline).
+FEEDBACK_DISABLED = "false"
+# Never set to true in production.
+ALLOW_UNATTESTED_DEV = "false"
+
+# Secrets (wrangler secret put): GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID, GITHUB_APP_PRIVATE_KEY_PEM
