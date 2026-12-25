@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -19,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import com.stillswarm.base.shell.R
 import com.stillswarm.base.shell.StillswarmAppShell
 import com.stillswarm.base.shell.feedback.LocalFeedbackController
+import com.stillswarm.base.shell.growth.LocalStoreListingOpener
 import com.stillswarm.base.ui.Dimens
 import com.stillswarm.base.ui.StillswarmBaseTheme
 import com.stillswarm.base.ui.components.AppTopBar
@@ -33,12 +35,17 @@ fun SettingsScreen(
     backContentDescription: String = stringResource(R.string.stillswarm_navigate_back),
     showFeedbackAction: Boolean = true,
     onSendFeedback: (() -> Unit)? = null,
+    showRateAppAction: Boolean = true,
+    onRateApp: (() -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     val feedbackClick = rememberFeedbackClick(showFeedbackAction = showFeedbackAction, onSendFeedback = onSendFeedback)
+    val rateAppClick = rememberRateAppClick(showRateAppAction = showRateAppAction, onRateApp = onRateApp)
     val supportTitle = stringResource(R.string.stillswarm_feedback_support_section)
     val actionTitle = stringResource(R.string.stillswarm_feedback_action)
     val actionSummary = stringResource(R.string.stillswarm_feedback_action_summary)
+    val rateTitle = stringResource(R.string.stillswarm_growth_rate_action)
+    val rateSummary = stringResource(R.string.stillswarm_growth_rate_action_summary)
     BasePage(
         title = title,
         onBack = onBack,
@@ -46,15 +53,24 @@ fun SettingsScreen(
         backContentDescription = backContentDescription,
         content = {
             content()
-            if (feedbackClick != null) item {
+            if (rateAppClick != null || feedbackClick != null) item {
                 SettingsSection(
                     title = supportTitle,
                     content = {
-                        SettingsActionRow(
-                            title = actionTitle,
-                            onClick = feedbackClick,
-                            summary = actionSummary,
-                        )
+                        if (rateAppClick != null) {
+                            SettingsActionRow(
+                                title = rateTitle,
+                                onClick = rateAppClick,
+                                summary = rateSummary,
+                            )
+                        }
+                        if (feedbackClick != null) {
+                            SettingsActionRow(
+                                title = actionTitle,
+                                onClick = feedbackClick,
+                                summary = actionSummary,
+                            )
+                        }
                     },
                 )
             }
@@ -76,6 +92,25 @@ internal fun rememberFeedbackClick(
         !showFeedbackAction -> null
         onSendFeedback != null -> onSendFeedback
         controller != null -> controller::show
+        else -> null
+    }
+}
+
+/**
+ * Returns the click handler for the shared "Rate on Google Play" row (always opening the Play
+ * Store listing, never `launchReviewFlow`), or null when hidden or unavailable.
+ */
+@Composable
+internal fun rememberRateAppClick(
+    showRateAppAction: Boolean,
+    onRateApp: (() -> Unit)?,
+): (() -> Unit)? {
+    val opener = LocalStoreListingOpener.current
+    val context = LocalContext.current
+    return when {
+        !showRateAppAction -> null
+        onRateApp != null -> onRateApp
+        opener != null -> { { opener.openStoreListing(context) } }
         else -> null
     }
 }

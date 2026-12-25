@@ -24,10 +24,12 @@ project(":starter-template") {
         "foundation-storage-room" to ":libraries:storage-room",
         "foundation-billing" to ":libraries:billing",
         "foundation-feedback" to ":libraries:feedback",
+        "foundation-growth" to ":libraries:growth",
         "foundation-firebase-config" to ":integrations:firebase-config",
         "foundation-firebase-telemetry" to ":integrations:firebase-telemetry",
         "foundation-firebase-appcheck" to ":integrations:firebase-appcheck",
         "foundation-play-billing" to ":integrations:play-billing",
+        "foundation-play-review" to ":integrations:play-review",
         "foundation-testing" to ":testing",
     )
     configurations.configureEach {

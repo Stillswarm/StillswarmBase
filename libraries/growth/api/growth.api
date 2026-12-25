@@ -1,0 +1,181 @@
+public enum com.stillswarm.base.growth.ReviewLaunchOutcome {
+	public static final field com.stillswarm.base.growth.ReviewLaunchOutcome Completed
+	public static final field com.stillswarm.base.growth.ReviewLaunchOutcome Unavailable
+	public static fun getEntries(): kotlin.enums.EnumEntries
+	public static fun valueOf(java.lang.String): com.stillswarm.base.growth.ReviewLaunchOutcome
+	public static fun values(): com.stillswarm.base.growth.ReviewLaunchOutcome[]
+}
+
+public final class com.stillswarm.base.growth.PlayStoreListingOpener : com.stillswarm.base.growth.StoreListingOpener {
+	public constructor ()
+	public constructor (java.lang.String)
+	public fun openStoreListing(android.content.Context): boolean
+	public static final field java.lang.String PLAY_STORE_PACKAGE
+}
+
+public final class com.stillswarm.base.growth.ReviewConfigKeys {
+	public final fun getAll(): java.util.List
+	public final fun getCooldownDays(): com.stillswarm.base.config.ConfigKey
+	public final fun getFrictionSuppressionDays(): com.stillswarm.base.config.ConfigKey
+	public final fun getMaxPromptsPerYear(): com.stillswarm.base.config.ConfigKey
+	public final fun getMinDistinctDays(): com.stillswarm.base.config.ConfigKey
+	public final fun getMinPositiveActions(): com.stillswarm.base.config.ConfigKey
+	public final fun getPromptEnabled(): com.stillswarm.base.config.ConfigKey
+	public static final field com.stillswarm.base.growth.ReviewConfigKeys INSTANCE
+}
+
+public final class com.stillswarm.base.growth.ReviewPolicy {
+	public constructor ()
+	public constructor (boolean, int, int, int, int, int)
+	public final fun component1(): boolean
+	public final fun component2(): int
+	public final fun component3(): int
+	public final fun component4(): int
+	public final fun component5(): int
+	public final fun component6(): int
+	public final fun copy(boolean, int, int, int, int, int): com.stillswarm.base.growth.ReviewPolicy
+	public final fun getCooldownDays(): int
+	public final fun getEnabled(): boolean
+	public final fun getFrictionSuppressionDays(): int
+	public final fun getMaxPromptsPerYear(): int
+	public final fun getMinDistinctDays(): int
+	public final fun getMinPositiveActions(): int
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.growth.ReviewSession {
+	public constructor (com.stillswarm.base.storage.PreferenceStore, com.stillswarm.base.config.ConfigSession, com.stillswarm.base.growth.ReviewPolicy, kotlin.jvm.functions.Function0, java.lang.String)
+	public final fun consumeReviewTrigger(kotlin.coroutines.Continuation): java.lang.Object
+	public final fun dismissFeedbackNudge(): void
+	public final fun getState(): kotlinx.coroutines.flow.StateFlow
+	public final fun recordFeedbackOpened(kotlin.coroutines.Continuation): java.lang.Object
+	public final fun recordFriction(boolean, kotlin.coroutines.Continuation): java.lang.Object
+	public final fun recordPositiveAction(kotlin.coroutines.Continuation): java.lang.Object
+	public final fun start(kotlin.coroutines.Continuation): java.lang.Object
+	public static final field com.stillswarm.base.growth.ReviewSession$Companion Companion
+	public static final field java.lang.String DEFAULT_NAMESPACE
+}
+
+public final class com.stillswarm.base.growth.ReviewSession$Companion {
+}
+
+public final class com.stillswarm.base.growth.ReviewSessionState {
+	public constructor ()
+	public constructor (int, int, int, boolean, boolean, boolean)
+	public final fun component1(): int
+	public final fun component2(): int
+	public final fun component3(): int
+	public final fun component4(): boolean
+	public final fun component5(): boolean
+	public final fun component6(): boolean
+	public final fun copy(int, int, int, boolean, boolean, boolean): com.stillswarm.base.growth.ReviewSessionState
+	public final fun getDistinctActiveDays(): int
+	public final fun getLoaded(): boolean
+	public final fun getPendingFeedbackNudge(): boolean
+	public final fun getPositiveActions(): int
+	public final fun getPromptsInLastYear(): int
+	public final fun getShouldRequestReview(): boolean
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.growth.SemVer : java.lang.Comparable {
+	public constructor (int, int, int)
+	public final fun component1(): int
+	public final fun component2(): int
+	public final fun component3(): int
+	public final fun copy(int, int, int): com.stillswarm.base.growth.SemVer
+	public final fun getMajor(): int
+	public final fun getMinor(): int
+	public final fun getPatch(): int
+	public fun compareTo(com.stillswarm.base.growth.SemVer): int
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+	public static final field com.stillswarm.base.growth.SemVer$Companion Companion
+}
+
+public final class com.stillswarm.base.growth.SemVer$Companion {
+	public final fun parseInstalledOrNull(java.lang.String): com.stillswarm.base.growth.SemVer
+	public final fun parseStrictOrNull(java.lang.String): com.stillswarm.base.growth.SemVer
+}
+
+public final class com.stillswarm.base.growth.UpdateConfigKeys {
+	public final fun getAll(): java.util.List
+	public final fun getMinSupportedVersion(): com.stillswarm.base.config.ConfigKey
+	public final fun getRecommendedVersion(): com.stillswarm.base.config.ConfigKey
+	public static final field com.stillswarm.base.growth.UpdateConfigKeys INSTANCE
+}
+
+public final class com.stillswarm.base.growth.UpdateGateSession {
+	public constructor (java.lang.String, com.stillswarm.base.config.ConfigSession, com.stillswarm.base.storage.PreferenceStore, com.stillswarm.base.config.ConfigKey, com.stillswarm.base.config.ConfigKey, long, kotlin.jvm.functions.Function0, java.lang.String)
+	public final fun clearSnooze(kotlin.coroutines.Continuation): java.lang.Object
+	public final fun getState(): kotlinx.coroutines.flow.StateFlow
+	public final fun snoozeSoftUpdate(kotlin.coroutines.Continuation): java.lang.Object
+	public final fun start(kotlin.coroutines.Continuation): java.lang.Object
+	public static final field com.stillswarm.base.growth.UpdateGateSession$Companion Companion
+	public static final field java.lang.String DEFAULT_NAMESPACE
+	public static final field long DEFAULT_SOFT_SNOOZE_MILLIS
+}
+
+public final class com.stillswarm.base.growth.UpdateGateSession$Companion {
+}
+
+public final class com.stillswarm.base.growth.UpdateGateState {
+	public constructor ()
+	public constructor (com.stillswarm.base.growth.UpdateRequirement, boolean)
+	public final fun component1(): com.stillswarm.base.growth.UpdateRequirement
+	public final fun component2(): boolean
+	public final fun copy(com.stillswarm.base.growth.UpdateRequirement, boolean): com.stillswarm.base.growth.UpdateGateState
+	public final fun getConfigLoaded(): boolean
+	public final fun getRequirement(): com.stillswarm.base.growth.UpdateRequirement
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.growth.UpdateRequirement$ForceRequired : com.stillswarm.base.growth.UpdateRequirement {
+	public constructor (com.stillswarm.base.growth.SemVer, com.stillswarm.base.growth.SemVer)
+	public final fun component1(): com.stillswarm.base.growth.SemVer
+	public final fun component2(): com.stillswarm.base.growth.SemVer
+	public final fun copy(com.stillswarm.base.growth.SemVer, com.stillswarm.base.growth.SemVer): com.stillswarm.base.growth.UpdateRequirement$ForceRequired
+	public final fun getInstalledVersion(): com.stillswarm.base.growth.SemVer
+	public final fun getTargetVersion(): com.stillswarm.base.growth.SemVer
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.growth.UpdateRequirement$SoftRecommended : com.stillswarm.base.growth.UpdateRequirement {
+	public constructor (com.stillswarm.base.growth.SemVer, com.stillswarm.base.growth.SemVer)
+	public final fun component1(): com.stillswarm.base.growth.SemVer
+	public final fun component2(): com.stillswarm.base.growth.SemVer
+	public final fun copy(com.stillswarm.base.growth.SemVer, com.stillswarm.base.growth.SemVer): com.stillswarm.base.growth.UpdateRequirement$SoftRecommended
+	public final fun getInstalledVersion(): com.stillswarm.base.growth.SemVer
+	public final fun getTargetVersion(): com.stillswarm.base.growth.SemVer
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.growth.UpdateRequirement$UpToDate : com.stillswarm.base.growth.UpdateRequirement {
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+	public static final field com.stillswarm.base.growth.UpdateRequirement$UpToDate INSTANCE
+}
+
+public interface com.stillswarm.base.growth.ReviewLauncher {
+	public abstract fun launchReview(android.app.Activity, kotlin.coroutines.Continuation): java.lang.Object
+}
+
+public interface com.stillswarm.base.growth.StoreListingOpener {
+	public abstract fun openStoreListing(android.content.Context): boolean
+}
+
+public interface com.stillswarm.base.growth.UpdateRequirement {
+}
+

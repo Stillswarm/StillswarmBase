@@ -20,4 +20,13 @@
     <string name="stillswarm_feedback_sent">Thanks! Your feedback was sent.</string>
     <string name="stillswarm_feedback_queued">You appear to be offline. We will send your feedback later.</string>
     <string name="stillswarm_feedback_rejected">Feedback could not be sent.</string>
+    <string name="stillswarm_update_force_title">Update required</string>
+    <string name="stillswarm_update_force_message">A newer version (%1$s) is required to keep using this app. Please update from Google Play to continue.</string>
+    <string name="stillswarm_update_soft_title">Update available</string>
+    <string name="stillswarm_update_soft_message">Version %1$s is available on Google Play with improvements and fixes.</string>
+    <string name="stillswarm_update_action">Update</string>
+    <string name="stillswarm_update_not_now">Not now</string>
+    <string name="stillswarm_growth_issue_snackbar">Ran into an issue?</string>
+    <string name="stillswarm_growth_rate_action">Rate on Google Play</string>
+    <string name="stillswarm_growth_rate_action_summary">Open the store listing to leave a rating</string>
 </resources>

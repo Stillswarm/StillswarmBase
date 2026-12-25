@@ -56,3 +56,13 @@ is required. In the demo gallery, open the top-right menu → Settings or About.
 Wrap the app root with `FeedbackHost(session = ...)` (from `:libraries:feedback`). `SettingsScreen`/`AboutScreen` then show a
 "Send feedback" row automatically; pass `showFeedbackAction = false` to hide it, or `onSendFeedback` to supply your own handler.
 Without a host or callback the row is omitted. `NavigationHandler(coordinator, navController, onRouteChanged)` reports the sanitised route for diagnostics.
+
+## Growth (In-App Review & Update Gate)
+Install `GrowthHost(updateGateSession, reviewSession, reviewLauncher, storeListingOpener)` inside
+`FeedbackHost` around the `NavHost`. It enforces priority order (Force/Soft Update dialog blocks
+review and feedback nudges until `UpToDate` and `RESUMED`), shows a throttled error snackbar wired
+to `LocalFeedbackController`, and provides `LocalStoreListingOpener` so `SettingsScreen` and
+`AboutScreen` show a *"Rate on Google Play"* row automatically (`showRateAppAction = false` to hide).
+Pass `onFeedbackOpened = { scope.launch { reviewSession.recordFeedbackOpened() } }` to `FeedbackHost`
+so opening the feedback sheet suppresses upcoming In-App Review prompts.
+

@@ -39,8 +39,10 @@ bash scripts/create-shell-app.sh --name "Focus Timer" --package com.stillswarm.f
 - `libraries:storage`: typed local preferences, atomic updates, and DataStore integration.
 - `libraries:billing`: lifetime purchase reconciliation and cached entitlements.
 - `libraries:feedback`: in-app feedback models, diagnostics, offline queue, relay transport (see `relay/feedback-worker`).
+- `libraries:growth`: SemVer update gating, Play-policy-compliant review eligibility/cooldowns, friction nudges, and store listing opener.
 - `integrations:firebase-appcheck`: App Check (Play Integrity) attestation for feedback.
 - `integrations:play-billing`: Google Play checkout, verification, and acknowledgement.
+- `integrations:play-review`: Google Play In-App Review adapter (`PlayReviewLauncher`).
 - `integrations:firebase-config`: optional adapter depending on config.
 - `integrations:firebase-telemetry`: optional adapter depending on telemetry.
 - `testing`: test-only utilities depending on config, telemetry, and billing.

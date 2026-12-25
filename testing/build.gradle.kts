@@ -14,6 +14,7 @@ dependencies {
     api(project(":libraries:telemetry"))
     api(project(":libraries:billing"))
     api(project(":libraries:feedback"))
+    api(project(":libraries:growth"))
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
