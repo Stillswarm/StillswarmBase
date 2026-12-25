@@ -11,11 +11,13 @@ internal fun DemoSettingsPage(
     model: DemoSettingsViewModel,
     onBack: () -> Unit,
     onAbout: () -> Unit,
+    bottomBar: @Composable () -> Unit = {},
 ) {
     val settings by model.settings.collectAsStateWithLifecycle()
     val error by model.error.collectAsStateWithLifecycle()
     SettingsScreen(
         onBack = onBack,
+        bottomBar = bottomBar,
         content = {
             error?.let { message ->
                 item {

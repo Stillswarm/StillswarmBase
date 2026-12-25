@@ -3,8 +3,14 @@ package com.stillswarm.starter.ui
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
@@ -13,7 +19,11 @@ import androidx.navigation.compose.rememberNavController
 import com.stillswarm.base.navigation.NavigationCoordinator
 import com.stillswarm.base.shell.NavigationHandler
 import com.stillswarm.base.shell.feedback.FeedbackHost
+import com.stillswarm.base.shell.rememberActiveTabIndex
 import com.stillswarm.base.ui.StillswarmTheme
+import com.stillswarm.base.ui.components.AppBottomBar
+import com.stillswarm.base.ui.components.AppBottomBarItem
+import com.stillswarm.starter.R
 import com.stillswarm.starter.data.ThemePreference
 import com.stillswarm.starter.di.AppContainer
 import com.stillswarm.starter.navigation.AboutDestination
@@ -27,6 +37,9 @@ import com.stillswarm.starter.ui.premium.PremiumScreen
 import com.stillswarm.starter.ui.premium.PremiumViewModel
 import com.stillswarm.starter.ui.settings.SettingsViewModel
 import com.stillswarm.starter.ui.settings.StarterSettingsScreen
+
+/** Flat top-level destinations; each keeps its own back stack. */
+private val starterTabs = listOf(HomeDestination, PremiumDestination, SettingsDestination)
 
 @Composable
 fun StarterAppRoot(
@@ -57,6 +70,17 @@ fun StarterAppRoot(
         ThemePreference.DARK -> true
     }
 
+    val activeTab = rememberActiveTabIndex(
+        navController = navController,
+        tabs = starterTabs,
+    )
+    val bottomBar: @Composable () -> Unit = {
+        StarterBottomBar(
+            activeTab = activeTab,
+            coordinator = coordinator,
+        )
+    }
+
     StillswarmTheme(
         darkTheme = darkTheme,
         content = {
@@ -84,7 +108,10 @@ fun StarterAppRoot(
                                             )
                                         },
                                     )
-                                    HomeScreen(viewModel = homeViewModel)
+                                    HomeScreen(
+                                        viewModel = homeViewModel,
+                                        bottomBar = bottomBar,
+                                    )
                                 },
                             )
                             composable<PremiumDestination>(
@@ -99,7 +126,10 @@ fun StarterAppRoot(
                                             )
                                         },
                                     )
-                                    PremiumScreen(viewModel = premiumViewModel)
+                                    PremiumScreen(
+                                        viewModel = premiumViewModel,
+                                        bottomBar = bottomBar,
+                                    )
                                 },
                             )
                             composable<SettingsDestination>(
@@ -107,6 +137,7 @@ fun StarterAppRoot(
                                     StarterSettingsScreen(
                                         viewModel = settingsViewModel,
                                         billingConfigured = container.playBilling != null,
+                                        bottomBar = bottomBar,
                                     )
                                 },
                             )
@@ -120,5 +151,66 @@ fun StarterAppRoot(
                 },
             )
         },
+    )
+}
+
+@Composable
+private fun StarterBottomBar(
+    activeTab: Int,
+    coordinator: NavigationCoordinator,
+) {
+    AppBottomBar(
+        items =
+            listOf(
+                AppBottomBarItem(
+                    label = stringResource(R.string.tab_home),
+                    onClick = {
+                        coordinator.switchTab(
+                            tab = HomeDestination,
+                            popToRootOnReselect = activeTab == 0,
+                        )
+                    },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Rounded.Home,
+                            contentDescription = null,
+                        )
+                    },
+                    testTag = "tab_home",
+                ),
+                AppBottomBarItem(
+                    label = stringResource(R.string.tab_premium),
+                    onClick = {
+                        coordinator.switchTab(
+                            tab = PremiumDestination,
+                            popToRootOnReselect = activeTab == 1,
+                        )
+                    },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Rounded.Star,
+                            contentDescription = null,
+                        )
+                    },
+                    testTag = "tab_premium",
+                ),
+                AppBottomBarItem(
+                    label = stringResource(R.string.tab_settings),
+                    onClick = {
+                        coordinator.switchTab(
+                            tab = SettingsDestination,
+                            popToRootOnReselect = activeTab == 2,
+                        )
+                    },
+                    icon = {
+                        Icon(
+                            imageVector = Icons.Rounded.Settings,
+                            contentDescription = null,
+                        )
+                    },
+                    testTag = "tab_settings",
+                ),
+            ),
+        selectedIndex = activeTab,
     )
 }

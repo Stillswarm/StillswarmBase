@@ -23,8 +23,17 @@ class NavigationCoordinator : ViewModel(), Navigator {
 
     override fun resetTo(destination: Destination) = send(NavigationRequest.ResetTo(destination))
 
-    override fun openDeepLink(root: Destination, destination: Destination) =
-        send(NavigationRequest.OpenDeepLink(root = root, destination = destination))
+    override fun switchTab(tab: Destination, popToRootOnReselect: Boolean) =
+        send(NavigationRequest.SwitchTab(tab = tab, popToRootOnReselect = popToRootOnReselect))
+
+    override fun openDeepLink(root: Destination, destination: Destination, tab: Destination?) =
+        send(
+            NavigationRequest.OpenDeepLink(
+                root = root,
+                destination = destination,
+                tab = tab,
+            ),
+        )
 
     private fun send(request: NavigationRequest) {
         channel.trySend(request)

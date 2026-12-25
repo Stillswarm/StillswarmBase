@@ -18,6 +18,7 @@ fun StarterSettingsScreen(
     viewModel: SettingsViewModel,
     billingConfigured: Boolean,
     modifier: Modifier = Modifier,
+    bottomBar: @Composable () -> Unit = {},
 ) {
     val preferences by viewModel.preferences.collectAsStateWithLifecycle()
     val hasError by viewModel.hasError.collectAsStateWithLifecycle()
@@ -25,6 +26,7 @@ fun StarterSettingsScreen(
     SettingsScreen(
         onBack = viewModel::back,
         modifier = modifier,
+        bottomBar = bottomBar,
         content = {
             if (hasError) {
                 item {

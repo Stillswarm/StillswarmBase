@@ -50,6 +50,7 @@ fun AboutScreen(
         onBack = onBack,
         modifier = modifier,
         backContentDescription = backContentDescription,
+        bottomBar = {},
         content = {
             item {
                 Column(

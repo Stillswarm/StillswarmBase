@@ -16,6 +16,7 @@ public enum com.stillswarm.base.ui.components.CardLayout {
 }
 
 public final class com.stillswarm.base.ui.Dimens {
+	public final fun getBarIconSize(androidx.compose.runtime.Composer, int): float
 	public final fun getBorderWidth(androidx.compose.runtime.Composer, int): float
 	public final fun getButtonHeight(androidx.compose.runtime.Composer, int): float
 	public final fun getDialogIconSize(androidx.compose.runtime.Composer, int): float
@@ -23,11 +24,13 @@ public final class com.stillswarm.base.ui.Dimens {
 	public final fun getFabContentClearance(androidx.compose.runtime.Composer, int): float
 	public final fun getFabSize(androidx.compose.runtime.Composer, int): float
 	public final fun getLarge(androidx.compose.runtime.Composer, int): float
+	public final fun getListRowMinHeight(androidx.compose.runtime.Composer, int): float
 	public final fun getMedium(androidx.compose.runtime.Composer, int): float
 	public final fun getNone(androidx.compose.runtime.Composer, int): float
 	public final fun getProgressSize(androidx.compose.runtime.Composer, int): float
 	public final fun getProgressStrokeWidth(androidx.compose.runtime.Composer, int): float
 	public final fun getSmall(androidx.compose.runtime.Composer, int): float
+	public final fun getStatusIconSize(androidx.compose.runtime.Composer, int): float
 	public final fun getTouchTargetSize(androidx.compose.runtime.Composer, int): float
 	public final fun getXlarge(androidx.compose.runtime.Composer, int): float
 	public final fun getXsmall(androidx.compose.runtime.Composer, int): float
@@ -69,6 +72,41 @@ public final class com.stillswarm.base.ui.components.AppBarIcon {
 	public static final field int $stable
 }
 
+public final class com.stillswarm.base.ui.components.AppBottomBarBadge$Count : com.stillswarm.base.ui.components.AppBottomBarBadge {
+	public constructor (int)
+	public final fun component1(): int
+	public final fun copy(int): com.stillswarm.base.ui.components.AppBottomBarBadge$Count
+	public final fun getValue(): int
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+	public static final field int $stable
+}
+
+public final class com.stillswarm.base.ui.components.AppBottomBarBadge$Dot : com.stillswarm.base.ui.components.AppBottomBarBadge {
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+	public static final field com.stillswarm.base.ui.components.AppBottomBarBadge$Dot INSTANCE
+	public static final field int $stable
+}
+
+public final class com.stillswarm.base.ui.components.AppBottomBarItem {
+	public constructor (java.lang.String, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function2, boolean, kotlin.jvm.functions.Function2, com.stillswarm.base.ui.components.AppBottomBarBadge, java.lang.String)
+	public final fun getBadge(): com.stillswarm.base.ui.components.AppBottomBarBadge
+	public final fun getEnabled(): boolean
+	public final fun getIcon(): kotlin.jvm.functions.Function2
+	public final fun getLabel(): java.lang.String
+	public final fun getOnClick(): kotlin.jvm.functions.Function0
+	public final fun getSelectedIcon(): kotlin.jvm.functions.Function2
+	public final fun getTestTag(): java.lang.String
+	public static final field int $stable
+}
+
+public final class com.stillswarm.base.ui.components.AppBottomBarKt {
+	public static final fun AppBottomBar(java.util.List, int, androidx.compose.ui.Modifier, androidx.compose.ui.graphics.Shape, androidx.compose.foundation.BorderStroke, androidx.compose.runtime.Composer, int, int): void
+}
+
 public final class com.stillswarm.base.ui.components.AppBottomSheetKt {
 	public static final fun AppBottomSheet(kotlin.jvm.functions.Function0, androidx.compose.ui.Modifier, java.lang.String, androidx.compose.ui.graphics.Shape, androidx.compose.foundation.BorderStroke, androidx.compose.material3.SheetState, kotlin.jvm.functions.Function2, androidx.compose.runtime.Composer, int, int): void
 }
@@ -101,6 +139,17 @@ public final class com.stillswarm.base.ui.components.AppSnackbarKt {
 	public static final fun showAppSnackbar(androidx.compose.material3.SnackbarHostState, java.lang.String, androidx.compose.material3.SnackbarDuration, kotlin.coroutines.Continuation): java.lang.Object
 }
 
+public final class com.stillswarm.base.ui.components.AppStatusAction {
+	public constructor (java.lang.String, kotlin.jvm.functions.Function0)
+	public final fun getOnClick(): kotlin.jvm.functions.Function0
+	public final fun getText(): java.lang.String
+	public static final field int $stable
+}
+
+public final class com.stillswarm.base.ui.components.AppTextFieldKt {
+	public static final fun AppTextField-bwr5uR0(java.lang.String, kotlin.jvm.functions.Function1, androidx.compose.ui.Modifier, java.lang.String, java.lang.String, java.lang.String, java.lang.String, boolean, boolean, boolean, int, int, int, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function2, boolean, java.lang.String, androidx.compose.ui.graphics.Shape, androidx.compose.runtime.Composer, int, int, int): void
+}
+
 public final class com.stillswarm.base.ui.components.AppTopBarAction$Direct : com.stillswarm.base.ui.components.AppTopBarAction {
 	public constructor (com.stillswarm.base.ui.components.AppBarIcon)
 	public final fun getAction(): com.stillswarm.base.ui.components.AppBarIcon
@@ -130,6 +179,32 @@ public final class com.stillswarm.base.ui.components.AppTopBarSearch {
 public final class com.stillswarm.base.ui.components.ButtonsKt {
 	public static final fun InlineButton(java.lang.String, kotlin.jvm.functions.Function0, androidx.compose.ui.Modifier, com.stillswarm.base.ui.components.ButtonState, java.lang.String, kotlin.jvm.functions.Function2, androidx.compose.ui.graphics.Shape, androidx.compose.foundation.BorderStroke, androidx.compose.runtime.Composer, int, int): void
 	public static final fun SuperButton(java.lang.String, kotlin.jvm.functions.Function0, androidx.compose.ui.Modifier, com.stillswarm.base.ui.components.ButtonState, java.lang.String, kotlin.jvm.functions.Function2, androidx.compose.ui.graphics.Shape, androidx.compose.foundation.BorderStroke, androidx.compose.runtime.Composer, int, int): void
+}
+
+public final class com.stillswarm.base.ui.components.ChipsKt {
+	public static final fun AppAssistChip(java.lang.String, kotlin.jvm.functions.Function0, androidx.compose.ui.Modifier, boolean, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function2, androidx.compose.runtime.Composer, int, int): void
+	public static final fun AppFilterChip(java.lang.String, boolean, kotlin.jvm.functions.Function0, androidx.compose.ui.Modifier, boolean, kotlin.jvm.functions.Function2, androidx.compose.runtime.Composer, int, int): void
+	public static final fun AppInputChip(java.lang.String, boolean, kotlin.jvm.functions.Function0, androidx.compose.ui.Modifier, kotlin.jvm.functions.Function0, boolean, kotlin.jvm.functions.Function2, java.lang.String, androidx.compose.runtime.Composer, int, int): void
+}
+
+public final class com.stillswarm.base.ui.components.ListRowsKt {
+	public static final fun AppListRow(java.lang.String, androidx.compose.ui.Modifier, java.lang.String, boolean, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function2, androidx.compose.runtime.Composer, int, int): void
+	public static final fun AppListSection(androidx.compose.ui.Modifier, java.lang.String, kotlin.jvm.functions.Function3, androidx.compose.runtime.Composer, int, int): void
+	public static final fun AppSwitchRow(java.lang.String, boolean, kotlin.jvm.functions.Function1, androidx.compose.ui.Modifier, java.lang.String, boolean, androidx.compose.runtime.Composer, int, int): void
+}
+
+public final class com.stillswarm.base.ui.components.SegmentedControlKt {
+	public static final fun AppMultiSegmentedControl(java.util.List, java.util.Set, kotlin.jvm.functions.Function2, androidx.compose.ui.Modifier, boolean, androidx.compose.runtime.Composer, int, int): void
+	public static final fun AppSegmentedControl(java.util.List, int, kotlin.jvm.functions.Function1, androidx.compose.ui.Modifier, boolean, boolean, androidx.compose.runtime.Composer, int, int): void
+}
+
+public final class com.stillswarm.base.ui.components.StateScreensKt {
+	public static final fun AppEmptyState(java.lang.String, androidx.compose.ui.Modifier, java.lang.String, kotlin.jvm.functions.Function2, com.stillswarm.base.ui.components.AppStatusAction, androidx.compose.runtime.Composer, int, int): void
+	public static final fun AppErrorState(java.lang.String, androidx.compose.ui.Modifier, java.lang.String, kotlin.jvm.functions.Function2, com.stillswarm.base.ui.components.AppStatusAction, com.stillswarm.base.ui.components.ButtonState, androidx.compose.runtime.Composer, int, int): void
+	public static final fun AppLoadingState(androidx.compose.ui.Modifier, java.lang.String, androidx.compose.runtime.Composer, int, int): void
+}
+
+public interface com.stillswarm.base.ui.components.AppBottomBarBadge {
 }
 
 public interface com.stillswarm.base.ui.components.AppTopBarAction {

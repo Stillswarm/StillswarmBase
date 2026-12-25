@@ -64,7 +64,7 @@ class SettingsViewModel(
         viewModelScope.launch { activeBilling.refresh() }
     }
 
-    fun openPremium() = navigator.navigate(PremiumDestination)
+    fun openPremium() = navigator.switchTab(tab = PremiumDestination, popToRootOnReselect = false)
 
     fun openAbout() = navigator.navigate(AboutDestination)
 

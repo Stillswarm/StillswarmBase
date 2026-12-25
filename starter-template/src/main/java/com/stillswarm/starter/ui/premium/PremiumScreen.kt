@@ -38,6 +38,7 @@ import com.stillswarm.starter.R
 fun PremiumScreen(
     viewModel: PremiumViewModel,
     modifier: Modifier = Modifier,
+    bottomBar: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
     val state by viewModel.billingState.collectAsStateWithLifecycle()
@@ -50,6 +51,7 @@ fun PremiumScreen(
 
     StillswarmBaseTheme {
         StillswarmAppShell(
+            bottomBar = bottomBar,
             topBar = {
                 AppTopBar(
                     title = stringResource(R.string.premium_title),

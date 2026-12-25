@@ -75,7 +75,7 @@ internal class RoomDemoViewModel(private val repository: DemoNoteRepository) : V
 }
 
 @Composable
-internal fun RoomDemoScreen(onBack: () -> Unit) {
+internal fun RoomDemoScreen(onBack: () -> Unit, bottomBar: @Composable () -> Unit = {}) {
     val context = LocalContext.current.applicationContext
     val model =
         viewModel(
@@ -91,6 +91,7 @@ internal fun RoomDemoScreen(onBack: () -> Unit) {
     val actionState = if (busy) ButtonState.Disabled else ButtonState.Enabled
     StillswarmBaseTheme {
         StillswarmAppShell(
+            bottomBar = bottomBar,
             topBar = {
                 AppTopBar(
                     title = "Room demo",

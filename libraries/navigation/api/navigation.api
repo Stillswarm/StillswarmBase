@@ -28,10 +28,12 @@ public final class com.stillswarm.base.navigation.DeepLinkResult$Invalid : com.s
 }
 
 public final class com.stillswarm.base.navigation.DeepLinkResult$Resolved : com.stillswarm.base.navigation.DeepLinkResult {
-	public constructor (com.stillswarm.base.navigation.Destination)
+	public constructor (com.stillswarm.base.navigation.Destination, com.stillswarm.base.navigation.Destination)
 	public final fun component1(): com.stillswarm.base.navigation.Destination
-	public final fun copy(com.stillswarm.base.navigation.Destination): com.stillswarm.base.navigation.DeepLinkResult$Resolved
+	public final fun component2(): com.stillswarm.base.navigation.Destination
+	public final fun copy(com.stillswarm.base.navigation.Destination, com.stillswarm.base.navigation.Destination): com.stillswarm.base.navigation.DeepLinkResult$Resolved
 	public final fun getDestination(): com.stillswarm.base.navigation.Destination
+	public final fun getTab(): com.stillswarm.base.navigation.Destination
 	public fun equals(java.lang.Object): boolean
 	public fun hashCode(): int
 	public fun toString(): java.lang.String
@@ -50,9 +52,10 @@ public final class com.stillswarm.base.navigation.NavigationCoordinator : androi
 	public final fun getRequests(): kotlinx.coroutines.flow.Flow
 	public fun back(): void
 	public fun navigate(com.stillswarm.base.navigation.Destination): void
-	public fun openDeepLink(com.stillswarm.base.navigation.Destination, com.stillswarm.base.navigation.Destination): void
+	public fun openDeepLink(com.stillswarm.base.navigation.Destination, com.stillswarm.base.navigation.Destination, com.stillswarm.base.navigation.Destination): void
 	public fun replace(com.stillswarm.base.navigation.Destination): void
 	public fun resetTo(com.stillswarm.base.navigation.Destination): void
+	public fun switchTab(com.stillswarm.base.navigation.Destination, boolean): void
 }
 
 public final class com.stillswarm.base.navigation.NavigationRequest$Back : com.stillswarm.base.navigation.NavigationRequest {
@@ -73,12 +76,14 @@ public final class com.stillswarm.base.navigation.NavigationRequest$Navigate : c
 }
 
 public final class com.stillswarm.base.navigation.NavigationRequest$OpenDeepLink : com.stillswarm.base.navigation.NavigationRequest {
-	public constructor (com.stillswarm.base.navigation.Destination, com.stillswarm.base.navigation.Destination)
+	public constructor (com.stillswarm.base.navigation.Destination, com.stillswarm.base.navigation.Destination, com.stillswarm.base.navigation.Destination)
 	public final fun component1(): com.stillswarm.base.navigation.Destination
 	public final fun component2(): com.stillswarm.base.navigation.Destination
-	public final fun copy(com.stillswarm.base.navigation.Destination, com.stillswarm.base.navigation.Destination): com.stillswarm.base.navigation.NavigationRequest$OpenDeepLink
+	public final fun component3(): com.stillswarm.base.navigation.Destination
+	public final fun copy(com.stillswarm.base.navigation.Destination, com.stillswarm.base.navigation.Destination, com.stillswarm.base.navigation.Destination): com.stillswarm.base.navigation.NavigationRequest$OpenDeepLink
 	public final fun getDestination(): com.stillswarm.base.navigation.Destination
 	public final fun getRoot(): com.stillswarm.base.navigation.Destination
+	public final fun getTab(): com.stillswarm.base.navigation.Destination
 	public fun equals(java.lang.Object): boolean
 	public fun hashCode(): int
 	public fun toString(): java.lang.String
@@ -99,6 +104,18 @@ public final class com.stillswarm.base.navigation.NavigationRequest$ResetTo : co
 	public final fun component1(): com.stillswarm.base.navigation.Destination
 	public final fun copy(com.stillswarm.base.navigation.Destination): com.stillswarm.base.navigation.NavigationRequest$ResetTo
 	public final fun getDestination(): com.stillswarm.base.navigation.Destination
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.navigation.NavigationRequest$SwitchTab : com.stillswarm.base.navigation.NavigationRequest {
+	public constructor (com.stillswarm.base.navigation.Destination, boolean)
+	public final fun component1(): com.stillswarm.base.navigation.Destination
+	public final fun component2(): boolean
+	public final fun copy(com.stillswarm.base.navigation.Destination, boolean): com.stillswarm.base.navigation.NavigationRequest$SwitchTab
+	public final fun getPopToRootOnReselect(): boolean
+	public final fun getTab(): com.stillswarm.base.navigation.Destination
 	public fun equals(java.lang.Object): boolean
 	public fun hashCode(): int
 	public fun toString(): java.lang.String
@@ -125,8 +142,9 @@ public interface com.stillswarm.base.navigation.NavigationRequest {
 public interface com.stillswarm.base.navigation.Navigator {
 	public abstract fun back(): void
 	public abstract fun navigate(com.stillswarm.base.navigation.Destination): void
-	public abstract fun openDeepLink(com.stillswarm.base.navigation.Destination, com.stillswarm.base.navigation.Destination): void
+	public abstract fun openDeepLink(com.stillswarm.base.navigation.Destination, com.stillswarm.base.navigation.Destination, com.stillswarm.base.navigation.Destination): void
 	public abstract fun replace(com.stillswarm.base.navigation.Destination): void
 	public abstract fun resetTo(com.stillswarm.base.navigation.Destination): void
+	public abstract fun switchTab(com.stillswarm.base.navigation.Destination, boolean): void
 }
 

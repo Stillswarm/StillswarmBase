@@ -31,6 +31,7 @@ import com.stillswarm.starter.R
 fun HomeScreen(
     viewModel: HomeViewModel,
     modifier: Modifier = Modifier,
+    bottomBar: @Composable () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     HomeScreenContent(
@@ -39,6 +40,7 @@ fun HomeScreen(
         onOpenSettings = viewModel::openSettings,
         onOpenAbout = viewModel::openAbout,
         modifier = modifier,
+        bottomBar = bottomBar,
     )
 }
 
@@ -49,11 +51,13 @@ fun HomeScreenContent(
     onOpenSettings: () -> Unit,
     onOpenAbout: () -> Unit,
     modifier: Modifier = Modifier,
+    bottomBar: @Composable () -> Unit = {},
 ) {
     val appName = stringResource(R.string.app_name)
     val headline = state.remoteHeadline.ifBlank { stringResource(R.string.home_headline_default) }
 
     StillswarmAppShell(
+        bottomBar = bottomBar,
         topBar = {
             AppTopBar(
                 title = appName,

@@ -40,9 +40,39 @@ All components are in `com.stillswarm.base.ui.components` and use the enclosing 
 - `AppBottomSheet`: arbitrary `content: @Composable () -> Unit`, optional title, native handle/outside-tap/swipe/back dismissal, no close icon. Remove it from composition in `onDismissRequest`. Content owns scrolling (e.g. use a bounded LazyColumn for long lists). Sheet state is configurable; standard Material sheet APIs require experimental opt-in at present.
 - `AppDialog`: arbitrary body, centered 36dp icon, compact 12dp-horizontal/8dp-vertical action padding with Material touch targets. Up to two actions. `destructive=true` changes the confirm button to error colours; it does not supply an icon. The optional icon slot is omitted entirely when null. The demo explicitly supplies `Icons.Rounded.Warning` for deletion. Dialog bodies do not carry an internal scroll state. Only `onConfirm` performs the operation; Cancel/back/outside tap invoke `onDismissRequest`. The caller owns visibility, operation state, and failure handling. Show a success snackbar only after a successful operation. Configure `DialogProperties` if a workflow needs to prevent outside/back dismissal.
 
-`StillswarmAppShell` accepts `topBar`, `floatingActionButton` and a `SnackbarHostState`, and uses the dismiss-only host. The demo includes a form bottom sheet (not radio buttons), delete confirmation, all button states, card layouts, and top-bar modes in its overflow menu.
+`StillswarmAppShell` accepts `topBar`, `bottomBar`, `floatingActionButton` and a
+`SnackbarHostState`, and uses the dismiss-only host. The demo includes a form bottom sheet
+(not radio buttons), delete confirmation, all button states, card layouts, and top-bar modes
+in its overflow menu.
 
 Device interaction tests live in `src/androidTest`: disabled/loading taps, stable button width, sheet slots/back, dialog cancellation, snackbar dismissal, and overflow dispatch.
+
+
+## Text fields, state screens, chips, segmented controls, and list rows
+
+- `AppTextField`: outlined field with string-based `label` / `placeholder` / `supportingText`.
+  Null slots are omitted entirely, so no helper space is reserved. Set `errorText` instead of
+  `supportingText` to show an error (mutually exclusive). `clearable = true` adds a trailing
+  clear target while the value is non-empty; it cannot be combined with `trailingContent`.
+- `AppLoadingState` / `AppEmptyState` / `AppErrorState`: centered status screens. Pass
+  `Modifier.fillMaxSize()` for full-screen use; content is capped at the shared dialog width.
+  The 48dp `icon` slot is caller-owned and omitted when null — never invent a default icon.
+  `AppStatusAction(text, onClick)` renders the optional button; `AppErrorState` also takes
+  `actionState` (e.g. `ButtonState.Loading`) so retries keep the title and message visible.
+- `AppFilterChip` / `AppAssistChip` / `AppInputChip`: string-based chips. A filter chip with no
+  custom `leadingIcon` shows the Material built-in checkmark when selected. An input chip shows
+  a trailing dismiss target only when `onDismiss` is supplied.
+- `AppSegmentedControl` (exactly one of 2..5 options) and `AppMultiSegmentedControl` (zero or
+  more): stable Material segmented buttons. The single-select checkmark is off by default to
+  keep short labels compact; opt in with `showCheckOnSelected = true`.
+- `AppListRow` / `AppSwitchRow` / `AppListSection`: standard rows and grouped sections. A row
+  with `onClick` is one button-sized target; `AppSwitchRow` makes the whole row a single
+  toggleable node (the `Switch` is display-only). `AppListSection` renders the optional heading
+  and the grouped card surface used by the shared settings pages.
+- `AppBottomBar` / `AppBottomBarItem`: 2..5 bottom-bar items with dot/count badges and an
+  optional `selectedIcon` (falls back to `icon`). No navigation dependency: the caller supplies
+  the selected index and the click handlers own tab switching. `testTag` marks an item for UI
+  tests.
 
 
 ## Overrides and icons

@@ -99,9 +99,15 @@ class HomeViewModelTest {
         )
 
         viewModel.openPremium()
-        assertEquals(NavigationRequest.Navigate(PremiumDestination), coordinator.requests.first())
+        assertEquals(
+            NavigationRequest.SwitchTab(PremiumDestination, popToRootOnReselect = false),
+            coordinator.requests.first(),
+        )
         viewModel.openSettings()
-        assertEquals(NavigationRequest.Navigate(SettingsDestination), coordinator.requests.first())
+        assertEquals(
+            NavigationRequest.SwitchTab(SettingsDestination, popToRootOnReselect = false),
+            coordinator.requests.first(),
+        )
         viewModel.openAbout()
         assertEquals(NavigationRequest.Navigate(AboutDestination), coordinator.requests.first())
         assertEquals(3, telemetry.events.size)

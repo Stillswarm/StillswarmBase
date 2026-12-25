@@ -33,8 +33,8 @@ abstract class AbiCheckTask extends DefaultTask {
                 "Run ./gradlew ${getModulePath().get()}:apiDump and commit the generated file."
             )
         }
-        String expected = expectedFile.text
-        String actual = AbiExtractor.extractFromAar(getAarFile().get().asFile)
+        String expected = expectedFile.text.replace("\r\n", "\n").trim()
+        String actual = AbiExtractor.extractFromAar(getAarFile().get().asFile).replace("\r\n", "\n").trim()
         if (expected != actual) {
             throw new GradleException(
                 "Public ABI mismatch in ${getModulePath().get()}.\n" +

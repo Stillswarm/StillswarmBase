@@ -12,12 +12,14 @@ import com.stillswarm.base.ui.components.AppSnackbarHost
 fun StillswarmAppShell(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     topBar: @Composable () -> Unit = {},
+    bottomBar: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
         snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
         topBar = topBar,
+        bottomBar = bottomBar,
         floatingActionButton = floatingActionButton,
         content = content,
     )
