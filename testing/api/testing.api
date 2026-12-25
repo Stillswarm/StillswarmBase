@@ -54,6 +54,27 @@ public final class com.stillswarm.base.testing.FakeRemoteConfigSource : com.stil
 	public fun fetch(kotlin.coroutines.Continuation): java.lang.Object
 }
 
+public final class com.stillswarm.base.testing.FakeReviewLauncher : com.stillswarm.base.growth.ReviewLauncher {
+	public constructor ()
+	public constructor (com.stillswarm.base.growth.ReviewLaunchOutcome)
+	public final fun getLaunchCount(): int
+	public final fun getOutcome(): com.stillswarm.base.growth.ReviewLaunchOutcome
+	public final fun reset(): void
+	public final fun setOutcome(com.stillswarm.base.growth.ReviewLaunchOutcome): void
+	public fun launchReview(android.app.Activity, kotlin.coroutines.Continuation): java.lang.Object
+}
+
+public final class com.stillswarm.base.testing.FakeStoreListingOpener : com.stillswarm.base.growth.StoreListingOpener {
+	public constructor ()
+	public constructor (boolean)
+	public final fun getOpenCount(): int
+	public final fun getOpenedPackages(): java.util.List
+	public final fun getSucceeds(): boolean
+	public final fun reset(): void
+	public final fun setSucceeds(boolean): void
+	public fun openStoreListing(android.content.Context): boolean
+}
+
 public final class com.stillswarm.base.testing.InMemoryPreferenceStore : com.stillswarm.base.storage.PreferenceStore {
 	public constructor ()
 	public fun edit(kotlin.jvm.functions.Function1, kotlin.coroutines.Continuation): java.lang.Object

@@ -11,6 +11,13 @@
 
 ## 2. Mandatory Coding & UI Conventions
 
+### Implementation plan style (human-first)
+When proposing or writing implementation plans, optimize for a human reviewer first rather than low-level code specifications:
+1. **Big Picture:** What problem is being solved and how the end-to-end user/app flow works in plain English.
+2. **Architecture & Module Hierarchy:** How responsibilities split across `libraries/*`, `integrations/*`, `app-shell`, `testing`, and apps (with a simple diagram + responsibility table).
+3. **Key Decisions & Runtime Behaviours:** Important trade-offs, edge-case behaviours, defaults, failure modes, and policy constraints.
+4. **Concise Deliverables Checklist:** Brief, high-level list of module deliverables and verification steps — avoid dumping full Kotlin function signatures, parameter lists, or line-by-line code details into the plan.
+
 ### Kotlin call-site conventions
 For Kotlin functions/constructors with **more than two parameters**, name **every** supplied argument (`parameterName = value`), including `modifier`, and place each argument on its own line. Apply this to production code, demo code, and tests. Java methods and varargs that Kotlin cannot call with named arguments retain positional syntax. This rule does not apply to side-effect helpers: `LaunchedEffect`, `DisposableEffect`, `SideEffect`, `remember`, and `rememberSaveable` keep their keys on one line without named `key1 =`-style arguments and pass their block as a trailing lambda. When invoking composables, prefer passing the content lambda as a **trailing** argument instead of a named `content =` argument whenever the content lambda is the callee's last parameter; keep a named lambda only when it is not last (e.g. `label = { ... }` on Material chips or `icon = { ... }` on `NavigationBarItem`) or when passing an existing function value (`content = content`).
 
@@ -57,6 +64,7 @@ Read a module's `<module>/README.md` before modifying it. Respect strict depende
    - `:libraries:telemetry` (`foundation-telemetry`, `com.stillswarm.base.telemetry`) — Vendor-free `Analytics` and `CrashReporter` contracts with independent collection switches. Never auto-log PII, tokens, or raw deep-link query values.
    - `:libraries:billing` (`foundation-billing`, `com.stillswarm.base.billing`) — Store-independent `Billing`, `BillingSession`, `BillingBackend`, `PurchaseVerifier`, and `PreferenceEntitlementCache`.
    - `:libraries:feedback` (`foundation-feedback`, `com.stillswarm.base.feedback`) — `FeedbackSession` (offline queue), `FeedbackDiagnosticsCollector`, `FeedbackTransport`/`HttpUrlConnectionFeedbackTransport`, `AttestationTokenProvider`. UI lives in `:libraries:app-shell` (`FeedbackHost`, auto "Send feedback" row in Settings/About). Never embed a GitHub token; reports go to `relay/feedback-worker` (Cloudflare Worker, wire contract in its README).
+   - `:libraries:growth` (`foundation-growth`, `com.stillswarm.base.growth`) — `SemVer`, `UpdateConfigKeys`/`UpdateGateSession`, `ReviewConfigKeys`/`ReviewSession`, `ReviewLauncher`, and `PlayStoreListingOpener`. UI lives in `:libraries:app-shell` (`GrowthHost`, `UpdateGateHost`, auto "Rate on Google Play" row in Settings/About).
 
 2. **`integrations/*` (Vendor SDK adapters — published)**
    Implement contracts from `libraries/*`. Own zero app credentials (`google-services.json` and Play keys stay in the consuming app).
@@ -64,6 +72,7 @@ Read a module's `<module>/README.md` before modifying it. Respect strict depende
    - `:integrations:firebase-telemetry` (`foundation-firebase-telemetry`) — `FirebaseTelemetry` (Analytics + Crashlytics; collection defaults to `false` until app opts in).
    - `:integrations:firebase-appcheck` (`foundation-firebase-appcheck`) — `FirebaseAppCheckTokenProvider` (Play Integrity).
    - `:integrations:play-billing` (`foundation-play-billing`) — `PlayBilling` (Play Billing 8.3.0) and `LocalSignatureVerifier`.
+   - `:integrations:play-review` (`foundation-play-review`) — `PlayReviewLauncher` (Play In-App Review 2.0.2).
 
 3. **`testing` (`foundation-testing`, `com.stillswarm.base.testing` — published)**
    Deterministic in-memory fakes for consumer `testImplementation`: `InMemoryPreferenceStore`, `FakeRemoteConfigSource`, `RecordingTelemetry`, `FakeBilling`, `FakeFeedbackTransport`. Never wire fakes into production feature gates.

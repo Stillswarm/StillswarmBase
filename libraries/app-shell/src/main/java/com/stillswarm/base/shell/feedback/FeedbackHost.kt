@@ -38,13 +38,21 @@ val LocalFeedbackController = staticCompositionLocalOf<FeedbackController?> { nu
 fun FeedbackHost(
     session: FeedbackSession,
     modifier: Modifier = Modifier,
+    onFeedbackOpened: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     var visible by remember { mutableStateOf(false) }
     var submitting by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val controller = remember { FeedbackController(onShow = { visible = true }) }
+    val controller = remember(onFeedbackOpened) {
+        FeedbackController(
+            onShow = {
+                visible = true
+                onFeedbackOpened?.invoke()
+            },
+        )
+    }
     val sentText = stringResource(R.string.stillswarm_feedback_sent)
     val queuedText = stringResource(R.string.stillswarm_feedback_queued)
     val rejectedText = stringResource(R.string.stillswarm_feedback_rejected)

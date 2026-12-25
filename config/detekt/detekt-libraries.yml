@@ -8,5 +8,7 @@ style:
         reason: 'Core :libraries:* modules must remain vendor-independent; use :integrations:play-billing.'
       - value: 'com.google.android.gms.*'
         reason: 'Core :libraries:* modules must remain vendor-independent; use :integrations:*.'
+      - value: 'com.google.android.play.*'
+        reason: 'Core :libraries:* modules must remain vendor-independent; use :integrations:play-review.'
       - value: 'android.content.SharedPreferences'
         reason: 'Use :libraries:storage DataStore PreferenceStore instead of legacy SharedPreferences.'

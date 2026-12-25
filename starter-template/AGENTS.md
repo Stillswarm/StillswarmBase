@@ -20,6 +20,7 @@ This Android shell app consumes published `com.stillswarm.base:foundation-*` art
 
 ## 2. Mandatory Coding & UI Conventions
 
+- **Implementation plans (human-first):** Structure plans for a human reader first — lead with the **Big Picture** (user/app flow in plain English), **Architecture & Module Hierarchy** (diagram + ownership table), and **Key Decisions & Runtime Behaviours** (defaults, edge cases, failure modes), followed by a concise deliverables checklist without dumping code-level method signatures.
 - **Named arguments:** For Kotlin calls/constructors with **more than two parameters**, name every supplied argument (`parameterName = value`) on its own line, including `modifier` and composable `content = { ... }`.
 - **Dimensions & theming:** Use `Dimens` tokens (`com.stillswarm.base.ui.Dimens`) instead of raw `.dp` literals. Keep dynamic wallpaper colours disabled. Wrap shared system pages (`SettingsScreen`, `AboutScreen`, `PremiumScreen`) in `StillswarmBaseTheme`.
 - **Icons:** Do not invent fallback icons for `null` icon slots; omit the slot.

@@ -23,7 +23,7 @@ fun AppDialog(
     onConfirm: () -> Unit,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
-    dismissText: String = stringResource(R.string.stillswarm_cancel),
+    dismissText: String? = stringResource(R.string.stillswarm_cancel),
     destructive: Boolean = false,
     confirmState: ButtonState = ButtonState.Enabled,
     icon: (@Composable () -> Unit)? = null,
@@ -75,16 +75,18 @@ fun AppDialog(
                                     Arrangement.spacedBy(Dimens.xsmall, Alignment.End),
                                 verticalArrangement = Arrangement.spacedBy(Dimens.xsmall),
                                 content = {
-                                    TextButton(
-                                        onClick = onDismissRequest,
-                                        shape = actionShape,
-                                        contentPadding =
-                                            PaddingValues(
-                                                horizontal = Dimens.small,
-                                                vertical = Dimens.xsmall,
-                                            ),
-                                        content = { Text(text = dismissText) },
-                                    )
+                                    if (dismissText != null) {
+                                        TextButton(
+                                            onClick = onDismissRequest,
+                                            shape = actionShape,
+                                            contentPadding =
+                                                PaddingValues(
+                                                    horizontal = Dimens.small,
+                                                    vertical = Dimens.xsmall,
+                                                ),
+                                            content = { Text(text = dismissText) },
+                                        )
+                                    }
                                     val scheme = MaterialTheme.colorScheme
                                     val background =
                                         if (destructive) scheme.error else scheme.primary
