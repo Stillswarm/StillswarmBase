@@ -12,6 +12,42 @@ The handler does not construct the graph, own business state, or process intents
 Navigation Compose is exposed as an API dependency for apps building their graphs.
 See the navigation module README and demo app for the complete wiring.
 
+## Bottom bar
+
+`StillswarmAppShell` accepts a `bottomBar` slot. `AppBottomBar` (from `:libraries:ui`) takes the
+item list and the selected index; the shell supplies no navigation logic. Compute the active tab
+with `rememberActiveTabIndex(navController, tabs)`: it tracks the last visited tab root, so
+entries pushed inside a tab stay highlighted for that tab. After process death, a restored
+mid-tab entry keeps the default index until a tab root is reached again.
+
+```kotlin
+val activeTab = rememberActiveTabIndex(navController = navController, tabs = tabs)
+StillswarmAppShell(
+    bottomBar = {
+        AppBottomBar(
+            items = tabs.mapIndexed { index, tab ->
+                AppBottomBarItem(
+                    label = tab.label,
+                    onClick = {
+                        coordinator.switchTab(
+                            tab = tab,
+                            popToRootOnReselect = activeTab == index,
+                        )
+                    },
+                    icon = { Icon(imageVector = tab.icon, contentDescription = null) },
+                )
+            },
+            selectedIndex = activeTab,
+        )
+    },
+    content = content,
+)
+```
+
+Tab roots register the bar themselves (one `StillswarmAppShell` per top-level screen); pushed
+destinations stay full-bleed. `SettingsScreen` accepts the same optional `bottomBar` so shared
+pages can act as tab roots.
+
 Deep-link requests rebuild root + target synchronously in the root handler. URI parsing and intent dispatch live in navigation; the app owns allowed routes and Activity wiring.
 
 ## Shared pages

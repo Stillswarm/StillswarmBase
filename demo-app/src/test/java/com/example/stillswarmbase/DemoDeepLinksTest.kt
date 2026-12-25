@@ -6,17 +6,24 @@ import org.junit.Test
 
 class DemoDeepLinksTest {
     @Test
-    fun resolvesEachDemoRoute() {
+    fun resolvesEachDemoRouteWithItsTab() {
         assertEquals(
-            DeepLinkResult.Resolved(Gallery),
+            DeepLinkResult.Resolved(destination = Gallery, tab = Gallery),
             demoDeepLinkResolver.resolve("stillswarm-demo://app/gallery"),
         )
         assertEquals(
-            DeepLinkResult.Resolved(RoomDemo),
+            DeepLinkResult.Resolved(destination = RoomDemo, tab = RoomDemo),
             demoDeepLinkResolver.resolve("stillswarm-demo://app/room"),
         )
         assertEquals(
-            DeepLinkResult.Resolved(NavigationDetails("sample-entry")),
+            DeepLinkResult.Resolved(destination = SettingsPage, tab = SettingsPage),
+            demoDeepLinkResolver.resolve("stillswarm-demo://app/settings"),
+        )
+        assertEquals(
+            DeepLinkResult.Resolved(
+                destination = NavigationDetails("sample-entry"),
+                tab = Gallery,
+            ),
             demoDeepLinkResolver.resolve("stillswarm-demo://app/entry/sample-entry"),
         )
     }

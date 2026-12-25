@@ -73,4 +73,17 @@ object Dimens {
         @Composable
         @ReadOnlyComposable
         get() = dimensionResource(id = R.dimen.stillswarm_fab_content_clearance)
+
+    val barIconSize: Dp
+        @Composable @ReadOnlyComposable get() = dimensionResource(id = R.dimen.stillswarm_bar_icon_size)
+
+    val statusIconSize: Dp
+        @Composable
+        @ReadOnlyComposable
+        get() = dimensionResource(id = R.dimen.stillswarm_status_icon_size)
+
+    val listRowMinHeight: Dp
+        @Composable
+        @ReadOnlyComposable
+        get() = dimensionResource(id = R.dimen.stillswarm_list_row_min_height)
 }

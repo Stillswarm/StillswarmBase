@@ -75,7 +75,7 @@ internal class RoomDemoViewModel(private val repository: DemoNoteRepository) : V
 }
 
 @Composable
-internal fun RoomDemoScreen(onBack: () -> Unit) {
+internal fun RoomDemoScreen(onBack: () -> Unit, bottomBar: @Composable () -> Unit = {}) {
     val context = LocalContext.current.applicationContext
     val model =
         viewModel(
@@ -91,6 +91,7 @@ internal fun RoomDemoScreen(onBack: () -> Unit) {
     val actionState = if (busy) ButtonState.Disabled else ButtonState.Enabled
     StillswarmBaseTheme {
         StillswarmAppShell(
+            bottomBar = bottomBar,
             topBar = {
                 AppTopBar(
                     title = "Room demo",
@@ -106,61 +107,56 @@ internal fun RoomDemoScreen(onBack: () -> Unit) {
                     ),
                 )
             },
-            content = { padding ->
-                LazyColumn(
-                    modifier = Modifier.padding(padding).padding(Dimens.medium),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.small),
-                    content = {
-                        item {
-                            Text(text = "Notes are stored on this device and survive app restarts.")
-                        }
-                        item {
-                            OutlinedTextField(
-                                value = text,
-                                onValueChange = { text = it },
-                                modifier = Modifier.fillMaxWidth(),
-                                label = { Text(text = "Note text") },
-                                singleLine = true,
-                            )
-                        }
-                        item {
-                            SuperButton(
-                                text = "Add note",
-                                onClick = { model.add(text) },
-                                state =
-                                    if (busy || text.isBlank()) ButtonState.Disabled
-                                    else ButtonState.Enabled,
-                            )
-                        }
-                        error?.let { message -> item { Text(text = message) } }
-                        items(
-                            items = notes,
-                            key = { it.id },
-                            itemContent = { note ->
-                                VLCard(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    content = {
-                                        Text(text = note.text)
-                                        InlineButton(
-                                            text = "Update with entered text",
-                                            onClick = { model.update(note, text) },
-                                            state =
-                                                if (text.isBlank()) ButtonState.Disabled
-                                                else actionState,
-                                        )
-                                        InlineButton(
-                                            text = "Delete note",
-                                            onClick = { pendingDelete = note },
-                                            state = actionState,
-                                        )
-                                    },
-                                )
-                            },
+        ) { padding ->
+            LazyColumn(
+                modifier = Modifier.padding(padding).padding(Dimens.medium),
+                verticalArrangement = Arrangement.spacedBy(Dimens.small),
+            ) {
+                item {
+                    Text(text = "Notes are stored on this device and survive app restarts.")
+                }
+                item {
+                    OutlinedTextField(
+                        value = text,
+                        onValueChange = { text = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(text = "Note text") },
+                        singleLine = true,
+                    )
+                }
+                item {
+                    SuperButton(
+                        text = "Add note",
+                        onClick = { model.add(text) },
+                        state =
+                            if (busy || text.isBlank()) ButtonState.Disabled
+                            else ButtonState.Enabled,
+                    )
+                }
+                error?.let { message -> item { Text(text = message) } }
+                items(
+                    items = notes,
+                    key = { it.id },
+                ) { note ->
+                    VLCard(
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(text = note.text)
+                        InlineButton(
+                            text = "Update with entered text",
+                            onClick = { model.update(note, text) },
+                            state =
+                                if (text.isBlank()) ButtonState.Disabled
+                                else actionState,
                         )
-                    },
-                )
-            },
-        )
+                        InlineButton(
+                            text = "Delete note",
+                            onClick = { pendingDelete = note },
+                        )
+                    }
+                }
+            }
+        }
         pendingDelete?.let { note ->
             AppDialog(
                 title = "Delete note?",
@@ -171,8 +167,7 @@ internal fun RoomDemoScreen(onBack: () -> Unit) {
                     pendingDelete = null
                 },
                 onDismissRequest = { pendingDelete = null },
-                content = { Text(text = "This note will be permanently deleted.") },
-            )
+            ) { Text(text = "This note will be permanently deleted.") }
         }
     }
 }

@@ -10,7 +10,22 @@ There is no event acknowledgement, replay cache, or global broadcast bus.
 - `navigate(destination)` opens a destination with single-top behavior.
 - `back()` pops one screen; at the root it does nothing. System Back remains platform-owned.
 - `replace(destination)` replaces the current screen in one request.
-- `resetTo(destination)` clears the graph's screens and installs a new root.
+- `resetTo(destination)` clears the graph's screens and installs a new root. It discards only the
+  active stack above the graph root; saved stacks of other tabs are untouched.
+
+## Tabs
+
+`switchTab(tab, popToRootOnReselect = false)` switches between top-level destinations while
+every tab keeps its own back stack. Register one route per tab root (a `@Serializable` object)
+as a flat top-level destination, and make the default tab the graph's start destination.
+Switching saves the visible stack and restores the target tab's saved one; the start tab's root
+stays on the stack, so switching back to it restores its saved children. Pass
+`popToRootOnReselect = true` only when the clicked tab is already active (derive it from
+`rememberActiveTabIndex` in app-shell): the tab's children are then popped back to the tab root
+and discarded. `ResetTo` keeps other tabs' saved stacks; it rebuilds only the active one.
+
+`StillswarmAppShell` exposes a `bottomBar` slot, and `rememberActiveTabIndex(navController, tabs)`
+reports the active tab for bar selection and reselection decisions.
 
 Apps own their routes: implement `Destination`, annotate each concrete route with
 Kotlin serialization's `@Serializable`, and register it with `composable<Route>`.
@@ -35,7 +50,7 @@ not navigate. Clearing the owning ViewModelStore discards pending requests.
 
 See `demo-app/NavigationDemo.kt` for typed routes, ViewModel injection, graph
 registration, argument decoding, and UI binding. No dependency injection framework
-is required. Notification creation, auth gates, navigation results, and multiple back stacks remain outside this implementation.
+is required. Notification creation and auth gates remain outside this implementation.
 
 
 ## Deep links
@@ -47,14 +62,17 @@ are rejected. Apps validate the path, query parameters, IDs, and access permissi
 The foundation never constructs a destination from arbitrary intent extras.
 
 `DeepLinkHandler` accepts ACTION_VIEW intents and dispatches successful resolutions
-through `Navigator.openDeepLink(root, destination)`. Non-link intents are ignored;
+through `Navigator.openDeepLink(root, destination, tab)`. Non-link intents are ignored;
 invalid/unsupported links return a result without changing navigation. Apps choose
 how to report the failure. Resolution does not authorize access to stored records.
 
-The shell executes root + destination as a single command. It rebuilds the stack
-for both cold and warm links; Back returns to the supplied root. Linking to the root
-itself creates just that screen. Repeated links do not accumulate duplicate entries.
-This policy intentionally replaces the previous flow and its screen state.
+Without a `tab`, the shell executes root + destination as a single command against the whole
+graph: it rebuilds the stack for both cold and warm links, Back returns to the supplied root,
+and repeated links do not accumulate duplicate entries. This policy intentionally replaces the
+previous flow and its screen state. With a `tab`, the target tab's flow is replaced by
+root + target and Back returns to the target tab root. Tabs that are switched away from keep
+their saved stacks; the currently visible flow — including the previously active tab's stack
+when the link targets the start tab — is replaced.
 
 ### Activity wiring
 
@@ -74,10 +92,11 @@ persisted across process death; the NavHost restores already-executed navigation
 
 ### Demo
 
-Supported routes:
+Supported routes (tab roots: gallery, storage, settings):
 - `stillswarm-demo://app/gallery`
-- `stillswarm-demo://app/room`
-- `stillswarm-demo://app/entry/sample-entry`
+- `stillswarm-demo://app/room` (storage tab)
+- `stillswarm-demo://app/settings` (settings tab)
+- `stillswarm-demo://app/entry/sample-entry` (pushed inside the gallery tab)
 
 Entry IDs allow 1–64 ASCII letters, digits, underscores, and hyphens. Unknown query
 parameters and encoded separators are rejected. The entry destination is a sample

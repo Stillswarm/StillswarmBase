@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Warning
@@ -29,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import com.stillswarm.base.shell.StillswarmAppShell
 import com.stillswarm.base.ui.*
@@ -72,7 +75,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun ComponentDemo(
     initialDark: Boolean = isSystemInDarkTheme(),
@@ -86,6 +89,7 @@ internal fun ComponentDemo(
     initialBranded: Boolean = false,
     onDarkChanged: (Boolean) -> Unit = {},
     onBrandedChanged: (Boolean) -> Unit = {},
+    bottomBar: @Composable () -> Unit = {},
 ) {
     val dark = initialDark
     val branded = initialBranded
@@ -97,6 +101,12 @@ internal fun ComponentDemo(
     var reminders by rememberSaveable { mutableStateOf(false) }
     var searchMode by rememberSaveable { mutableStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
+    var noteText by rememberSaveable { mutableStateOf("") }
+    var quantity by rememberSaveable { mutableStateOf("") }
+    var viewMode by rememberSaveable { mutableStateOf(0) }
+    var weekdays by rememberSaveable { mutableStateOf(setOf(0)) }
+    var filter by rememberSaveable { mutableStateOf(0) }
+    val quantityInvalid = quantity.isNotEmpty() && quantity.toIntOrNull() == null
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     fun notify(message: String) {
@@ -126,9 +136,10 @@ internal fun ComponentDemo(
                     onPrimary = Color(0xFF103828),
                 )
             else StillswarmColors.Dark,
-        content = {
-            StillswarmAppShell(
+    ) {
+        StillswarmAppShell(
                 snackbarHostState = snackbar,
+                bottomBar = bottomBar,
                 topBar = {
                     AppTopBar(
                         title = if (searchMode == 1) null else "Component gallery",
@@ -178,14 +189,14 @@ internal fun ComponentDemo(
                         icon = { DemoIcon(Icons.Rounded.Add) },
                     )
                 },
-                content = { padding ->
-                    Column(
-                        modifier =
-                            Modifier.padding(padding)
-                                .verticalScroll(rememberScrollState())
-                                .padding(Dimens.medium),
-                        verticalArrangement = Arrangement.spacedBy(Dimens.medium),
-                        content = {
+            ) { padding ->
+                Column(
+                    modifier =
+                        Modifier.padding(padding)
+                            .verticalScroll(rememberScrollState())
+                            .padding(Dimens.medium),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.medium),
+                ) {
                             Toggle(
                                 label = "Dark appearance",
                                 checked = dark,
@@ -299,17 +310,39 @@ internal fun ComponentDemo(
                                     onClick = { showDelete = true },
                                 )
                             } else {
-                                Text(
-                                    text =
-                                        if (entryExists) "No matching cards"
-                                        else "Sample entry deleted"
+                                AppEmptyState(
+                                    title = if (entryExists) "No matching cards" else "Sample entry deleted",
+                                    message = "Entries you add will show up here.",
+                                    modifier = Modifier.fillMaxWidth().padding(vertical = Dimens.large),
+                                    action =
+                                        if (entryExists) {
+                                            null
+                                        } else {
+                                            AppStatusAction(
+                                                text = "Restore sample",
+                                                onClick = { entryExists = true },
+                                            )
+                                        },
                                 )
-                                if (!entryExists)
-                                    InlineButton(
-                                        text = "Restore sample",
-                                        onClick = { entryExists = true },
-                                    )
                             }
+                            Text(text = "Text fields", style = MaterialTheme.typography.titleMedium)
+                            PrimitivesShowcase(
+                                noteText = noteText,
+                                onNoteChange = { noteText = it },
+                                quantity = quantity,
+                                onQuantityChange = { quantity = it },
+                                quantityInvalid = quantityInvalid,
+                                viewMode = viewMode,
+                                onViewModeChange = { viewMode = it },
+                                weekdays = weekdays,
+                                onWeekdaysChange = { weekdays = it },
+                                filter = filter,
+                                onFilterChange = { filter = it },
+                                reminders = reminders,
+                                onRemindersChange = { reminders = it },
+                                onOpenSettings = onOpenSettings,
+                                onNotify = ::notify,
+                            )
                             Text(text = "Overlays", style = MaterialTheme.typography.titleMedium)
                             SuperButton(
                                 text = "Open bottom sheet",
@@ -350,39 +383,36 @@ internal fun ComponentDemo(
                                 )
                             }
                             Spacer(Modifier.height(Dimens.fabContentClearance))
-                        },
-                    )
-                },
-            )
+                    }
+                }
             if (showSheet)
                 AppBottomSheet(
                     onDismissRequest = { showSheet = false },
                     title = "New entry",
-                    content = {
-                        OutlinedTextField(
-                            value = name,
-                            onValueChange = { name = it },
-                            label = { Text(text = "Entry name") },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                        )
-                        Toggle(
-                            label = "Enable reminders",
-                            checked = reminders,
-                            onCheckedChange = { reminders = it },
-                        )
-                        SuperButton(
-                            text = "Save entry",
-                            onClick = {
-                                showSheet = false
-                                notify("Entry saved")
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            state =
-                                if (name.isBlank()) ButtonState.Disabled else ButtonState.Enabled,
-                        )
-                    },
-                )
+                ) {
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text(text = "Entry name") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                    )
+                    Toggle(
+                        label = "Enable reminders",
+                        checked = reminders,
+                        onCheckedChange = { reminders = it },
+                    )
+                    SuperButton(
+                        text = "Save entry",
+                        onClick = {
+                            showSheet = false
+                            notify("Entry saved")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        state =
+                            if (name.isBlank()) ButtonState.Disabled else ButtonState.Enabled,
+                    )
+                }
             if (showDelete)
                 AppDialog(
                     title = "Delete entry?",
@@ -402,16 +432,117 @@ internal fun ComponentDemo(
                         notify("Entry deleted")
                     },
                     onDismissRequest = { showDelete = false },
-                    content = {
-                        Text(
-                            text =
-                                "“Morning routine” will be permanently deleted. This cannot be undone."
-                        )
-                    },
-                )
+                ) {
+                    Text(
+                        text =
+                            "“Morning routine” will be permanently deleted. This cannot be undone."
+                    )
+                }
+        }
+}
 
-        },
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PrimitivesShowcase(
+    noteText: String,
+    onNoteChange: (String) -> Unit,
+    quantity: String,
+    onQuantityChange: (String) -> Unit,
+    quantityInvalid: Boolean,
+    viewMode: Int,
+    onViewModeChange: (Int) -> Unit,
+    weekdays: Set<Int>,
+    onWeekdaysChange: (Set<Int>) -> Unit,
+    filter: Int,
+    onFilterChange: (Int) -> Unit,
+    reminders: Boolean,
+    onRemindersChange: (Boolean) -> Unit,
+    onOpenSettings: () -> Unit,
+    onNotify: (String) -> Unit,
+) {
+    Text(text = "Text fields", style = MaterialTheme.typography.titleMedium)
+    AppTextField(
+        value = noteText,
+        onValueChange = onNoteChange,
+        modifier = Modifier.fillMaxWidth(),
+        label = "Entry note",
+        placeholder = "What is this entry for?",
+        supportingText = "Visible on the entry card.",
+        clearable = true,
+        singleLine = true,
     )
+    AppTextField(
+        value = quantity,
+        onValueChange = onQuantityChange,
+        modifier = Modifier.fillMaxWidth(),
+        label = "Quantity",
+        keyboardType = KeyboardType.Number,
+        singleLine = true,
+        errorText = if (quantityInvalid) "Enter a whole number" else null,
+        supportingText = if (quantityInvalid) null else "Used for stock counting.",
+    )
+    Text(
+        text = "Segmented controls",
+        style = MaterialTheme.typography.titleMedium,
+    )
+    AppSegmentedControl(
+        options = listOf("List", "Grid", "Map"),
+        selectedIndex = viewMode,
+        onSelect = onViewModeChange,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    AppMultiSegmentedControl(
+        options = listOf("Mon", "Tue", "Wed"),
+        checkedIndices = weekdays,
+        onCheckedChange = { index, checked ->
+            onWeekdaysChange(if (checked) weekdays + index else weekdays - index)
+        },
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Text(text = "Chips", style = MaterialTheme.typography.titleMedium)
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Dimens.xsmall),
+    ) {
+        listOf("All", "Work", "Personal").forEachIndexed { index, label ->
+            AppFilterChip(
+                label = label,
+                selected = filter == index,
+                onClick = { onFilterChange(index) },
+            )
+        }
+        AppAssistChip(
+            label = "Schedule",
+            onClick = { onNotify("Scheduled") },
+            leadingIcon = { DemoIcon(Icons.Rounded.DateRange) },
+        )
+        AppInputChip(
+            label = "urgent",
+            selected = true,
+            onClick = {},
+            onDismiss = { onNotify("Tag removed") },
+        )
+    }
+    Text(text = "List rows", style = MaterialTheme.typography.titleMedium)
+    AppListSection(
+        title = "Entry preferences",
+    ) {
+        AppListRow(
+            title = "Open settings tab",
+            summary = "Switches to the settings tab",
+            onClick = onOpenSettings,
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                contentDescription = null,
+            )
+        }
+        AppSwitchRow(
+            title = "Reminders",
+            summary = "Nudge me every morning",
+            checked = reminders,
+            onCheckedChange = onRemindersChange,
+        )
+    }
 }
 
 @Composable

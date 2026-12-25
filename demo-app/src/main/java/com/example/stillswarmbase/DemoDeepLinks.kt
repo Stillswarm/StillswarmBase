@@ -14,12 +14,17 @@ internal val demoDeepLinkResolver =
             val path = uri.rawPath.orEmpty()
             when {
                 uri.rawQuery != null -> DeepLinkResult.Invalid("Query parameters are not supported")
-                path == "/gallery" -> DeepLinkResult.Resolved(Gallery)
-                path == "/room" -> DeepLinkResult.Resolved(RoomDemo)
+                path == "/gallery" -> DeepLinkResult.Resolved(destination = Gallery, tab = Gallery)
+                path == "/room" -> DeepLinkResult.Resolved(destination = RoomDemo, tab = RoomDemo)
+                path == "/settings" ->
+                    DeepLinkResult.Resolved(destination = SettingsPage, tab = SettingsPage)
                 path.startsWith("/entry/") -> {
                     val id = path.removePrefix("/entry/")
                     if (id.matches(Regex("[A-Za-z0-9_-]{1,64}"))) {
-                        DeepLinkResult.Resolved(NavigationDetails(entryId = id))
+                        DeepLinkResult.Resolved(
+                            destination = NavigationDetails(entryId = id),
+                            tab = Gallery,
+                        )
                     } else DeepLinkResult.Invalid("Invalid entry ID")
                 }
                 else -> DeepLinkResult.Unsupported

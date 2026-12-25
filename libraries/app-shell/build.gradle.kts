@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.library)
     id("stillswarm.android.library")
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -11,6 +12,7 @@ android {
 
 dependencies {
     implementation(libs.androidx.compose.material.icons.core)
+    implementation(libs.kotlinx.serialization.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)

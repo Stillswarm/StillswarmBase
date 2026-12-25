@@ -47,6 +47,39 @@ class NavigationCoordinatorTest {
         assertEquals(NavigationRequest.Replace(Screen("replacement")), coordinator.requests.first())
         coordinator.resetTo(Screen("home"))
         assertEquals(NavigationRequest.ResetTo(Screen("home")), coordinator.requests.first())
+        coordinator.switchTab(Screen("tab"), popToRootOnReselect = false)
+        assertEquals(
+            NavigationRequest.SwitchTab(Screen("tab"), popToRootOnReselect = false),
+            coordinator.requests.first(),
+        )
+        coordinator.switchTab(Screen("tab"))
+        assertEquals(
+            NavigationRequest.SwitchTab(Screen("tab"), popToRootOnReselect = false),
+            coordinator.requests.first(),
+        )
+    }
+
+    @Test
+    fun deepLinkRequestsCarryOptionalTab() = runTest {
+        val coordinator = NavigationCoordinator()
+        coordinator.openDeepLink(root = Screen("root"), destination = Screen("target"))
+        assertEquals(
+            NavigationRequest.OpenDeepLink(root = Screen("root"), destination = Screen("target")),
+            coordinator.requests.first(),
+        )
+        coordinator.openDeepLink(
+            root = Screen("root"),
+            destination = Screen("target"),
+            tab = Screen("tab"),
+        )
+        assertEquals(
+            NavigationRequest.OpenDeepLink(
+                root = Screen("root"),
+                destination = Screen("target"),
+                tab = Screen("tab"),
+            ),
+            coordinator.requests.first(),
+        )
     }
 
     @Test

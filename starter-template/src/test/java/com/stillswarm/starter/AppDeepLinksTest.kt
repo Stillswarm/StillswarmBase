@@ -14,11 +14,23 @@ class AppDeepLinksTest {
     private val resolver = createAppDeepLinkResolver(scheme = "stillswarm-starter")
 
     @Test
-    fun resolvesKnownRoutes() {
-        assertEquals(DeepLinkResult.Resolved(HomeDestination), resolver.resolve("stillswarm-starter://app/home"))
-        assertEquals(DeepLinkResult.Resolved(PremiumDestination), resolver.resolve("stillswarm-starter://app/premium"))
-        assertEquals(DeepLinkResult.Resolved(SettingsDestination), resolver.resolve("stillswarm-starter://app/settings"))
-        assertEquals(DeepLinkResult.Resolved(AboutDestination), resolver.resolve("stillswarm-starter://app/about"))
+    fun resolvesKnownRoutesWithTheirTabs() {
+        assertEquals(
+            DeepLinkResult.Resolved(destination = HomeDestination, tab = HomeDestination),
+            resolver.resolve("stillswarm-starter://app/home"),
+        )
+        assertEquals(
+            DeepLinkResult.Resolved(destination = PremiumDestination, tab = PremiumDestination),
+            resolver.resolve("stillswarm-starter://app/premium"),
+        )
+        assertEquals(
+            DeepLinkResult.Resolved(destination = SettingsDestination, tab = SettingsDestination),
+            resolver.resolve("stillswarm-starter://app/settings"),
+        )
+        assertEquals(
+            DeepLinkResult.Resolved(destination = AboutDestination, tab = SettingsDestination),
+            resolver.resolve("stillswarm-starter://app/about"),
+        )
     }
 
     @Test

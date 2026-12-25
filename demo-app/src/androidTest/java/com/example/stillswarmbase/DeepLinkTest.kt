@@ -131,4 +131,37 @@ class DeepLinkTest {
             awaitText("Component gallery")
         }
     }
+
+    @Test
+    fun settingsLinkOpensTheSettingsTabAndBackReturnsToGallery() {
+        ActivityScenario.launch<MainActivity>(link("settings")).use {
+            awaitText("Appearance")
+            compose.onNodeWithContentDescription(label = "Back").performClick()
+            awaitText("Component gallery")
+        }
+    }
+
+    @Test
+    fun warmRoomLinkFromAnotherTabKeepsThatTabStackForLater() {
+        ActivityScenario.launch<MainActivity>(link("gallery")).use { scenario ->
+            awaitText("Component gallery")
+            lateinit var original: MainActivity
+            scenario.onActivity { original = it }
+            try {
+                compose.runOnIdle {
+                    original.startActivity(link("settings").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                }
+                awaitText("Appearance")
+                compose.runOnIdle {
+                    original.startActivity(link("room").addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                }
+                awaitText("Room demo")
+                // Switching back to the settings tab restores its saved stack.
+                compose.onNodeWithTag(testTag = "tab_settings").performClick()
+                awaitText("Appearance")
+            } finally {
+                compose.runOnIdle { original.intent = link("gallery") }
+            }
+        }
+    }
 }

@@ -38,6 +38,7 @@ import com.stillswarm.starter.R
 fun PremiumScreen(
     viewModel: PremiumViewModel,
     modifier: Modifier = Modifier,
+    bottomBar: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
     val state by viewModel.billingState.collectAsStateWithLifecycle()
@@ -50,6 +51,7 @@ fun PremiumScreen(
 
     StillswarmBaseTheme {
         StillswarmAppShell(
+            bottomBar = bottomBar,
             topBar = {
                 AppTopBar(
                     title = stringResource(R.string.premium_title),
@@ -65,37 +67,35 @@ fun PremiumScreen(
                     ),
                 )
             },
-            content = { insets ->
-                Column(
-                    modifier = modifier
-                        .fillMaxSize()
-                        .padding(insets)
-                        .verticalScroll(rememberScrollState())
-                        .padding(Dimens.medium),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.medium),
-                    content = {
-                        Text(
-                            text = stringResource(R.string.premium_title),
-                            style = MaterialTheme.typography.headlineSmall,
-                        )
-                        Text(
-                            text = stringResource(R.string.premium_description),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        if (!viewModel.isConfigured) {
-                            UnconfiguredPremiumContent(setupError = viewModel.setupError)
-                        } else {
-                            ConfiguredPremiumContent(
-                                state = state,
-                                productId = viewModel.productId,
-                                onPurchase = { context.findActivity()?.let(viewModel::purchase) },
-                                onRestore = viewModel::refresh,
-                            )
-                        }
-                    },
+        ) { insets ->
+            Column(
+                modifier = modifier
+                    .fillMaxSize()
+                    .padding(insets)
+                    .verticalScroll(rememberScrollState())
+                    .padding(Dimens.medium),
+                verticalArrangement = Arrangement.spacedBy(Dimens.medium),
+            ) {
+                Text(
+                    text = stringResource(R.string.premium_title),
+                    style = MaterialTheme.typography.headlineSmall,
                 )
-            },
-        )
+                Text(
+                    text = stringResource(R.string.premium_description),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (!viewModel.isConfigured) {
+                    UnconfiguredPremiumContent(setupError = viewModel.setupError)
+                } else {
+                    ConfiguredPremiumContent(
+                        state = state,
+                        productId = viewModel.productId,
+                        onPurchase = { context.findActivity()?.let(viewModel::purchase) },
+                        onRestore = viewModel::refresh,
+                    )
+                }
+            }
+        }
     }
 }
 
