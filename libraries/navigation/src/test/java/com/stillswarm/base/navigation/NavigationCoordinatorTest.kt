@@ -54,7 +54,7 @@ class NavigationCoordinatorTest {
         )
         coordinator.switchTab(Screen("tab"))
         assertEquals(
-            NavigationRequest.SwitchTab(Screen("tab"), popToRootOnReselect = true),
+            NavigationRequest.SwitchTab(Screen("tab"), popToRootOnReselect = false),
             coordinator.requests.first(),
         )
     }

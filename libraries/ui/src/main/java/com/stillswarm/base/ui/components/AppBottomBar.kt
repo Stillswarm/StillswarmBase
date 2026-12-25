@@ -27,17 +27,16 @@ sealed interface AppBottomBarBadge {
 }
 
 /**
- * One tab in [AppBottomBar]. [icon] is required; [selectedIcon] is optional and falls back to
- * [icon] when null, matching stock navigation bar behavior. Icons should be decorative: the
- * surrounding item supplies the label for accessibility. [testTag] marks the whole item for
- * UI tests.
+ * One tab in [AppBottomBar]. [icon] is required and shown for the selected item; [unselectedIcon]
+ * is optional and falls back to [icon] when null. Icons should be decorative: the surrounding
+ * item supplies the label for accessibility. [testTag] marks the whole item for UI tests.
  */
 class AppBottomBarItem(
     val label: String,
     val onClick: () -> Unit,
     val icon: @Composable () -> Unit,
     val enabled: Boolean = true,
-    val selectedIcon: (@Composable () -> Unit)? = null,
+    val unselectedIcon: (@Composable () -> Unit)? = null,
     val badge: AppBottomBarBadge? = null,
     val testTag: String? = null,
 )
@@ -64,54 +63,55 @@ fun AppBottomBar(
         shape = shape,
         border = border,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        content = {
-            NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                content = {
-                    items.forEachIndexed { index, item ->
-                        val selected = index == selectedIndex
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = item.onClick,
-                            enabled = item.enabled,
-                            modifier = item.testTag?.let { tag -> Modifier.testTag(tag) } ?: Modifier,
-                            icon = { BottomBarIcon(item = item, selected = selected) },
-                            label = {
-                                Text(
-                                    text = item.label,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            },
+    ) {
+        NavigationBar(
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ) {
+            items.forEachIndexed { index, item ->
+                val selected = index == selectedIndex
+                NavigationBarItem(
+                    selected = selected,
+                    onClick = item.onClick,
+                    enabled = item.enabled,
+                    modifier = item.testTag?.let { tag -> Modifier.testTag(tag) } ?: Modifier,
+                    icon = { BottomBarIcon(item = item, selected = selected) },
+                    label = {
+                        Text(
+                            text = item.label,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
-                    }
-                },
-            )
-        },
-    )
+                    },
+                )
+            }
+        }
+    }
 }
 
 @Composable
 private fun BottomBarIcon(item: AppBottomBarItem, selected: Boolean) {
-    val icon: @Composable () -> Unit = {
-        if (selected && item.selectedIcon != null) item.selectedIcon() else item.icon()
-    }
     Box(
         modifier = Modifier.size(Dimens.barIconSize),
         contentAlignment = Alignment.Center,
-        content = {
-            when (val badge = item.badge) {
-                null -> icon()
-                is AppBottomBarBadge.Dot -> BadgedBox(
-                    badge = { Badge(content = {}) },
-                    content = { icon() },
-                )
-                is AppBottomBarBadge.Count -> BadgedBox(
-                    badge = { Badge(content = { Text(text = badge.value.toString()) }) },
-                    content = { icon() },
-                )
+    ) {
+        when (val badge = item.badge) {
+            null -> ItemIcon(item = item, selected = selected)
+            is AppBottomBarBadge.Dot -> BadgedBox(
+                badge = { Badge(content = {}) },
+            ) {
+                ItemIcon(item = item, selected = selected)
             }
-        },
-    )
+            is AppBottomBarBadge.Count -> BadgedBox(
+                badge = { Badge(content = { Text(text = badge.value.toString()) }) },
+            ) {
+                ItemIcon(item = item, selected = selected)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ItemIcon(item: AppBottomBarItem, selected: Boolean) {
+    if (!selected && item.unselectedIcon != null) item.unselectedIcon() else item.icon()
 }

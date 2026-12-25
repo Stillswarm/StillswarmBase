@@ -98,9 +98,12 @@ fun NavigationHandler(
  * - not on the stack: switch, saving the visible stack and restoring the target tab's saved one.
  * - on the stack and current: already there.
  * - on the stack below the current entry with `popToRootOnReselect`: pop to the tab root,
- *   discarding the children (reselection resets the tab).
+ *   discarding the children (reselection resets the tab). Callers must only pass true when the
+ *   clicked tab is the active one.
  * - on the stack below the current entry without it: switch to the tab root while saving the
- *   stack above it, which belongs to the previously active tab.
+ *   stack above it, which belongs to the previously active tab. The start tab's root always
+ *   stays on the stack, so switching back to it takes this branch and restores its saved
+ *   children.
  */
 private fun switchTab(navController: NavHostController, request: NavigationRequest.SwitchTab) {
     val tabRoute = request.tab.routeName()
@@ -121,8 +124,9 @@ private fun switchTab(navController: NavHostController, request: NavigationReque
 /**
  * Deep links. Without a [NavigationRequest.OpenDeepLink.tab] the legacy single-stack behavior
  * applies: everything is popped to the graph root and root + target are rebuilt. With a tab,
- * every other tab's saved stack is preserved, the target tab's visible flow is replaced by
- * root + target, and Back returns to the target tab root.
+ * the target tab's flow is replaced by root + target and Back returns to the target tab root.
+ * Tabs switched away from keep their saved stacks; the currently visible flow — including the
+ * previously active tab's stack when the link targets the start tab — is replaced.
  */
 private fun openDeepLink(
     navController: NavHostController,
@@ -152,9 +156,11 @@ private fun openDeepLink(
             }
         }
         tabEntry != navController.currentBackStackEntry ->
-            // Target tab root is on the stack with entries above it (the active tab's stack):
-            // pop down to the root and save those entries.
-            navController.popBackStack(route = tabRoute, inclusive = false, saveState = true)
+            // The target tab root is on the stack with entries above it: the target tab's own
+            // children when it is the active tab, or the previously active tab's stack when the
+            // target is the start tab. A deep link replaces that visible flow, so the entries
+            // are discarded without saving them.
+            navController.popBackStack(route = tabRoute, inclusive = false, saveState = false)
         else -> Unit
     }
     if (request.destination != tab) {

@@ -123,7 +123,7 @@ class NavigationTabTest {
     }
 
     @Test
-    fun deepLinkIntoDefaultTabPreservesOtherTabStacks() {
+    fun deepLinkIntoDefaultTabReplacesTheVisibleFlow() {
         compose.setContent { content() }
         compose.onNodeWithTag(testTag = "home").assertIsDisplayed()
         runRequest(tag = "other_child", label = "Other child") {
@@ -139,8 +139,8 @@ class NavigationTabTest {
                 tab = TabHome,
             )
         }
-        // The other tab's stack, including its child, survives the deep link.
-        runRequest(tag = "other_child", label = "Other child") {
+        // The previously visible flow is replaced: the other tab keeps only its root.
+        runRequest(tag = "other", label = "Tab other") {
             coordinator.switchTab(tab = TabOther, popToRootOnReselect = false)
         }
     }

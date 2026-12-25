@@ -15,14 +15,14 @@ There is no event acknowledgement, replay cache, or global broadcast bus.
 
 ## Tabs
 
-`switchTab(tab, popToRootOnReselect)` switches between top-level destinations while every tab
-keeps its own back stack. Register one route per tab root (a `@Serializable` object) as a flat
-top-level destination, and make the default tab the graph's start destination. Switching saves
-the visible stack and restores the target tab's saved one; the tab root entries themselves stay
-in place. Pass `popToRootOnReselect = true` only when the clicked tab is already active (derive
-it from `rememberActiveTabIndex` in app-shell): the tab's children are then popped back to the
-tab root and discarded. Pass `false` for genuine switches. `ResetTo` keeps other tabs' saved
-stacks; it rebuilds only the active one.
+`switchTab(tab, popToRootOnReselect = false)` switches between top-level destinations while
+every tab keeps its own back stack. Register one route per tab root (a `@Serializable` object)
+as a flat top-level destination, and make the default tab the graph's start destination.
+Switching saves the visible stack and restores the target tab's saved one; the start tab's root
+stays on the stack, so switching back to it restores its saved children. Pass
+`popToRootOnReselect = true` only when the clicked tab is already active (derive it from
+`rememberActiveTabIndex` in app-shell): the tab's children are then popped back to the tab root
+and discarded. `ResetTo` keeps other tabs' saved stacks; it rebuilds only the active one.
 
 `StillswarmAppShell` exposes a `bottomBar` slot, and `rememberActiveTabIndex(navController, tabs)`
 reports the active tab for bar selection and reselection decisions.
@@ -69,9 +69,10 @@ how to report the failure. Resolution does not authorize access to stored record
 Without a `tab`, the shell executes root + destination as a single command against the whole
 graph: it rebuilds the stack for both cold and warm links, Back returns to the supplied root,
 and repeated links do not accumulate duplicate entries. This policy intentionally replaces the
-previous flow and its screen state. With a `tab`, the same rebuild happens inside that tab:
-every other tab's saved stack is preserved, the target tab's visible flow is replaced by
-root + target, and Back returns to the target tab root.
+previous flow and its screen state. With a `tab`, the target tab's flow is replaced by
+root + target and Back returns to the target tab root. Tabs that are switched away from keep
+their saved stacks; the currently visible flow — including the previously active tab's stack
+when the link targets the start tab — is replaced.
 
 ### Activity wiring
 

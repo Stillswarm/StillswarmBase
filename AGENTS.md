@@ -12,7 +12,7 @@
 ## 2. Mandatory Coding & UI Conventions
 
 ### Kotlin call-site conventions
-For Kotlin functions/constructors with **more than two parameters**, name **every** supplied argument (`parameterName = value`), including `modifier`, and place each argument on its own line. Apply this to production code, demo code, and tests. Prefer named composable content arguments (`content = { ... }`) as well. Java methods and varargs that Kotlin cannot call with named arguments retain positional syntax.
+For Kotlin functions/constructors with **more than two parameters**, name **every** supplied argument (`parameterName = value`), including `modifier`, and place each argument on its own line. Apply this to production code, demo code, and tests. Prefer named composable content arguments (`content = { ... }`) as well. Java methods and varargs that Kotlin cannot call with named arguments retain positional syntax. This rule does not apply to side-effect helpers: `LaunchedEffect`, `DisposableEffect`, `SideEffect`, `remember`, and `rememberSaveable` keep their keys on one line without named `key1 =`-style arguments and pass their block as a trailing lambda.
 
 Example:
 ```kotlin
@@ -56,7 +56,6 @@ Read a module's `<module>/README.md` before modifying it. Respect strict depende
    - `:libraries:config` (`foundation-config`, `com.stillswarm.base.config`) — Typed `ConfigKey`, `ConfigSession` (`LocalOverride > RemoteSnapshot > Default`), validation, cold-start fetch timeout, and DataStore snapshot caching.
    - `:libraries:telemetry` (`foundation-telemetry`, `com.stillswarm.base.telemetry`) — Vendor-free `Analytics` and `CrashReporter` contracts with independent collection switches. Never auto-log PII, tokens, or raw deep-link query values.
    - `:libraries:billing` (`foundation-billing`, `com.stillswarm.base.billing`) — Store-independent `Billing`, `BillingSession`, `BillingBackend`, `PurchaseVerifier`, and `PreferenceEntitlementCache`.
-
    - `:libraries:feedback` (`foundation-feedback`, `com.stillswarm.base.feedback`) — `FeedbackSession` (offline queue), `FeedbackDiagnosticsCollector`, `FeedbackTransport`/`HttpUrlConnectionFeedbackTransport`, `AttestationTokenProvider`. UI lives in `:libraries:app-shell` (`FeedbackHost`, auto "Send feedback" row in Settings/About). Never embed a GitHub token; reports go to `relay/feedback-worker` (Cloudflare Worker, wire contract in its README).
 
 2. **`integrations/*` (Vendor SDK adapters — published)**
@@ -80,12 +79,23 @@ Read a module's `<module>/README.md` before modifying it. Respect strict depende
 
 - **Built-in Kotlin in AGP 9.4.1:** Do **NOT** apply `org.jetbrains.kotlin.android` / `kotlin("android")` in any `build.gradle.kts`. Apply `alias(libs.plugins.android.library)` (or `android.application`) plus `alias(libs.plugins.kotlin.compose)` when Compose is used.
 - **Dependency catalog:** Manage all versions centrally in `gradle/libs.versions.toml`. Do not bump `firebase-bom` (`34.7.0`) to a version compiled with newer Kotlin metadata without upgrading Kotlin (`2.2.10`).
+- **`starter-template` keeps pure Maven coordinates:** Its `build.gradle.kts` must stay on published `com.stillswarm.base:foundation-*` coordinates because it copies verbatim into generated shell apps. The root `build.gradle.kts` substitutes those coordinates with workspace modules at configuration time — do not replace them with `project(...)` dependencies.
+- **Layering enforced by Detekt:** Core `:libraries:*` modules auto-apply `config/detekt/detekt-libraries.yml`, which fails the build on imports of `com.google.firebase.*`, `com.android.billingclient.*`, `com.google.android.gms.*`, or `android.content.SharedPreferences`.
 - **Secrets & credentials:** Never commit `google-services.json`, `local.properties`, keystores, PATs, or service-account keys. Never embed GitHub tokens or backend secrets inside Android client code (route sensitive integrations such as feedback-to-GitHub-Issue creation through a server/serverless relay).
 - **`demo-app` without `google-services.json`:** `demo-app` applies `com.google.gms.google-services`, and `**/google-services.json` is gitignored. When no local `demo-app/google-services.json` exists, `demo-app/build.gradle.kts` automatically copies the non-secret placeholder `demo-app/google-services.ci.json` so unit tests, lint, Detekt, and SITR work out of the box without real Firebase credentials.
+- **`demo-app` BuildConfig comes from `local.properties`:** `billing.productId`, `billing.publicKey`, and `feedback.relayUrl` are read from `local.properties` into BuildConfig fields; missing values are empty strings, invalid characters fail configuration.
+- **Room is app-owned:** Foundation only provides generic `BaseDao<T>`. `@Entity`/`@Database`, queries, and migrations live in apps; Room schemas are tracked under `demo-app/schemas`.
+- **`scripts/*.py` have paired unit tests:** CI runs `python3 -m unittest discover -s scripts -p 'test_*.py'`. When changing a script (e.g. `sitr.py`, `create-shell-app.sh` helpers), update its `test_*.py`.
 
 ---
 
-## 5. Build, CI & Verification Commands
+## 5. Workflow, Build, CI & Verification Commands
+
+Branching & releases (Option A — manual trigger, see [docs/CI_AND_RELEASE.md](docs/CI_AND_RELEASE.md)):
+- Always branch off `master` as `feature/*`, `fix/*`, or `chore/*`; never push directly to `master` (PRs require 1 approving review; admin bypass exists for the solo owner).
+- Do **not** bump `foundationVersion` (or shell-app `versionName`) on regular feature/bugfix PRs — versions are bumped only when cutting a release via `.github/workflows/release.yml` (`mode=prepare-pr` opens a release PR; merge it; then `mode=publish` publishes and tags).
+
+Every push/PR runs `.github/workflows/ci.yml`: gitleaks secret scan, `scripts/*.py` unit tests, and SITR.
 
 See [docs/CI_AND_RELEASE.md](docs/CI_AND_RELEASE.md) for the full CI/CD, SITR, Baseline Profile, and Option A release guide.
 
@@ -95,32 +105,18 @@ Run the **Stillswarm Incremental Test Runner (SITR)** locally before pushing a `
 python3 scripts/sitr.py
 ```
 
+Useful flags: `--dry-run` (preview plan), `--all` (force full verification), `--base <ref>` (diff base; default `origin/master`). SITR classifies `git diff origin/master...HEAD`: docs-only diffs run zero tasks, ABI-touching module changes also test all transitive downstream consumers, and global build changes (`gradle/**`, `build-logic/**`, `config/detekt/**`, root/`settings.gradle.kts`, `gradle.properties`) run everything.
+
 If you intentionally change a `public` or `protected` API in any published module, regenerate and commit its `.api` snapshot:
 
 ```sh
 ./gradlew :<group>:<module>:apiDump
 ```
 
-Full-repo verification across all 14 published modules plus `starter-template` (works without `google-services.json` or emulator):
+Full-repo verification across all 14 published modules plus `starter-template` (works without `google-services.json` or emulator — SITR runs `detekt`, `apiCheck`, `testDebugUnitTest`, `lintRelease` on every library and `assembleDebug` + tests on apps):
 
 ```sh
-./gradlew \
-  :libraries:ui:testDebugUnitTest :libraries:ui:lintRelease \
-  :libraries:navigation:testDebugUnitTest :libraries:navigation:lintRelease \
-  :libraries:app-shell:testDebugUnitTest :libraries:app-shell:lintRelease \
-  :libraries:config:testDebugUnitTest :libraries:config:lintRelease \
-  :libraries:telemetry:testDebugUnitTest :libraries:telemetry:lintRelease \
-  :libraries:storage:testDebugUnitTest :libraries:storage:lintRelease \
-  :libraries:storage-room:testDebugUnitTest :libraries:storage-room:lintRelease \
-  :libraries:billing:testDebugUnitTest :libraries:billing:lintRelease \
-  :libraries:feedback:testDebugUnitTest :libraries:feedback:lintRelease \
-  :integrations:firebase-config:testDebugUnitTest :integrations:firebase-config:lintRelease \
-  :integrations:firebase-telemetry:testDebugUnitTest :integrations:firebase-telemetry:lintRelease \
-  :integrations:firebase-appcheck:testDebugUnitTest :integrations:firebase-appcheck:lintRelease \
-  :integrations:play-billing:testDebugUnitTest :integrations:play-billing:lintRelease \
-  :testing:testDebugUnitTest :testing:lintRelease \
-  :starter-template:assembleDebug :starter-template:testDebugUnitTest \
-  detekt
+python3 scripts/sitr.py --all
 ```
 
 Verify Maven publication and standalone external consumer resolution whenever dependencies, public APIs, or modules change:
@@ -154,9 +150,8 @@ If `demo-app/google-services.json` is provisioned locally (or copied from `demo-
 
 ## 7. Current Roadmap Direction
 
-Foundation `v0.1.3` covers theme/core UI, single-stack navigation + validated deep links, preferences + Room `BaseDao`, remote config, telemetry, and one-time lifetime Play Billing. Upcoming work follows these priorities:
+Foundation `v0.1.3` covers theme/core UI, single-stack navigation + validated deep links, preferences + Room `BaseDao`, remote config, telemetry, one-time lifetime Play Billing, the in-app feedback pipeline, and CI/CD + Option A releases. `feature/production-starter-template-generator` (unmerged) carries the production `starter-template` + `scripts/create-shell-app.sh`.
 
-- **P0 (Factory readiness):** Push/PR CI (`ci.yml` + SITR + Detekt + ABI checks) & Option A `release.yml` [in progress]; In-App Feedback / Bug-Report module posting structured diagnostics to a shared serverless relay that opens agent-ready GitHub Issues; full production `starter-template` consuming Maven coordinates + one-command shell-app generator script.
-- **P1 (UI & revenue):** Multi-tab `bottomBar` + multi-back-stack navigation; missing UI primitives (`AppTextField`, empty/loading/error states, chips, list rows); subscription billing + reusable config-driven Paywall UI; optional Ads + UMP privacy consent module.
-- **P2 (Growth & CD):** Smart rating prompt (happy users → Play In-App Review; unhappy users → Feedback-to-GitHub-Issue sheet) + `min_supported_version` update gate; reusable onboarding/consent flow; Play Store CD template.
-- **P3 (On-demand):** Local/scheduled notifications; SAF offline backup/export/import.
+Upcoming work (P1): multi-tab `bottomBar` + multi-back-stack navigation; missing UI primitives (`AppTextField`, empty/loading/error states, chips, list rows); subscription billing + reusable config-driven Paywall UI; optional Ads + UMP privacy consent module.
+
+Later (P2/P3): smart rating prompt + `min_supported_version` update gate; reusable onboarding/consent flow; Play Store CD template; local/scheduled notifications; SAF offline backup/export/import.

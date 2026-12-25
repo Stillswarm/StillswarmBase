@@ -16,14 +16,14 @@ interface Navigator {
     /**
      * Switches to a top-level tab while every tab keeps its own back stack. Each tab root is
      * registered in the app's graph (flat top-level destinations or nested graphs); every other
-     * tab's stack is saved and restored on the next switch.
+     * tab's stack is saved and restored on the next switch. The default is a plain switch that
+     * restores the target tab's saved children.
      *
      * Pass `popToRootOnReselect = true` only when the clicked tab is already the active one
      * (e.g. derived from `rememberActiveTabIndex`): the tab's children are then popped back to
-     * the tab root and discarded. Otherwise the tab is switched to, saving the currently visible
-     * stack for later restoration.
+     * the tab root and discarded.
      */
-    fun switchTab(tab: Destination, popToRootOnReselect: Boolean = true)
+    fun switchTab(tab: Destination, popToRootOnReselect: Boolean = false)
 
     /**
      * Rebuilds root + target as one request, so latest-wins cannot drop half the operation.

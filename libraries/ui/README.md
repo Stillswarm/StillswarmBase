@@ -69,10 +69,10 @@ Device interaction tests live in `src/androidTest`: disabled/loading taps, stabl
   with `onClick` is one button-sized target; `AppSwitchRow` makes the whole row a single
   toggleable node (the `Switch` is display-only). `AppListSection` renders the optional heading
   and the grouped card surface used by the shared settings pages.
-- `AppBottomBar` / `AppBottomBarItem`: 2..5 bottom-bar items with dot/count badges and an
-  optional `selectedIcon` (falls back to `icon`). No navigation dependency: the caller supplies
-  the selected index and the click handlers own tab switching. `testTag` marks an item for UI
-  tests.
+- `AppBottomBar` / `AppBottomBarItem`: 2..5 bottom-bar items with dot/count badges. `icon` is
+  the selected-state icon; the optional `unselectedIcon` falls back to it. No navigation
+  dependency: the caller supplies the selected index and the click handlers own tab switching.
+  `testTag` marks an item for UI tests.
 
 
 ## Overrides and icons

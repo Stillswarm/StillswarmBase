@@ -24,19 +24,15 @@ public fun rememberActiveTabIndex(
 ): Int {
     val tabRoutes = remember(tabs) { tabs.map { tab -> tab.routeName() } }
     var index by remember { mutableIntStateOf(0) }
-    LaunchedEffect(
-        key1 = navController,
-        key2 = tabRoutes,
-        block = {
-            navController.currentBackStackEntryFlow.collect { entry ->
-                val route = entry.destination.route
-                tabRoutes.forEachIndexed { tabIndex, tabRoute ->
-                    if (route != null && route == tabRoute) {
-                        index = tabIndex
-                    }
+    LaunchedEffect(navController, tabRoutes) {
+        navController.currentBackStackEntryFlow.collect { entry ->
+            val route = entry.destination.route
+            tabRoutes.forEachIndexed { tabIndex, tabRoute ->
+                if (route != null && route == tabRoute) {
+                    index = tabIndex
                 }
             }
-        },
-    )
+        }
+    }
     return index
 }
