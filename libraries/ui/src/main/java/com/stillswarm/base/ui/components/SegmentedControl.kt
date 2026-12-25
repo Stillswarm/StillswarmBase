@@ -29,29 +29,27 @@ fun AppSegmentedControl(
     }
     SingleChoiceSegmentedButtonRow(
         modifier = modifier,
-        content = {
-            options.forEachIndexed { index, option ->
-                SegmentedButton(
-                    selected = index == selectedIndex,
-                    onClick = { onSelect(index) },
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                    enabled = enabled,
-                    icon = {
-                        SegmentedButtonDefaults.Icon(
-                            active = index == selectedIndex && showCheckOnSelected,
-                        )
-                    },
-                    label = {
-                        Text(
-                            text = option,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
+    ) {
+        options.forEachIndexed { index, option ->
+            SegmentedButton(
+                selected = index == selectedIndex,
+                onClick = { onSelect(index) },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                enabled = enabled,
+                icon = {
+                    SegmentedButtonDefaults.Icon(
+                        active = index == selectedIndex && showCheckOnSelected,
+                    )
+                },
+            ) {
+                Text(
+                    text = option,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-        },
-    )
+        }
+    }
 }
 
 /**
@@ -72,25 +70,23 @@ fun AppMultiSegmentedControl(
     }
     MultiChoiceSegmentedButtonRow(
         modifier = modifier,
-        content = {
-            options.forEachIndexed { index, option ->
-                SegmentedButton(
-                    checked = index in checkedIndices,
-                    onCheckedChange = { checked -> onCheckedChange(index, checked) },
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                    enabled = enabled,
-                    icon = {
-                        SegmentedButtonDefaults.Icon(active = index in checkedIndices)
-                    },
-                    label = {
-                        Text(
-                            text = option,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
+    ) {
+        options.forEachIndexed { index, option ->
+            SegmentedButton(
+                checked = index in checkedIndices,
+                onCheckedChange = { checked -> onCheckedChange(index, checked) },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                enabled = enabled,
+                icon = {
+                    SegmentedButtonDefaults.Icon(active = index in checkedIndices)
+                },
+            ) {
+                Text(
+                    text = option,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-        },
-    )
+        }
+    }
 }

@@ -82,67 +82,63 @@ fun HomeScreenContent(
                 ),
             )
         },
-        content = { padding ->
-            Column(
-                modifier = modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .verticalScroll(rememberScrollState())
-                    .padding(Dimens.medium),
-                verticalArrangement = Arrangement.spacedBy(Dimens.medium),
-                content = {
-                    VLCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = onOpenSettings,
-                        content = {
-                            Text(
-                                text = headline,
-                                style = MaterialTheme.typography.headlineSmall,
-                            )
-                            Text(
-                                text = stringResource(R.string.home_subtitle),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                text = stringResource(R.string.home_limit_summary, state.freeDailyLimit),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        },
-                    )
-                    if (state.showPremiumBanner || state.hasLifetimeAccess) {
-                        HLCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            onClick = onOpenPremium,
-                            content = {
-                                Text(
-                                    text = stringResource(
-                                        if (state.hasLifetimeAccess) R.string.home_premium_card_title_owned
-                                        else R.string.home_premium_card_title_free,
-                                    ),
-                                    style = MaterialTheme.typography.titleMedium,
-                                )
-                                Text(
-                                    text = stringResource(
-                                        if (state.hasLifetimeAccess) R.string.home_premium_card_summary_owned
-                                        else R.string.home_premium_card_summary_free,
-                                    ),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            },
-                        )
-                    }
-                    SuperButton(
+    ) { padding ->
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(Dimens.medium),
+            verticalArrangement = Arrangement.spacedBy(Dimens.medium),
+        ) {
+            VLCard(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onOpenSettings,
+            ) {
+                Text(
+                    text = headline,
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+                Text(
+                    text = stringResource(R.string.home_subtitle),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = stringResource(R.string.home_limit_summary, state.freeDailyLimit),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            if (state.showPremiumBanner || state.hasLifetimeAccess) {
+                HLCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onOpenPremium,
+                ) {
+                    Text(
                         text = stringResource(
-                            if (state.hasLifetimeAccess) R.string.action_manage_premium
-                            else R.string.action_upgrade,
+                            if (state.hasLifetimeAccess) R.string.home_premium_card_title_owned
+                            else R.string.home_premium_card_title_free,
                         ),
-                        onClick = onOpenPremium,
-                        modifier = Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.titleMedium,
                     )
-                },
+                    Text(
+                        text = stringResource(
+                            if (state.hasLifetimeAccess) R.string.home_premium_card_summary_owned
+                            else R.string.home_premium_card_summary_free,
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            SuperButton(
+                text = stringResource(
+                    if (state.hasLifetimeAccess) R.string.action_manage_premium
+                    else R.string.action_upgrade,
+                ),
+                onClick = onOpenPremium,
+                modifier = Modifier.fillMaxWidth(),
             )
-        },
-    )
+        }
+    }
 }

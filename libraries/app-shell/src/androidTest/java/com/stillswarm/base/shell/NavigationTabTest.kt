@@ -43,29 +43,18 @@ class NavigationTabTest {
             navController = navController,
         )
         StillswarmBaseTheme {
-            Scaffold(
-                content = { insets ->
-                    NavHost(
-                        navController = navController,
-                        startDestination = TabHome,
-                        modifier = Modifier.fillMaxSize().padding(insets),
-                        builder = {
-                            composable<TabHome>(
-                                content = { TabScreen(tag = "home", label = "Tab home") },
-                            )
-                            composable<TabHomeChild>(
-                                content = { TabScreen(tag = "home_child", label = "Home child") },
-                            )
-                            composable<TabOther>(
-                                content = { TabScreen(tag = "other", label = "Tab other") },
-                            )
-                            composable<TabOtherChild>(
-                                content = { TabScreen(tag = "other_child", label = "Other child") },
-                            )
-                        },
-                    )
-                },
-            )
+            Scaffold { insets ->
+                NavHost(
+                    navController = navController,
+                    startDestination = TabHome,
+                    modifier = Modifier.fillMaxSize().padding(insets),
+                ) {
+                    composable<TabHome> { TabScreen(tag = "home", label = "Tab home") }
+                    composable<TabHomeChild> { TabScreen(tag = "home_child", label = "Home child") }
+                    composable<TabOther> { TabScreen(tag = "other", label = "Tab other") }
+                    composable<TabOtherChild> { TabScreen(tag = "other_child", label = "Other child") }
+                }
+            }
         }
     }
 

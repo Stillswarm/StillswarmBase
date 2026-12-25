@@ -31,22 +31,21 @@ fun AppLoadingState(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
-        content = {
-            CircularProgressIndicator(
-                modifier = Modifier.size(Dimens.progressSize),
-                strokeWidth = Dimens.progressStrokeWidth,
+    ) {
+        CircularProgressIndicator(
+            modifier = Modifier.size(Dimens.progressSize),
+            strokeWidth = Dimens.progressStrokeWidth,
+        )
+        if (message != null) {
+            Text(
+                text = message,
+                modifier = Modifier.padding(top = Dimens.medium),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
             )
-            if (message != null) {
-                Text(
-                    text = message,
-                    modifier = Modifier.padding(top = Dimens.medium),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        },
-    )
+        }
+    }
 }
 
 /** Centered empty-content placeholder with optional icon, message, and one action. */
@@ -103,42 +102,41 @@ private fun StatusScreen(
         modifier = modifier.padding(Dimens.xlarge),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
-        content = {
-            Column(
-                modifier = Modifier.widthIn(max = Dimens.dialogMaxWidth),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Dimens.small),
-                content = {
-                    if (icon != null) {
-                        Box(
-                            modifier = Modifier.size(Dimens.statusIconSize),
-                            contentAlignment = Alignment.Center,
-                            content = { icon() },
-                        )
-                    }
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleLarge,
-                        textAlign = TextAlign.Center,
-                    )
-                    if (message != null) {
-                        Text(
-                            text = message,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                    if (action != null) {
-                        InlineButton(
-                            text = action.text,
-                            onClick = action.onClick,
-                            state = actionState,
-                            modifier = Modifier.padding(top = Dimens.small),
-                        )
-                    }
-                },
+    ) {
+        Column(
+            modifier = Modifier.widthIn(max = Dimens.dialogMaxWidth),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Dimens.small),
+        ) {
+            if (icon != null) {
+                Box(
+                    modifier = Modifier.size(Dimens.statusIconSize),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    icon()
+                }
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center,
             )
-        },
-    )
+            if (message != null) {
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            if (action != null) {
+                InlineButton(
+                    text = action.text,
+                    onClick = action.onClick,
+                    state = actionState,
+                    modifier = Modifier.padding(top = Dimens.small),
+                )
+            }
+        }
+    }
 }

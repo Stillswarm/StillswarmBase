@@ -136,8 +136,8 @@ internal fun ComponentDemo(
                     onPrimary = Color(0xFF103828),
                 )
             else StillswarmColors.Dark,
-        content = {
-            StillswarmAppShell(
+    ) {
+        StillswarmAppShell(
                 snackbarHostState = snackbar,
                 bottomBar = bottomBar,
                 topBar = {
@@ -189,14 +189,14 @@ internal fun ComponentDemo(
                         icon = { DemoIcon(Icons.Rounded.Add) },
                     )
                 },
-                content = { padding ->
-                    Column(
-                        modifier =
-                            Modifier.padding(padding)
-                                .verticalScroll(rememberScrollState())
-                                .padding(Dimens.medium),
-                        verticalArrangement = Arrangement.spacedBy(Dimens.medium),
-                        content = {
+            ) { padding ->
+                Column(
+                    modifier =
+                        Modifier.padding(padding)
+                            .verticalScroll(rememberScrollState())
+                            .padding(Dimens.medium),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.medium),
+                ) {
                             Toggle(
                                 label = "Dark appearance",
                                 checked = dark,
@@ -383,39 +383,36 @@ internal fun ComponentDemo(
                                 )
                             }
                             Spacer(Modifier.height(Dimens.fabContentClearance))
-                        },
-                    )
-                },
-            )
+                    }
+                }
             if (showSheet)
                 AppBottomSheet(
                     onDismissRequest = { showSheet = false },
                     title = "New entry",
-                    content = {
-                        OutlinedTextField(
-                            value = name,
-                            onValueChange = { name = it },
-                            label = { Text(text = "Entry name") },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                        )
-                        Toggle(
-                            label = "Enable reminders",
-                            checked = reminders,
-                            onCheckedChange = { reminders = it },
-                        )
-                        SuperButton(
-                            text = "Save entry",
-                            onClick = {
-                                showSheet = false
-                                notify("Entry saved")
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            state =
-                                if (name.isBlank()) ButtonState.Disabled else ButtonState.Enabled,
-                        )
-                    },
-                )
+                ) {
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text(text = "Entry name") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                    )
+                    Toggle(
+                        label = "Enable reminders",
+                        checked = reminders,
+                        onCheckedChange = { reminders = it },
+                    )
+                    SuperButton(
+                        text = "Save entry",
+                        onClick = {
+                            showSheet = false
+                            notify("Entry saved")
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        state =
+                            if (name.isBlank()) ButtonState.Disabled else ButtonState.Enabled,
+                    )
+                }
             if (showDelete)
                 AppDialog(
                     title = "Delete entry?",
@@ -435,16 +432,13 @@ internal fun ComponentDemo(
                         notify("Entry deleted")
                     },
                     onDismissRequest = { showDelete = false },
-                    content = {
-                        Text(
-                            text =
-                                "“Morning routine” will be permanently deleted. This cannot be undone."
-                        )
-                    },
-                )
-
-        },
-    )
+                ) {
+                    Text(
+                        text =
+                            "“Morning routine” will be permanently deleted. This cannot be undone."
+                    )
+                }
+        }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -508,50 +502,47 @@ private fun PrimitivesShowcase(
     Text(text = "Chips", style = MaterialTheme.typography.titleMedium)
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(Dimens.xsmall),
-        content = {
-            listOf("All", "Work", "Personal").forEachIndexed { index, label ->
-                AppFilterChip(
-                    label = label,
-                    selected = filter == index,
-                    onClick = { onFilterChange(index) },
-                )
-            }
-            AppAssistChip(
-                label = "Schedule",
-                onClick = { onNotify("Scheduled") },
-                leadingIcon = { DemoIcon(Icons.Rounded.DateRange) },
+    ) {
+        listOf("All", "Work", "Personal").forEachIndexed { index, label ->
+            AppFilterChip(
+                label = label,
+                selected = filter == index,
+                onClick = { onFilterChange(index) },
             )
-            AppInputChip(
-                label = "urgent",
-                selected = true,
-                onClick = {},
-                onDismiss = { onNotify("Tag removed") },
-            )
-        },
-    )
+        }
+        AppAssistChip(
+            label = "Schedule",
+            onClick = { onNotify("Scheduled") },
+            leadingIcon = { DemoIcon(Icons.Rounded.DateRange) },
+        )
+        AppInputChip(
+            label = "urgent",
+            selected = true,
+            onClick = {},
+            onDismiss = { onNotify("Tag removed") },
+        )
+    }
     Text(text = "List rows", style = MaterialTheme.typography.titleMedium)
     AppListSection(
         title = "Entry preferences",
-        content = {
-            AppListRow(
-                title = "Open settings tab",
-                summary = "Switches to the settings tab",
-                onClick = onOpenSettings,
-                trailingContent = {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                        contentDescription = null,
-                    )
-                },
+    ) {
+        AppListRow(
+            title = "Open settings tab",
+            summary = "Switches to the settings tab",
+            onClick = onOpenSettings,
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                contentDescription = null,
             )
-            AppSwitchRow(
-                title = "Reminders",
-                summary = "Nudge me every morning",
-                checked = reminders,
-                onCheckedChange = onRemindersChange,
-            )
-        },
-    )
+        }
+        AppSwitchRow(
+            title = "Reminders",
+            summary = "Nudge me every morning",
+            checked = reminders,
+            onCheckedChange = onRemindersChange,
+        )
+    }
 }
 
 @Composable

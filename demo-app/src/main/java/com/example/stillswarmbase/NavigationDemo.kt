@@ -159,100 +159,79 @@ internal fun NavigationDemo(coordinator: NavigationCoordinator) {
                 exitTransition = { ExitTransition.None },
                 popEnterTransition = { EnterTransition.None },
                 popExitTransition = { ExitTransition.None },
-                builder = {
-                    composable<Gallery>(
-                        content = {
-                            val model = viewModel(initializer = { NavigationDemoViewModel(coordinator) })
-                            PersistentComponentDemo(
-                                onOpenNavigationDemo = model::openEntry,
-                                onOpenRoomDemo = { model.openRoomTab(popToRootOnReselect = activeTab == 1) },
-                                onOpenConfigDemo = model::openConfig,
-                                onOpenTelemetryDemo = model::openTelemetry,
-                                onOpenBillingDemo = { coordinator.navigate(BillingDemo) },
-                                onOpenSettings = { model.openSettingsTab(popToRootOnReselect = activeTab == 2) },
-                                onOpenAbout = { coordinator.navigate(AboutPage) },
-                                model = settingsModel,
-                                bottomBar = bottomBar,
-                            )
-                        },
+            ) {
+                composable<Gallery> {
+                    val model = viewModel(initializer = { NavigationDemoViewModel(coordinator) })
+                    PersistentComponentDemo(
+                        onOpenNavigationDemo = model::openEntry,
+                        onOpenRoomDemo = { model.openRoomTab(popToRootOnReselect = activeTab == 1) },
+                        onOpenConfigDemo = model::openConfig,
+                        onOpenTelemetryDemo = model::openTelemetry,
+                        onOpenBillingDemo = { coordinator.navigate(BillingDemo) },
+                        onOpenSettings = { model.openSettingsTab(popToRootOnReselect = activeTab == 2) },
+                        onOpenAbout = { coordinator.navigate(AboutPage) },
+                        model = settingsModel,
+                        bottomBar = bottomBar,
                     )
-                    composable<SettingsPage>(
-                        content = {
-                            DemoSettingsPage(
-                                model = settingsModel,
-                                onBack = coordinator::back,
-                                onAbout = { coordinator.navigate(AboutPage) },
-                                bottomBar = bottomBar,
-                            )
-                        },
+                }
+                composable<SettingsPage> {
+                    DemoSettingsPage(
+                        model = settingsModel,
+                        onBack = coordinator::back,
+                        onAbout = { coordinator.navigate(AboutPage) },
+                        bottomBar = bottomBar,
                     )
-                    composable<AboutPage>(
-                        content = {
-                            AboutScreen(
-                                appName = "Stillswarm Base",
-                                versionLabel = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-                                description =
-                                    "Reusable Android foundations. Manrope headings, Inter body text, " +
-                                        "and simple components with dynamic colours off.",
-                                onBack = coordinator::back,
-                            )
-                        },
+                }
+                composable<AboutPage> {
+                    AboutScreen(
+                        appName = "Stillswarm Base",
+                        versionLabel = "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                        description =
+                            "Reusable Android foundations. Manrope headings, Inter body text, " +
+                                "and simple components with dynamic colours off.",
+                        onBack = coordinator::back,
                     )
-                    composable<PlayBillingDemo>(
-                        content = { PlayBillingDemoScreen(onBack = coordinator::back) },
+                }
+                composable<PlayBillingDemo> { PlayBillingDemoScreen(onBack = coordinator::back) }
+                composable<BillingDemo> {
+                    BillingDemoScreen(
+                        onBack = coordinator::back,
+                        onPlayBilling = { coordinator.navigate(PlayBillingDemo) },
                     )
-                    composable<BillingDemo>(
-                        content = {
-                            BillingDemoScreen(
-                                onBack = coordinator::back,
-                                onPlayBilling = { coordinator.navigate(PlayBillingDemo) },
-                            )
-                        },
-                    )
-                    composable<TelemetryDemo>(
-                        content = { TelemetryDemoScreen(onBack = coordinator::back) },
-                    )
-                    composable<ConfigDemo>(
-                        content = { ConfigDemoScreen(onBack = coordinator::back) },
-                    )
-                    composable<RoomDemo>(
-                        content = { RoomDemoScreen(onBack = coordinator::back, bottomBar = bottomBar) },
-                    )
-                    composable<NavigationDetails>(
-                        content = { entry ->
-                            val route = entry.toRoute<NavigationDetails>()
-                            val model = viewModel(initializer = { NavigationDemoViewModel(coordinator) })
-                            StillswarmBaseTheme {
-                                StillswarmAppShell(
-                                    topBar = { AppTopBar(title = "Navigation demo") },
-                                    content = { padding ->
-                                        Column(
-                                            modifier = Modifier.padding(padding).padding(Dimens.medium),
-                                            verticalArrangement = Arrangement.spacedBy(Dimens.medium),
-                                            content = {
-                                                Text(text = "Entry: ${route.entryId}")
-                                                Text(text = "These actions are sent by a ViewModel.")
-                                                InlineButton(
-                                                    text = "Back",
-                                                    onClick = model::back,
-                                                )
-                                                InlineButton(
-                                                    text = "Replace this screen",
-                                                    onClick = model::replaceEntry,
-                                                )
-                                                InlineButton(
-                                                    text = "Reset to gallery",
-                                                    onClick = model::reset,
-                                                )
-                                            },
-                                        )
-                                    },
+                }
+                composable<TelemetryDemo> { TelemetryDemoScreen(onBack = coordinator::back) }
+                composable<ConfigDemo> { ConfigDemoScreen(onBack = coordinator::back) }
+                composable<RoomDemo> { RoomDemoScreen(onBack = coordinator::back, bottomBar = bottomBar) }
+                composable<NavigationDetails> { entry ->
+                    val route = entry.toRoute<NavigationDetails>()
+                    val model = viewModel(initializer = { NavigationDemoViewModel(coordinator) })
+                    StillswarmBaseTheme {
+                        StillswarmAppShell(
+                            topBar = { AppTopBar(title = "Navigation demo") },
+                        ) { padding ->
+                            Column(
+                                modifier = Modifier.padding(padding).padding(Dimens.medium),
+                                verticalArrangement = Arrangement.spacedBy(Dimens.medium),
+                            ) {
+                                Text(text = "Entry: ${route.entryId}")
+                                Text(text = "These actions are sent by a ViewModel.")
+                                InlineButton(
+                                    text = "Back",
+                                    onClick = model::back,
+                                )
+                                InlineButton(
+                                    text = "Replace this screen",
+                                    onClick = model::replaceEntry,
+                                )
+                                InlineButton(
+                                    text = "Reset to gallery",
+                                    onClick = model::reset,
                                 )
                             }
-                        },
-                    )
-                },
-            )
+                        }
+                    }
+                }
+            }
         }
         if (session != null) {
             FeedbackHost(

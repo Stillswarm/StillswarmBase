@@ -72,44 +72,42 @@ fun AppListRow(
                 .padding(horizontal = Dimens.medium, vertical = Dimens.xsmall),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.medium),
-        content = {
-            if (leadingIcon != null) {
-                Box(
-                    modifier = Modifier.padding(vertical = Dimens.xsmall),
-                    content = {
-                        // Icons tinted from LocalContentColor follow the disabled state.
-                        CompositionLocalProvider(LocalContentColor provides titleColor) {
-                            leadingIcon()
-                        }
-                    },
-                )
+    ) {
+        if (leadingIcon != null) {
+            Box(
+                modifier = Modifier.padding(vertical = Dimens.xsmall),
+            ) {
+                // Icons tinted from LocalContentColor follow the disabled state.
+                CompositionLocalProvider(LocalContentColor provides titleColor) {
+                    leadingIcon()
+                }
             }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(Dimens.xxsmall),
-                content = {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = titleColor,
-                    )
-                    if (summary != null) {
-                        Text(
-                            text = summary,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = summaryColor,
-                        )
-                    }
-                },
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(Dimens.xxsmall),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = titleColor,
             )
-            if (trailingContent != null) {
-                Box(
-                    modifier = Modifier.padding(vertical = Dimens.xsmall),
-                    content = { trailingContent() },
+            if (summary != null) {
+                Text(
+                    text = summary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = summaryColor,
                 )
             }
-        },
-    )
+        }
+        if (trailingContent != null) {
+            Box(
+                modifier = Modifier.padding(vertical = Dimens.xsmall),
+            ) {
+                trailingContent()
+            }
+        }
+    }
 }
 
 /**
@@ -152,43 +150,40 @@ fun AppSwitchRow(
                 .padding(horizontal = Dimens.medium, vertical = Dimens.xsmall),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.medium),
-        content = {
-            if (leadingIcon != null) {
-                Box(
-                    modifier = Modifier.padding(vertical = Dimens.xsmall),
-                    content = {
-                        CompositionLocalProvider(LocalContentColor provides titleColor) {
-                            leadingIcon()
-                        }
-                    },
+    ) {
+        if (leadingIcon != null) {
+            Box(
+                modifier = Modifier.padding(vertical = Dimens.xsmall),
+            ) {
+                CompositionLocalProvider(LocalContentColor provides titleColor) {
+                    leadingIcon()
+                }
+            }
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(Dimens.xxsmall),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = titleColor,
+            )
+            if (summary != null) {
+                Text(
+                    text = summary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = summaryColor,
                 )
             }
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(Dimens.xxsmall),
-                content = {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = titleColor,
-                    )
-                    if (summary != null) {
-                        Text(
-                            text = summary,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = summaryColor,
-                        )
-                    }
-                },
-            )
-            Switch(
-                checked = checked,
-                onCheckedChange = null,
-                enabled = enabled,
-                modifier = Modifier.clearAndSetSemantics {},
-            )
-        },
-    )
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            enabled = enabled,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+    }
 }
 
 /** Optional heading plus a grouped card surface for [AppListRow]s and other content. */
@@ -201,20 +196,21 @@ fun AppListSection(
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(Dimens.xsmall),
-        content = {
-            if (title != null) {
-                Text(
-                    text = title,
-                    modifier = Modifier.padding(horizontal = Dimens.medium).semantics { heading() },
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Surface(
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                content = { Column(content = content) },
+    ) {
+        if (title != null) {
+            Text(
+                text = title,
+                modifier = Modifier.padding(horizontal = Dimens.medium).semantics { heading() },
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-        },
-    )
+        }
+        Surface(
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+        ) {
+            // Kept named: passing an existing function value, not a lambda literal.
+            Column(content = content)
+        }
+    }
 }

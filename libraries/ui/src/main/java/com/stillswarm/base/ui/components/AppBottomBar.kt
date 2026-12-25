@@ -98,20 +98,20 @@ private fun BottomBarIcon(item: AppBottomBarItem, selected: Boolean) {
         when (val badge = item.badge) {
             null -> ItemIcon(item = item, selected = selected)
             is AppBottomBarBadge.Dot -> BadgedBox(
-                badge = { Badge(content = {}) },
+                badge = { Badge {} },
             ) {
                 ItemIcon(item = item, selected = selected)
             }
             is AppBottomBarBadge.Count ->
                 if (badge.value > 0) {
                     BadgedBox(
-                        badge = { Badge(content = { Text(text = badge.value.toString()) }) },
+                        badge = { Badge { Text(text = badge.value.toString()) } },
                     ) {
                         ItemIcon(item = item, selected = selected)
                     }
                 } else {
                     BadgedBox(
-                        badge = { Badge(content = {}) },
+                        badge = { Badge {} },
                     ) {
                         ItemIcon(item = item, selected = selected)
                     }

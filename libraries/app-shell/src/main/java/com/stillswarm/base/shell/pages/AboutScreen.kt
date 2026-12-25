@@ -51,56 +51,52 @@ fun AboutScreen(
         modifier = modifier,
         backContentDescription = backContentDescription,
         bottomBar = {},
-        content = {
-            item {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = Dimens.xlarge),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(Dimens.small),
-                    content = {
-                        appIcon?.let { icon -> Box(
-                            modifier = Modifier.size(Dimens.fabSize),
-                            content = { icon() },
-                        ) }
-                        Text(
-                            text = appName,
-                            modifier = Modifier.semantics { heading() },
-                            style = MaterialTheme.typography.headlineSmall,
-                            textAlign = TextAlign.Center,
-                        )
-                        Text(
-                            text = versionLabel,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                        )
-                        Text(
-                            text = description,
-                            style = MaterialTheme.typography.bodyLarge,
-                            textAlign = TextAlign.Center,
-                        )
-                    },
+    ) {
+        item {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(vertical = Dimens.xlarge),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Dimens.small),
+            ) {
+                appIcon?.let { icon -> Box(
+                    modifier = Modifier.size(Dimens.fabSize),
+                ) { icon() } }
+                Text(
+                    text = appName,
+                    modifier = Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.headlineSmall,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    text = versionLabel,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center,
                 )
             }
-            if (allActions.isNotEmpty()) item {
-                Surface(
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    content = {
-                        Column {
-                            allActions.forEach { action ->
-                                SettingsActionRow(
-                                    title = action.title,
-                                    onClick = action.onClick,
-                                    summary = action.summary,
-                                    enabled = action.enabled,
-                                )
-                            }
-                        }
-                    },
-                )
+        }
+        if (allActions.isNotEmpty()) item {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+            ) {
+                Column {
+                    allActions.forEach { action ->
+                        SettingsActionRow(
+                            title = action.title,
+                            onClick = action.onClick,
+                            summary = action.summary,
+                            enabled = action.enabled,
+                        )
+                    }
+                }
             }
-            footer?.let { slot -> item { Column(content = slot) } }
-        },
-    )
+        }
+        footer?.let { slot -> item { Column(content = slot) } }
+    }
 }

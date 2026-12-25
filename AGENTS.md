@@ -12,7 +12,7 @@
 ## 2. Mandatory Coding & UI Conventions
 
 ### Kotlin call-site conventions
-For Kotlin functions/constructors with **more than two parameters**, name **every** supplied argument (`parameterName = value`), including `modifier`, and place each argument on its own line. Apply this to production code, demo code, and tests. Prefer named composable content arguments (`content = { ... }`) as well. Java methods and varargs that Kotlin cannot call with named arguments retain positional syntax. This rule does not apply to side-effect helpers: `LaunchedEffect`, `DisposableEffect`, `SideEffect`, `remember`, and `rememberSaveable` keep their keys on one line without named `key1 =`-style arguments and pass their block as a trailing lambda.
+For Kotlin functions/constructors with **more than two parameters**, name **every** supplied argument (`parameterName = value`), including `modifier`, and place each argument on its own line. Apply this to production code, demo code, and tests. Java methods and varargs that Kotlin cannot call with named arguments retain positional syntax. This rule does not apply to side-effect helpers: `LaunchedEffect`, `DisposableEffect`, `SideEffect`, `remember`, and `rememberSaveable` keep their keys on one line without named `key1 =`-style arguments and pass their block as a trailing lambda. When invoking composables, prefer passing the content lambda as a **trailing** argument instead of a named `content =` argument whenever the content lambda is the callee's last parameter; keep a named lambda only when it is not last (e.g. `label = { ... }` on Material chips or `icon = { ... }` on `NavigationBarItem`) or when passing an existing function value (`content = content`).
 
 Example:
 ```kotlin

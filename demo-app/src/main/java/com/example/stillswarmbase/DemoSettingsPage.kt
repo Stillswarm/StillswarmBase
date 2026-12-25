@@ -18,47 +18,44 @@ internal fun DemoSettingsPage(
     SettingsScreen(
         onBack = onBack,
         bottomBar = bottomBar,
-        content = {
-            error?.let { message ->
-                item {
-                    Text(text = message)
-                    SettingsActionRow(
-                        title = "Retry",
-                        onClick = model::load,
-                    )
-                }
-            }
-            val current = settings
-            if (current == null) item { Text(text = "Loading settings…") }
-            else item {
-                SettingsSection(
-                    title = "Appearance",
-                    content = {
-                        SettingsSwitchRow(
-                            title = "Dark theme",
-                            checked = current.dark,
-                            onCheckedChange = model::setDark,
-                        )
-                        SettingsSwitchRow(
-                            title = "App colours",
-                            checked = current.branded,
-                            onCheckedChange = model::setBranded,
-                            summary = "Applies to the component gallery. Shared pages keep the base colours.",
-                        )
-                    },
-                )
-            }
+    ) {
+        error?.let { message ->
             item {
-                SettingsSection(
-                    title = "Information",
-                    content = {
-                        SettingsActionRow(
-                            title = "About",
-                            onClick = onAbout,
-                        )
-                    },
+                Text(text = message)
+                SettingsActionRow(
+                    title = "Retry",
+                    onClick = model::load,
                 )
             }
-        },
-    )
+        }
+        val current = settings
+        if (current == null) item { Text(text = "Loading settings…") }
+        else item {
+            SettingsSection(
+                title = "Appearance",
+            ) {
+                SettingsSwitchRow(
+                    title = "Dark theme",
+                    checked = current.dark,
+                    onCheckedChange = model::setDark,
+                )
+                SettingsSwitchRow(
+                    title = "App colours",
+                    checked = current.branded,
+                    onCheckedChange = model::setBranded,
+                    summary = "Applies to the component gallery. Shared pages keep the base colours.",
+                )
+            }
+        }
+        item {
+            SettingsSection(
+                title = "Information",
+            ) {
+                SettingsActionRow(
+                    title = "About",
+                    onClick = onAbout,
+                )
+            }
+        }
+    }
 }

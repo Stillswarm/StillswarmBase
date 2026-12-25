@@ -109,15 +109,14 @@ internal fun BasePage(
                 )
             },
             bottomBar = bottomBar,
-            content = { insets ->
-                LazyColumn(
-                    modifier = modifier.fillMaxSize().padding(insets),
-                    contentPadding = PaddingValues(Dimens.medium),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.xlarge),
-                    content = content,
-                )
-            },
-        )
+        ) { insets ->
+            LazyColumn(
+                modifier = modifier.fillMaxSize().padding(insets),
+                contentPadding = PaddingValues(Dimens.medium),
+                verticalArrangement = Arrangement.spacedBy(Dimens.xlarge),
+                content = content,
+            )
+        }
     }
 }
 
