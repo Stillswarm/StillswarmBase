@@ -33,6 +33,7 @@ fun SettingsScreen(
     backContentDescription: String = stringResource(R.string.stillswarm_navigate_back),
     showFeedbackAction: Boolean = true,
     onSendFeedback: (() -> Unit)? = null,
+    bottomBar: @Composable () -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
     val feedbackClick = rememberFeedbackClick(showFeedbackAction = showFeedbackAction, onSendFeedback = onSendFeedback)
@@ -44,6 +45,7 @@ fun SettingsScreen(
         onBack = onBack,
         modifier = modifier,
         backContentDescription = backContentDescription,
+        bottomBar = bottomBar,
         content = {
             content()
             if (feedbackClick != null) item {
@@ -86,6 +88,7 @@ internal fun BasePage(
     onBack: () -> Unit,
     modifier: Modifier,
     backContentDescription: String,
+    bottomBar: @Composable () -> Unit,
     content: LazyListScope.() -> Unit,
 ) {
     StillswarmBaseTheme {
@@ -105,15 +108,15 @@ internal fun BasePage(
                     ),
                 )
             },
-            content = { insets ->
-                LazyColumn(
-                    modifier = modifier.fillMaxSize().padding(insets),
-                    contentPadding = PaddingValues(Dimens.medium),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.xlarge),
-                    content = content,
-                )
-            },
-        )
+            bottomBar = bottomBar,
+        ) { insets ->
+            LazyColumn(
+                modifier = modifier.fillMaxSize().padding(insets),
+                contentPadding = PaddingValues(Dimens.medium),
+                verticalArrangement = Arrangement.spacedBy(Dimens.xlarge),
+                content = content,
+            )
+        }
     }
 }
 

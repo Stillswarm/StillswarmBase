@@ -81,6 +81,7 @@ internal fun PersistentComponentDemo(
     onOpenSettings: () -> Unit,
     onOpenAbout: () -> Unit,
     model: DemoSettingsViewModel,
+    bottomBar: @Composable () -> Unit = {},
 ) {
     val settings by model.settings.collectAsStateWithLifecycle()
     val error by model.error.collectAsStateWithLifecycle()
@@ -107,6 +108,7 @@ internal fun PersistentComponentDemo(
                     initialBranded = current.branded,
                     onDarkChanged = model::setDark,
                     onBrandedChanged = model::setBranded,
+                    bottomBar = bottomBar,
                 )
             }
         }

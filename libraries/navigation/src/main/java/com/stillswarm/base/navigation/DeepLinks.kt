@@ -4,7 +4,8 @@ import java.net.URI
 import java.net.URISyntaxException
 
 sealed interface DeepLinkResult {
-    data class Resolved(val destination: Destination) : DeepLinkResult
+    data class Resolved(val destination: Destination, val tab: Destination? = null) :
+        DeepLinkResult
 
     data object Unsupported : DeepLinkResult
 

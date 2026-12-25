@@ -30,10 +30,14 @@ fun createAppDeepLinkResolver(scheme: String): ValidatingDeepLinkResolver =
             val path = uri.rawPath.orEmpty()
             when {
                 uri.rawQuery != null -> DeepLinkResult.Invalid("Query parameters are not supported")
-                path == "/home" -> DeepLinkResult.Resolved(HomeDestination)
-                path == "/premium" -> DeepLinkResult.Resolved(PremiumDestination)
-                path == "/settings" -> DeepLinkResult.Resolved(SettingsDestination)
-                path == "/about" -> DeepLinkResult.Resolved(AboutDestination)
+                path == "/home" -> DeepLinkResult.Resolved(destination = HomeDestination, tab = HomeDestination)
+                path == "/premium" ->
+                    DeepLinkResult.Resolved(destination = PremiumDestination, tab = PremiumDestination)
+                path == "/settings" ->
+                    DeepLinkResult.Resolved(destination = SettingsDestination, tab = SettingsDestination)
+                path == "/about" ->
+                    // About is pushed inside the settings tab.
+                    DeepLinkResult.Resolved(destination = AboutDestination, tab = SettingsDestination)
                 else -> DeepLinkResult.Unsupported
             }
         },

@@ -18,7 +18,11 @@ class DeepLinkHandler(
         val result =
             intent.dataString?.let(resolver::resolve) ?: DeepLinkResult.Invalid("Missing link URI")
         if (result is DeepLinkResult.Resolved) {
-            navigator.openDeepLink(root = root, destination = result.destination)
+            navigator.openDeepLink(
+                root = root,
+                destination = result.destination,
+                tab = result.tab,
+            )
         }
         return result
     }

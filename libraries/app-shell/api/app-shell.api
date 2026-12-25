@@ -1,10 +1,14 @@
+public final class com.stillswarm.base.shell.ActiveTabIndexKt {
+	public static final fun rememberActiveTabIndex(androidx.navigation.NavHostController, java.util.List, androidx.compose.runtime.Composer, int): int
+}
+
 public final class com.stillswarm.base.shell.NavigationHandlerKt {
 	public static final fun NavigationHandler(com.stillswarm.base.navigation.NavigationCoordinator, androidx.navigation.NavHostController, androidx.compose.runtime.Composer, int): void
 	public static final fun NavigationHandler(com.stillswarm.base.navigation.NavigationCoordinator, androidx.navigation.NavHostController, kotlin.jvm.functions.Function1, androidx.compose.runtime.Composer, int): void
 }
 
 public final class com.stillswarm.base.shell.StillswarmAppShellKt {
-	public static final fun StillswarmAppShell(androidx.compose.material3.SnackbarHostState, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function3, androidx.compose.runtime.Composer, int, int): void
+	public static final fun StillswarmAppShell(androidx.compose.material3.SnackbarHostState, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function3, androidx.compose.runtime.Composer, int, int): void
 }
 
 public final class com.stillswarm.base.shell.feedback.FeedbackController {
@@ -32,7 +36,7 @@ public final class com.stillswarm.base.shell.pages.AboutScreenKt {
 
 public final class com.stillswarm.base.shell.pages.SettingsScreenKt {
 	public static final fun SettingsActionRow(java.lang.String, kotlin.jvm.functions.Function0, androidx.compose.ui.Modifier, java.lang.String, boolean, kotlin.jvm.functions.Function2, androidx.compose.runtime.Composer, int, int): void
-	public static final fun SettingsScreen(kotlin.jvm.functions.Function0, androidx.compose.ui.Modifier, java.lang.String, java.lang.String, boolean, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function1, androidx.compose.runtime.Composer, int, int): void
+	public static final fun SettingsScreen(kotlin.jvm.functions.Function0, androidx.compose.ui.Modifier, java.lang.String, java.lang.String, boolean, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function1, androidx.compose.runtime.Composer, int, int): void
 	public static final fun SettingsSection(java.lang.String, androidx.compose.ui.Modifier, kotlin.jvm.functions.Function3, androidx.compose.runtime.Composer, int, int): void
 	public static final fun SettingsSwitchRow(java.lang.String, boolean, kotlin.jvm.functions.Function1, androidx.compose.ui.Modifier, java.lang.String, boolean, kotlin.jvm.functions.Function2, androidx.compose.runtime.Composer, int, int): void
 }

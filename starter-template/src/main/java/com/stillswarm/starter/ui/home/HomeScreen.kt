@@ -31,6 +31,7 @@ import com.stillswarm.starter.R
 fun HomeScreen(
     viewModel: HomeViewModel,
     modifier: Modifier = Modifier,
+    bottomBar: @Composable () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     HomeScreenContent(
@@ -39,6 +40,7 @@ fun HomeScreen(
         onOpenSettings = viewModel::openSettings,
         onOpenAbout = viewModel::openAbout,
         modifier = modifier,
+        bottomBar = bottomBar,
     )
 }
 
@@ -49,11 +51,13 @@ fun HomeScreenContent(
     onOpenSettings: () -> Unit,
     onOpenAbout: () -> Unit,
     modifier: Modifier = Modifier,
+    bottomBar: @Composable () -> Unit = {},
 ) {
     val appName = stringResource(R.string.app_name)
     val headline = state.remoteHeadline.ifBlank { stringResource(R.string.home_headline_default) }
 
     StillswarmAppShell(
+        bottomBar = bottomBar,
         topBar = {
             AppTopBar(
                 title = appName,
@@ -78,67 +82,63 @@ fun HomeScreenContent(
                 ),
             )
         },
-        content = { padding ->
-            Column(
-                modifier = modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .verticalScroll(rememberScrollState())
-                    .padding(Dimens.medium),
-                verticalArrangement = Arrangement.spacedBy(Dimens.medium),
-                content = {
-                    VLCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        onClick = onOpenSettings,
-                        content = {
-                            Text(
-                                text = headline,
-                                style = MaterialTheme.typography.headlineSmall,
-                            )
-                            Text(
-                                text = stringResource(R.string.home_subtitle),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                text = stringResource(R.string.home_limit_summary, state.freeDailyLimit),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        },
-                    )
-                    if (state.showPremiumBanner || state.hasLifetimeAccess) {
-                        HLCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            onClick = onOpenPremium,
-                            content = {
-                                Text(
-                                    text = stringResource(
-                                        if (state.hasLifetimeAccess) R.string.home_premium_card_title_owned
-                                        else R.string.home_premium_card_title_free,
-                                    ),
-                                    style = MaterialTheme.typography.titleMedium,
-                                )
-                                Text(
-                                    text = stringResource(
-                                        if (state.hasLifetimeAccess) R.string.home_premium_card_summary_owned
-                                        else R.string.home_premium_card_summary_free,
-                                    ),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            },
-                        )
-                    }
-                    SuperButton(
+    ) { padding ->
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(Dimens.medium),
+            verticalArrangement = Arrangement.spacedBy(Dimens.medium),
+        ) {
+            VLCard(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = onOpenSettings,
+            ) {
+                Text(
+                    text = headline,
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+                Text(
+                    text = stringResource(R.string.home_subtitle),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = stringResource(R.string.home_limit_summary, state.freeDailyLimit),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            if (state.showPremiumBanner || state.hasLifetimeAccess) {
+                HLCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = onOpenPremium,
+                ) {
+                    Text(
                         text = stringResource(
-                            if (state.hasLifetimeAccess) R.string.action_manage_premium
-                            else R.string.action_upgrade,
+                            if (state.hasLifetimeAccess) R.string.home_premium_card_title_owned
+                            else R.string.home_premium_card_title_free,
                         ),
-                        onClick = onOpenPremium,
-                        modifier = Modifier.fillMaxWidth(),
+                        style = MaterialTheme.typography.titleMedium,
                     )
-                },
+                    Text(
+                        text = stringResource(
+                            if (state.hasLifetimeAccess) R.string.home_premium_card_summary_owned
+                            else R.string.home_premium_card_summary_free,
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            SuperButton(
+                text = stringResource(
+                    if (state.hasLifetimeAccess) R.string.action_manage_premium
+                    else R.string.action_upgrade,
+                ),
+                onClick = onOpenPremium,
+                modifier = Modifier.fillMaxWidth(),
             )
-        },
-    )
+        }
+    }
 }

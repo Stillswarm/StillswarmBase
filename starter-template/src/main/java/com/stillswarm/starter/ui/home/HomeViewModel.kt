@@ -61,12 +61,12 @@ class HomeViewModel(
 
     fun openPremium() {
         trackAction(action = "open_premium")
-        navigator.navigate(PremiumDestination)
+        navigator.switchTab(tab = PremiumDestination, popToRootOnReselect = false)
     }
 
     fun openSettings() {
         trackAction(action = "open_settings")
-        navigator.navigate(SettingsDestination)
+        navigator.switchTab(tab = SettingsDestination, popToRootOnReselect = false)
     }
 
     fun openAbout() {
