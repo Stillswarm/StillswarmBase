@@ -1,17 +1,19 @@
 package com.stillswarm.base.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import com.stillswarm.base.ui.Dimens
@@ -39,6 +41,7 @@ fun AppTextField(
     minLines: Int = 1,
     keyboardType: KeyboardType = KeyboardType.Unspecified,
     imeAction: ImeAction = ImeAction.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
     leadingIcon: (@Composable () -> Unit)? = null,
     trailingContent: (@Composable () -> Unit)? = null,
     clearable: Boolean = false,
@@ -64,23 +67,24 @@ fun AppTextField(
         minLines = minLines,
         shape = shape,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
+        keyboardActions = keyboardActions,
         label = label?.let { text -> { Text(text = text) } },
         placeholder = placeholder?.let { text -> { Text(text = text) } },
         leadingIcon = leadingIcon,
         trailingIcon =
             when {
                 trailingContent != null -> trailingContent
-                clearable && value.isNotEmpty() && enabled ->
+                clearable && value.isNotEmpty() && enabled && !readOnly ->
                     {
                         {
-                            IconButton(
-                                onClick = { onValueChange("") },
-                                content = {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Close,
-                                        contentDescription = clearContentDescription,
-                                    )
-                                },
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = clearContentDescription,
+                                modifier = Modifier.clickable(
+                                    enabled = enabled,
+                                    role = Role.Button,
+                                    onClick = { onValueChange("") },
+                                ),
                             )
                         }
                     }

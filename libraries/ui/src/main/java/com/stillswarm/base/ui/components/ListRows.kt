@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -39,6 +41,18 @@ fun AppListRow(
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
     val clickAction = onClick
+    val titleColor =
+        if (enabled) {
+            MaterialTheme.colorScheme.onSurface
+        } else {
+            MaterialTheme.colorScheme.onSurface.copy(alpha = .38f)
+        }
+    val summaryColor =
+        if (enabled) {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .38f)
+        }
     Row(
         modifier =
             modifier
@@ -62,7 +76,12 @@ fun AppListRow(
             if (leadingIcon != null) {
                 Box(
                     modifier = Modifier.padding(vertical = Dimens.xsmall),
-                    content = { leadingIcon() },
+                    content = {
+                        // Icons tinted from LocalContentColor follow the disabled state.
+                        CompositionLocalProvider(LocalContentColor provides titleColor) {
+                            leadingIcon()
+                        }
+                    },
                 )
             }
             Column(
@@ -72,13 +91,13 @@ fun AppListRow(
                     Text(
                         text = title,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = titleColor,
                     )
                     if (summary != null) {
                         Text(
                             text = summary,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = summaryColor,
                         )
                     }
                 },
@@ -104,8 +123,21 @@ fun AppSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     summary: String? = null,
+    leadingIcon: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
 ) {
+    val titleColor =
+        if (enabled) {
+            MaterialTheme.colorScheme.onSurface
+        } else {
+            MaterialTheme.colorScheme.onSurface.copy(alpha = .38f)
+        }
+    val summaryColor =
+        if (enabled) {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .38f)
+        }
     Row(
         modifier =
             modifier
@@ -121,6 +153,16 @@ fun AppSwitchRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Dimens.medium),
         content = {
+            if (leadingIcon != null) {
+                Box(
+                    modifier = Modifier.padding(vertical = Dimens.xsmall),
+                    content = {
+                        CompositionLocalProvider(LocalContentColor provides titleColor) {
+                            leadingIcon()
+                        }
+                    },
+                )
+            }
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(Dimens.xxsmall),
@@ -128,13 +170,13 @@ fun AppSwitchRow(
                     Text(
                         text = title,
                         style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = titleColor,
                     )
                     if (summary != null) {
                         Text(
                             text = summary,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = summaryColor,
                         )
                     }
                 },

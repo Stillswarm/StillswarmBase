@@ -19,7 +19,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import com.stillswarm.base.ui.Dimens
 
-/** Dot for unsurfaced content, or a count. A [Count] of 0 renders as a plain dot. */
+/** Dot for unsurfaced content, or a count. A [Count] of 0 or less renders as a plain dot. */
 sealed interface AppBottomBarBadge {
     data object Dot : AppBottomBarBadge
 
@@ -102,11 +102,20 @@ private fun BottomBarIcon(item: AppBottomBarItem, selected: Boolean) {
             ) {
                 ItemIcon(item = item, selected = selected)
             }
-            is AppBottomBarBadge.Count -> BadgedBox(
-                badge = { Badge(content = { Text(text = badge.value.toString()) }) },
-            ) {
-                ItemIcon(item = item, selected = selected)
-            }
+            is AppBottomBarBadge.Count ->
+                if (badge.value > 0) {
+                    BadgedBox(
+                        badge = { Badge(content = { Text(text = badge.value.toString()) }) },
+                    ) {
+                        ItemIcon(item = item, selected = selected)
+                    }
+                } else {
+                    BadgedBox(
+                        badge = { Badge(content = {}) },
+                    ) {
+                        ItemIcon(item = item, selected = selected)
+                    }
+                }
         }
     }
 }

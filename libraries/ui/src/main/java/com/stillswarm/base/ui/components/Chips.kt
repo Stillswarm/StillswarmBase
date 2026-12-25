@@ -1,16 +1,17 @@
 package com.stillswarm.base.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChip
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import com.stillswarm.base.ui.R
 
 /**
@@ -58,7 +59,7 @@ fun AppAssistChip(
 
 /**
  * Removable selection chip (e.g. an applied filter token). The trailing dismiss target is
- * supplied only when [onDismiss] is non-null.
+ * supplied only when [onDismiss] is non-null and is disabled together with the chip.
  */
 @Composable
 fun AppInputChip(
@@ -81,14 +82,14 @@ fun AppInputChip(
         trailingIcon =
             onDismiss?.let { dismiss ->
                 {
-                    IconButton(
-                        onClick = dismiss,
-                        content = {
-                            Icon(
-                                imageVector = Icons.Rounded.Close,
-                                contentDescription = dismissContentDescription,
-                            )
-                        },
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = dismissContentDescription,
+                        modifier = Modifier.clickable(
+                            enabled = enabled,
+                            role = Role.Button,
+                            onClick = dismiss,
+                        ),
                     )
                 }
             },

@@ -147,7 +147,7 @@ public final class com.stillswarm.base.ui.components.AppStatusAction {
 }
 
 public final class com.stillswarm.base.ui.components.AppTextFieldKt {
-	public static final fun AppTextField-69G3Ago(java.lang.String, kotlin.jvm.functions.Function1, androidx.compose.ui.Modifier, java.lang.String, java.lang.String, java.lang.String, java.lang.String, boolean, boolean, boolean, int, int, int, int, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function2, boolean, java.lang.String, androidx.compose.ui.graphics.Shape, androidx.compose.runtime.Composer, int, int, int): void
+	public static final fun AppTextField-Rc0oOzs(java.lang.String, kotlin.jvm.functions.Function1, androidx.compose.ui.Modifier, java.lang.String, java.lang.String, java.lang.String, java.lang.String, boolean, boolean, boolean, int, int, int, int, androidx.compose.foundation.text.KeyboardActions, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function2, boolean, java.lang.String, androidx.compose.ui.graphics.Shape, androidx.compose.runtime.Composer, int, int, int): void
 }
 
 public final class com.stillswarm.base.ui.components.AppTopBarAction$Direct : com.stillswarm.base.ui.components.AppTopBarAction {
@@ -190,7 +190,7 @@ public final class com.stillswarm.base.ui.components.ChipsKt {
 public final class com.stillswarm.base.ui.components.ListRowsKt {
 	public static final fun AppListRow(java.lang.String, androidx.compose.ui.Modifier, java.lang.String, boolean, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function2, androidx.compose.runtime.Composer, int, int): void
 	public static final fun AppListSection(androidx.compose.ui.Modifier, java.lang.String, kotlin.jvm.functions.Function3, androidx.compose.runtime.Composer, int, int): void
-	public static final fun AppSwitchRow(java.lang.String, boolean, kotlin.jvm.functions.Function1, androidx.compose.ui.Modifier, java.lang.String, boolean, androidx.compose.runtime.Composer, int, int): void
+	public static final fun AppSwitchRow(java.lang.String, boolean, kotlin.jvm.functions.Function1, androidx.compose.ui.Modifier, java.lang.String, kotlin.jvm.functions.Function2, boolean, androidx.compose.runtime.Composer, int, int): void
 }
 
 public final class com.stillswarm.base.ui.components.SegmentedControlKt {
