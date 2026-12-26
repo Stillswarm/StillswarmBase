@@ -1,11 +1,14 @@
 package com.stillswarm.base.growth
 
 import com.stillswarm.base.config.ConfigSession
+import com.stillswarm.base.config.RemoteConfigSource
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -31,6 +34,7 @@ class UpdateGateSessionTest {
         val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { gate.start() }
 
         assertTrue(gate.state.value.configLoaded)
+        assertTrue(gate.state.value.remoteConfigSettled)
         assertEquals(UpdateRequirement.UpToDate, gate.state.value.requirement)
         job.cancel()
     }
@@ -152,6 +156,75 @@ class UpdateGateSessionTest {
             storage = storage,
             clockMillis = { nowMs },
             namespace = "test_snooze",
+        )
+        val relaunchJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { relaunchedGate.start() }
+
+        assertTrue(relaunchedGate.state.value.requirement is UpdateRequirement.SoftRecommended)
+        job.cancel()
+        relaunchJob.cancel()
+    }
+
+    @Test
+    fun remoteConfigSettledWaitsForInFlightFetchWhileConfigLoadedIsTrue() = runTest {
+        val deferred = CompletableDeferred<Map<String, String>>()
+        val storage = TestPreferenceStore()
+        val config = ConfigSession(
+            keys = UpdateConfigKeys.all,
+            storage = storage,
+            remoteSource = RemoteConfigSource { deferred.await() },
+            namespace = "test_settled",
+        )
+        val gate = UpdateGateSession(
+            installedVersionName = "1.0.0",
+            configSession = config,
+            storage = storage,
+            namespace = "test_settled",
+        )
+        val gateJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { gate.start() }
+        val configJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { config.start() }
+
+        assertTrue(gate.state.value.configLoaded)
+        assertFalse(gate.state.value.remoteConfigSettled)
+
+        deferred.complete(mapOf("min_supported_version" to "2.0.0"))
+        assertTrue(gate.state.value.remoteConfigSettled)
+        assertTrue(gate.state.value.requirement is UpdateRequirement.ForceRequired)
+
+        configJob.cancel()
+        gateJob.cancel()
+    }
+
+    @Test
+    fun backwardClockSkewDoesNotKeepSoftUpdateSnoozedIndefinitely() = runTest {
+        var nowMs = 1_000L * oneDayMs
+        val storage = TestPreferenceStore()
+        val config = ConfigSession(
+            keys = UpdateConfigKeys.all,
+            storage = storage,
+            namespace = "test_snooze_skew",
+        )
+        config.start()
+        config.setOverride(UpdateConfigKeys.recommendedVersion, "1.2.0")
+        val gate = UpdateGateSession(
+            installedVersionName = "1.0.0",
+            configSession = config,
+            storage = storage,
+            clockMillis = { nowMs },
+            namespace = "test_snooze_skew",
+        )
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { gate.start() }
+
+        gate.snoozeSoftUpdate()
+        assertEquals(UpdateRequirement.UpToDate, gate.state.value.requirement)
+
+        // Simulate backward clock jump before re-evaluating on relaunch.
+        nowMs -= 2L * oneDayMs
+        val relaunchedGate = UpdateGateSession(
+            installedVersionName = "1.0.0",
+            configSession = config,
+            storage = storage,
+            clockMillis = { nowMs },
+            namespace = "test_snooze_skew",
         )
         val relaunchJob = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { relaunchedGate.start() }
 

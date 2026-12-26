@@ -1,12 +1,16 @@
 package com.stillswarm.base.growth
 
 import com.stillswarm.base.config.ConfigSession
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ReviewSessionTest {
     private val oneDayMs = 24L * 60L * 60L * 1_000L
 
@@ -166,8 +170,86 @@ class ReviewSessionTest {
             configSession = config,
             namespace = "test_kill_switch",
         )
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { session.start() }
+        session.recordPositiveAction()
+        assertFalse(session.state.value.shouldRequestReview)
+        job.cancel()
+    }
+
+    @Test
+    fun remoteConfigKillSwitchUpdatesAlreadyStartedSessionReactively() = runTest {
+        val storage = TestPreferenceStore()
+        val config = ConfigSession(
+            keys = ReviewConfigKeys.all,
+            storage = storage,
+            namespace = "test_reactive_kill",
+        )
+        config.start()
+        config.setOverride(ReviewConfigKeys.minPositiveActions, 1)
+        config.setOverride(ReviewConfigKeys.minDistinctDays, 1)
+
+        val session = ReviewSession(
+            storage = storage,
+            configSession = config,
+            namespace = "test_reactive_kill",
+        )
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { session.start() }
+        session.recordPositiveAction()
+        assertTrue(session.state.value.shouldRequestReview)
+
+        config.setOverride(ReviewConfigKeys.promptEnabled, false)
+        assertFalse(session.state.value.shouldRequestReview)
+
+        config.setOverride(ReviewConfigKeys.promptEnabled, true)
+        assertTrue(session.state.value.shouldRequestReview)
+        job.cancel()
+    }
+
+    @Test
+    fun activeDaysHistoryIsNotTruncatedToCurrentMinDistinctDays() = runTest {
+        var nowMs = 100L * oneDayMs
+        val session = ReviewSession(
+            storage = TestPreferenceStore(),
+            defaultPolicy = ReviewPolicy(
+                minPositiveActions = 1,
+                minDistinctDays = 3,
+            ),
+            clockMillis = { nowMs },
+            namespace = "test_days_cap",
+        )
+        session.start()
+
+        repeat(7) {
+            session.recordPositiveAction()
+            nowMs += oneDayMs
+        }
+
+        assertEquals(7, session.state.value.distinctActiveDays)
+    }
+
+    @Test
+    fun backwardClockSkewPreservesPromptHistoryAndCooldown() = runTest {
+        var nowMs = 1_000L * oneDayMs
+        val session = ReviewSession(
+            storage = TestPreferenceStore(),
+            defaultPolicy = ReviewPolicy(
+                minPositiveActions = 1,
+                minDistinctDays = 1,
+                cooldownDays = 90,
+                maxPromptsPerYear = 3,
+            ),
+            clockMillis = { nowMs },
+            namespace = "test_clock_skew",
+        )
         session.start()
         session.recordPositiveAction()
+        assertTrue(session.consumeReviewTrigger())
+        assertEquals(1, session.state.value.promptsInLastYear)
+
+        // Simulate a backward NTP/manual clock jump.
+        nowMs -= 2L * oneDayMs
+        session.recordPositiveAction()
+        assertEquals(1, session.state.value.promptsInLastYear)
         assertFalse(session.state.value.shouldRequestReview)
     }
 }

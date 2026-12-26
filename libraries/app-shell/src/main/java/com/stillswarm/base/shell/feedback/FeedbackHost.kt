@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -45,11 +46,12 @@ fun FeedbackHost(
     var submitting by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val controller = remember(onFeedbackOpened) {
+    val currentOnFeedbackOpened by rememberUpdatedState(onFeedbackOpened)
+    val controller = remember {
         FeedbackController(
             onShow = {
                 visible = true
-                onFeedbackOpened?.invoke()
+                currentOnFeedbackOpened?.invoke()
             },
         )
     }

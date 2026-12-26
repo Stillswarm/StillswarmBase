@@ -56,25 +56,22 @@ fun SettingsScreen(
         content = {
             content()
             if (rateAppClick != null || feedbackClick != null) item {
-                SettingsSection(
-                    title = supportTitle,
-                    content = {
-                        if (rateAppClick != null) {
-                            SettingsActionRow(
-                                title = rateTitle,
-                                onClick = rateAppClick,
-                                summary = rateSummary,
-                            )
-                        }
-                        if (feedbackClick != null) {
-                            SettingsActionRow(
-                                title = actionTitle,
-                                onClick = feedbackClick,
-                                summary = actionSummary,
-                            )
-                        }
-                    },
-                )
+                SettingsSection(title = supportTitle) {
+                    if (rateAppClick != null) {
+                        SettingsActionRow(
+                            title = rateTitle,
+                            onClick = rateAppClick,
+                            summary = rateSummary,
+                        )
+                    }
+                    if (feedbackClick != null) {
+                        SettingsActionRow(
+                            title = actionTitle,
+                            onClick = feedbackClick,
+                            summary = actionSummary,
+                        )
+                    }
+                }
             }
         },
     )
@@ -112,7 +109,7 @@ internal fun rememberRateAppClick(
     return when {
         !showRateAppAction -> null
         onRateApp != null -> onRateApp
-        opener != null -> { { opener.openStoreListing(context) } }
+        opener != null -> remember(opener, context) { { opener.openStoreListing(context) } }
         else -> null
     }
 }

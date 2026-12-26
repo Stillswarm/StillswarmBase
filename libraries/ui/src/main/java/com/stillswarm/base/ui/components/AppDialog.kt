@@ -84,8 +84,9 @@ fun AppDialog(
                                                     horizontal = Dimens.small,
                                                     vertical = Dimens.xsmall,
                                                 ),
-                                            content = { Text(text = dismissText) },
-                                        )
+                                        ) {
+                                            Text(text = dismissText)
+                                        }
                                     }
                                     val scheme = MaterialTheme.colorScheme
                                     val background =

@@ -3,6 +3,7 @@ package com.stillswarm.base.shell.growth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -24,7 +25,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun UpdateGateHost(
     session: UpdateGateSession,
-    storeListingOpener: StoreListingOpener = PlayStoreListingOpener(),
+    storeListingOpener: StoreListingOpener = remember { PlayStoreListingOpener() },
 ) {
     val state by session.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -57,15 +58,14 @@ internal fun UpdateGateDialog(
                         dismissOnBackPress = false,
                         dismissOnClickOutside = false,
                     ),
-                    content = {
-                        Text(
-                            text = stringResource(
-                                R.string.stillswarm_update_force_message,
-                                requirement.targetVersion.toString(),
-                            ),
-                        )
-                    },
-                )
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.stillswarm_update_force_message,
+                            requirement.targetVersion.toString(),
+                        ),
+                    )
+                }
             }
         }
         is UpdateRequirement.SoftRecommended -> {
@@ -76,15 +76,14 @@ internal fun UpdateGateDialog(
                     onConfirm = onUpdateClick,
                     onDismissRequest = onSnoozeClick,
                     dismissText = stringResource(R.string.stillswarm_update_not_now),
-                    content = {
-                        Text(
-                            text = stringResource(
-                                R.string.stillswarm_update_soft_message,
-                                requirement.targetVersion.toString(),
-                            ),
-                        )
-                    },
-                )
+                ) {
+                    Text(
+                        text = stringResource(
+                            R.string.stillswarm_update_soft_message,
+                            requirement.targetVersion.toString(),
+                        ),
+                    )
+                }
             }
         }
     }

@@ -7,21 +7,22 @@ This Android shell app consumes published `com.stillswarm.base:foundation-*` art
 ## 1. Architecture
 
 - **`StarterApplication` + `di/AppContainer.kt`:** Process-scoped manual DI container wiring:
-  - **Storage:** `defaultPreferenceStore` (`stillswarm_preferences`, backed up) for user preferences; dedicated `stillswarm_entitlements` (backup-excluded) for cached Play Billing entitlements; dedicated `stillswarm_feedback` (backup-excluded) for the offline feedback queue and client ID.
+  - **Storage:** `defaultPreferenceStore` (`stillswarm_preferences`, backed up) for user preferences; dedicated `stillswarm_entitlements` (backup-excluded) for cached Play Billing entitlements; dedicated `stillswarm_feedback` (backup-excluded) for the offline feedback queue and client ID; dedicated `stillswarm_growth` (backup-excluded) for update snooze and in-app review counters.
   - **Preferences:** `data/AppPreferencesRepository.kt` (theme mode, opt-in analytics, opt-in crash reporting).
   - **Config:** `config/AppConfigKeys.kt` + `ConfigSession` (`FirebaseRemoteConfigSource`, `5_000ms` cold-start timeout).
   - **Telemetry:** `telemetry/AppTelemetry.kt` (`FirebaseTelemetry` wrapped in `BufferedTelemetry`; collection defaults to `false` until user opts in via Settings).
   - **Billing:** Optional `PlayBilling` + `LocalSignatureVerifier` + `PreferenceEntitlementCache` (active when `billing.productId` and `billing.publicKey` are set in `local.properties` or CI env vars).
   - **Feedback:** `FeedbackSession` + `HttpUrlConnectionFeedbackTransport` + `FirebaseAppCheckTokenProvider` (active when `feedback.relayUrl` is set).
+  - **Growth:** `UpdateGateSession` + `ReviewSession` + `PlayReviewLauncher` + `PlayStoreListingOpener` wired to `GrowthHost` for Force/Soft updates, Play In-App Review, and friction feedback nudges.
 - **Navigation:** Typed `@kotlinx.serialization.Serializable` `Destination` objects and `ValidatingDeepLinkResolver` in `navigation/AppDestinations.kt`. ViewModels depend on `Navigator`, never `NavController` or `Activity`.
-- **UI:** `ui/StarterAppRoot.kt` applies `StillswarmTheme`, wraps `NavHost` in `FeedbackHost`, and wires `NavigationHandler` to report sanitized routes to telemetry and feedback diagnostics.
+- **UI:** `ui/StarterAppRoot.kt` applies `StillswarmTheme`, wraps `NavHost` in `FeedbackHost` and `GrowthHost`, and wires `NavigationHandler` to report sanitized routes to telemetry and feedback diagnostics.
 
 ---
 
 ## 2. Mandatory Coding & UI Conventions
 
 - **Implementation plans (human-first):** Structure plans for a human reader first — lead with the **Big Picture** (user/app flow in plain English), **Architecture & Module Hierarchy** (diagram + ownership table), and **Key Decisions & Runtime Behaviours** (defaults, edge cases, failure modes), followed by a concise deliverables checklist without dumping code-level method signatures.
-- **Named arguments:** For Kotlin calls/constructors with **more than two parameters**, name every supplied argument (`parameterName = value`) on its own line, including `modifier` and composable `content = { ... }`.
+- **Named arguments:** For Kotlin calls/constructors with **more than two parameters**, name every supplied argument (`parameterName = value`) on its own line, including `modifier`. Pass composable content lambdas as a **trailing** argument whenever the content lambda is the callee's last parameter (keep a named lambda only when it is not last or when passing an existing function value).
 - **Dimensions & theming:** Use `Dimens` tokens (`com.stillswarm.base.ui.Dimens`) instead of raw `.dp` literals. Keep dynamic wallpaper colours disabled. Wrap shared system pages (`SettingsScreen`, `AboutScreen`, `PremiumScreen`) in `StillswarmBaseTheme`.
 - **Icons:** Do not invent fallback icons for `null` icon slots; omit the slot.
 - **Built-in Kotlin (AGP 9.4.1):** Do **NOT** apply `org.jetbrains.kotlin.android` / `kotlin("android")`. Keep `firebase-bom` aligned with Kotlin (`2.2.10` / BoM `34.7.0`).

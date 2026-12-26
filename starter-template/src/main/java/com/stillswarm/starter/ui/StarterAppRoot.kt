@@ -85,88 +85,74 @@ fun StarterAppRoot(
         )
     }
 
-    StillswarmTheme(
-        darkTheme = darkTheme,
-        content = {
-            FeedbackHost(
-                session = container.feedbackSession,
-                onFeedbackOpened = {
-                    scope.launch { container.reviewSession.recordFeedbackOpened() }
-                },
-                content = {
-                    GrowthHost(
-                        updateGateSession = container.updateGateSession,
-                        reviewSession = container.reviewSession,
-                        reviewLauncher = container.reviewLauncher,
-                        storeListingOpener = container.storeListingOpener,
-                        content = {
-                            NavHost(
-                                navController = navController,
-                                startDestination = HomeDestination,
-                                enterTransition = { EnterTransition.None },
-                                exitTransition = { ExitTransition.None },
-                                popEnterTransition = { EnterTransition.None },
-                                popExitTransition = { ExitTransition.None },
-                                builder = {
-                                    composable<HomeDestination>(
-                                        content = {
-                                            val homeViewModel = viewModel(
-                                                initializer = {
-                                                    HomeViewModel(
-                                                        configSession = container.configSession,
-                                                        billing = container.billing,
-                                                        billingProductId = container.billingProductId,
-                                                        telemetry = container.telemetry,
-                                                        navigator = coordinator,
-                                                    )
-                                                },
-                                            )
-                                            HomeScreen(
-                                                viewModel = homeViewModel,
-                                                bottomBar = bottomBar,
-                                            )
-                                        },
-                                    )
-                                    composable<PremiumDestination>(
-                                        content = {
-                                            val premiumViewModel = viewModel(
-                                                initializer = {
-                                                    PremiumViewModel(
-                                                        playBilling = container.playBilling,
-                                                        productId = container.billingProductId,
-                                                        setupError = container.billingSetupMessage,
-                                                        navigator = coordinator,
-                                                    )
-                                                },
-                                            )
-                                            PremiumScreen(
-                                                viewModel = premiumViewModel,
-                                                bottomBar = bottomBar,
-                                            )
-                                        },
-                                    )
-                                    composable<SettingsDestination>(
-                                        content = {
-                                            StarterSettingsScreen(
-                                                viewModel = settingsViewModel,
-                                                billingConfigured = container.playBilling != null,
-                                                bottomBar = bottomBar,
-                                            )
-                                        },
-                                    )
-                                    composable<AboutDestination>(
-                                        content = {
-                                            StarterAboutScreen(onBack = coordinator::back)
-                                        },
-                                    )
-                                },
-                            )
-                        },
-                    )
-                },
-            )
-        },
-    )
+    StillswarmTheme(darkTheme = darkTheme) {
+        FeedbackHost(
+            session = container.feedbackSession,
+            onFeedbackOpened = {
+                scope.launch { container.reviewSession.recordFeedbackOpened() }
+            },
+        ) {
+            GrowthHost(
+                updateGateSession = container.updateGateSession,
+                reviewSession = container.reviewSession,
+                reviewLauncher = container.reviewLauncher,
+                storeListingOpener = container.storeListingOpener,
+            ) {
+                NavHost(
+                    navController = navController,
+                    startDestination = HomeDestination,
+                    enterTransition = { EnterTransition.None },
+                    exitTransition = { ExitTransition.None },
+                    popEnterTransition = { EnterTransition.None },
+                    popExitTransition = { ExitTransition.None },
+                ) {
+                    composable<HomeDestination> {
+                        val homeViewModel = viewModel(
+                            initializer = {
+                                HomeViewModel(
+                                    configSession = container.configSession,
+                                    billing = container.billing,
+                                    billingProductId = container.billingProductId,
+                                    telemetry = container.telemetry,
+                                    navigator = coordinator,
+                                )
+                            },
+                        )
+                        HomeScreen(
+                            viewModel = homeViewModel,
+                            bottomBar = bottomBar,
+                        )
+                    }
+                    composable<PremiumDestination> {
+                        val premiumViewModel = viewModel(
+                            initializer = {
+                                PremiumViewModel(
+                                    playBilling = container.playBilling,
+                                    productId = container.billingProductId,
+                                    setupError = container.billingSetupMessage,
+                                    navigator = coordinator,
+                                )
+                            },
+                        )
+                        PremiumScreen(
+                            viewModel = premiumViewModel,
+                            bottomBar = bottomBar,
+                        )
+                    }
+                    composable<SettingsDestination> {
+                        StarterSettingsScreen(
+                            viewModel = settingsViewModel,
+                            billingConfigured = container.playBilling != null,
+                            bottomBar = bottomBar,
+                        )
+                    }
+                    composable<AboutDestination> {
+                        StarterAboutScreen(onBack = coordinator::back)
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable

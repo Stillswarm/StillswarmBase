@@ -5,6 +5,9 @@ plugins {
 
 android {
     namespace = "com.stillswarm.base.testing"
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 dependencies {

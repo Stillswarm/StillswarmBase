@@ -116,14 +116,31 @@ class ReviewSession(
         require(namespace.matches(NAMESPACE_PATTERN)) { "Invalid growth namespace: $namespace" }
     }
 
-    /** Loads persisted counters and evaluates initial eligibility. Safe to call multiple times. */
+    /**
+     * Loads persisted counters and evaluates initial eligibility. When a [configSession] is
+     * attached, collects [ConfigSession.state] until the caller's coroutine scope is cancelled;
+     * launch once in an application-owned scope.
+     */
     suspend fun start() {
-        mutex.withLock {
-            refreshStateLocked(
-                nowMillis = clockMillis(),
-                policy = resolvePolicy(),
-                pendingFeedbackNudge = mutableState.value.pendingFeedbackNudge,
-            )
+        val config = configSession
+        if (config == null) {
+            mutex.withLock {
+                refreshStateLocked(
+                    nowMillis = clockMillis(),
+                    policy = defaultPolicy,
+                    pendingFeedbackNudge = mutableState.value.pendingFeedbackNudge,
+                )
+            }
+            return
+        }
+        config.state.collect { configState ->
+            mutex.withLock {
+                refreshStateLocked(
+                    nowMillis = clockMillis(),
+                    policy = resolvePolicy(configState.snapshot),
+                    pendingFeedbackNudge = mutableState.value.pendingFeedbackNudge,
+                )
+            }
         }
     }
 
@@ -139,7 +156,7 @@ class ReviewSession(
                 val updatedDays = (get(activeDaysKey) + todayEpochDay.toString())
                     .mapNotNull { it.toLongOrNull() }
                     .sorted()
-                    .takeLast(policy.minDistinctDays)
+                    .takeLast(MAX_TRACKED_ACTIVE_DAYS)
                     .map { it.toString() }
                     .toSet()
                 set(actionsKey, updatedActions)
@@ -213,7 +230,7 @@ class ReviewSession(
         var updatedHistorySize = 0
         storage.edit {
             val updatedHistory = (parseTimestamps(get(historyKey)) + now)
-                .filter { (now - it) in 0L until MILLIS_PER_YEAR }
+                .filter { (now - it) < MILLIS_PER_YEAR }
                 .sorted()
             updatedHistorySize = updatedHistory.size
             set(historyKey, encodeTimestamps(updatedHistory))
@@ -241,7 +258,7 @@ class ReviewSession(
         val positiveActions = storage.get(actionsKey)
         val distinctDays = storage.get(activeDaysKey).size
         val history = parseTimestamps(storage.get(historyKey))
-            .filter { (nowMillis - it) in 0L until MILLIS_PER_YEAR }
+            .filter { (nowMillis - it) < MILLIS_PER_YEAR }
         val lastFrictionMs = storage.get(lastFrictionKey)
 
         val eligible =
@@ -293,8 +310,8 @@ class ReviewSession(
         return true
     }
 
-    private fun resolvePolicy(): ReviewPolicy {
-        val snapshot = configSession?.state?.value?.snapshot ?: return defaultPolicy
+    private fun resolvePolicy(snapshot: ConfigSnapshot? = configSession?.state?.value?.snapshot): ReviewPolicy {
+        if (snapshot == null) return defaultPolicy
         return ReviewPolicy(
             enabled = safeGet(
                 snapshot = snapshot,
@@ -349,6 +366,7 @@ class ReviewSession(
 
     companion object {
         const val DEFAULT_NAMESPACE = "app"
+        private const val MAX_TRACKED_ACTIVE_DAYS = 365
         private const val MILLIS_PER_DAY = 24L * 60L * 60L * 1_000L
         private const val MILLIS_PER_YEAR = 365L * MILLIS_PER_DAY
         private val NAMESPACE_PATTERN = Regex("[A-Za-z][A-Za-z0-9_.-]*")

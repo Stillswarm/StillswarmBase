@@ -1,7 +1,9 @@
 package com.stillswarm.base.growth
 
+import com.stillswarm.base.config.ConfigFetchStatus
 import com.stillswarm.base.config.ConfigKey
 import com.stillswarm.base.config.ConfigSession
+import com.stillswarm.base.config.ConfigState
 import com.stillswarm.base.storage.PreferenceKey
 import com.stillswarm.base.storage.PreferenceStore
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,6 +48,7 @@ sealed interface UpdateRequirement {
 data class UpdateGateState(
     val requirement: UpdateRequirement = UpdateRequirement.UpToDate,
     val configLoaded: Boolean = false,
+    val remoteConfigSettled: Boolean = configLoaded,
 )
 
 /**
@@ -109,6 +112,7 @@ class UpdateGateSession(
                 mutableState.value = UpdateGateState(
                     requirement = requirement,
                     configLoaded = configState.localLoaded && storageLoaded,
+                    remoteConfigSettled = isRemoteConfigSettled(configState),
                 )
             }
         }
@@ -153,6 +157,7 @@ class UpdateGateSession(
                     nowMillis = clockMillis(),
                 ),
                 configLoaded = configState.localLoaded && storageLoaded,
+                remoteConfigSettled = isRemoteConfigSettled(configState),
             )
         }
     }
@@ -166,6 +171,12 @@ class UpdateGateSession(
             storageLoaded = true
         }
     }
+
+    private fun isRemoteConfigSettled(configState: ConfigState): Boolean =
+        configState.localLoaded &&
+            storageLoaded &&
+            configState.fetchStatus != ConfigFetchStatus.NotStarted &&
+            configState.fetchStatus != ConfigFetchStatus.Fetching
 
     private fun evaluate(
         installed: SemVer?,
@@ -190,7 +201,7 @@ class UpdateGateSession(
                 snoozedVersion != null &&
                     snoozedVersion >= recommended &&
                     snoozedAtMillis > 0L &&
-                    (nowMillis - snoozedAtMillis) < softSnoozeDurationMillis
+                    (nowMillis - snoozedAtMillis) in 0L until softSnoozeDurationMillis
             if (!snoozeActive) {
                 return UpdateRequirement.SoftRecommended(
                     installedVersion = installed,

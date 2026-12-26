@@ -126,11 +126,13 @@ public final class com.stillswarm.base.growth.UpdateGateSession$Companion {
 
 public final class com.stillswarm.base.growth.UpdateGateState {
 	public constructor ()
-	public constructor (com.stillswarm.base.growth.UpdateRequirement, boolean)
+	public constructor (com.stillswarm.base.growth.UpdateRequirement, boolean, boolean)
 	public final fun component1(): com.stillswarm.base.growth.UpdateRequirement
 	public final fun component2(): boolean
-	public final fun copy(com.stillswarm.base.growth.UpdateRequirement, boolean): com.stillswarm.base.growth.UpdateGateState
+	public final fun component3(): boolean
+	public final fun copy(com.stillswarm.base.growth.UpdateRequirement, boolean, boolean): com.stillswarm.base.growth.UpdateGateState
 	public final fun getConfigLoaded(): boolean
+	public final fun getRemoteConfigSettled(): boolean
 	public final fun getRequirement(): com.stillswarm.base.growth.UpdateRequirement
 	public fun equals(java.lang.Object): boolean
 	public fun hashCode(): int

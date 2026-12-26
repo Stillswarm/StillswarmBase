@@ -75,7 +75,7 @@ Read a module's `<module>/README.md` before modifying it. Respect strict depende
    - `:integrations:play-review` (`foundation-play-review`) — `PlayReviewLauncher` (Play In-App Review 2.0.2).
 
 3. **`testing` (`foundation-testing`, `com.stillswarm.base.testing` — published)**
-   Deterministic in-memory fakes for consumer `testImplementation`: `InMemoryPreferenceStore`, `FakeRemoteConfigSource`, `RecordingTelemetry`, `FakeBilling`, `FakeFeedbackTransport`. Never wire fakes into production feature gates.
+   Deterministic in-memory fakes for consumer `testImplementation`: `InMemoryPreferenceStore`, `FakeRemoteConfigSource`, `RecordingTelemetry`, `FakeBilling`, `FakeFeedbackTransport`, `FakeReviewLauncher`, `FakeStoreListingOpener`. Never wire fakes into production feature gates.
 
 4. **Apps & Build Logic (not published)**
    - `:demo-app` — Interactive gallery + device test host exercising every module.

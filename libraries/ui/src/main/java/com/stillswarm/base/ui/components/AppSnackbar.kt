@@ -41,19 +41,17 @@ fun AppSnackbar(
                         colors = ButtonDefaults.textButtonColors(
                             contentColor = MaterialTheme.colorScheme.inversePrimary,
                         ),
-                        content = { Text(text = actionLabel) },
-                    )
+                    ) {
+                        Text(text = actionLabel)
+                    }
                 }
             } else {
                 null
             },
         dismissAction = {
-            IconButton(
-                onClick = onDismiss,
-                content = {
-                    Icon(imageVector = Icons.Rounded.Close, contentDescription = dismissLabel)
-                },
-            )
+            IconButton(onClick = onDismiss) {
+                Icon(imageVector = Icons.Rounded.Close, contentDescription = dismissLabel)
+            }
         },
     ) {
         Text(text = message, style = MaterialTheme.typography.bodyMedium)
