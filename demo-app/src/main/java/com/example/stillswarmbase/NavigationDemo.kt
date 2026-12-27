@@ -58,6 +58,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable internal data object TelemetryDemo : Destination
 
+@Serializable internal data object NotificationsDemo : Destination
+
 @Serializable internal data class NavigationDetails(val entryId: String) : Destination
 
 internal class NavigationDemoViewModel(private val navigator: Navigator) : ViewModel() {
@@ -72,6 +74,8 @@ internal class NavigationDemoViewModel(private val navigator: Navigator) : ViewM
     fun openConfig() = navigator.navigate(ConfigDemo)
 
     fun openTelemetry() = navigator.navigate(TelemetryDemo)
+
+    fun openNotifications() = navigator.navigate(NotificationsDemo)
 
     fun back() = navigator.back()
 
@@ -167,6 +171,7 @@ internal fun NavigationDemo(coordinator: NavigationCoordinator) {
                         onOpenRoomDemo = { model.openRoomTab(popToRootOnReselect = activeTab == 1) },
                         onOpenConfigDemo = model::openConfig,
                         onOpenTelemetryDemo = model::openTelemetry,
+                        onOpenNotificationsDemo = model::openNotifications,
                         onOpenBillingDemo = { coordinator.navigate(BillingDemo) },
                         onOpenSettings = { model.openSettingsTab(popToRootOnReselect = activeTab == 2) },
                         onOpenAbout = { coordinator.navigate(AboutPage) },
@@ -200,6 +205,7 @@ internal fun NavigationDemo(coordinator: NavigationCoordinator) {
                     )
                 }
                 composable<TelemetryDemo> { TelemetryDemoScreen(onBack = coordinator::back) }
+                composable<NotificationsDemo> { NotificationsDemoScreen(onBack = coordinator::back) }
                 composable<ConfigDemo> { ConfigDemoScreen(onBack = coordinator::back) }
                 composable<RoomDemo> { RoomDemoScreen(onBack = coordinator::back, bottomBar = bottomBar) }
                 composable<NavigationDetails> { entry ->

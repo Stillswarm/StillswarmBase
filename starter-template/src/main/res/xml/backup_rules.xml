@@ -8,4 +8,8 @@
     <exclude
         domain="file"
         path="datastore/stillswarm_feedback.preferences_pb" />
+    <!-- Exclude device-local AlarmManager schedule state; reconciled from user prefs on launch. -->
+    <exclude
+        domain="file"
+        path="datastore/stillswarm_notifications.preferences_pb" />
 </full-backup-content>

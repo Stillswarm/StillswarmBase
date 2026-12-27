@@ -20,6 +20,7 @@ class SitrTest(unittest.TestCase):
     def test_parses_all_repo_modules(self) -> None:
         self.assertIn(":libraries:ui", self.modules)
         self.assertIn(":libraries:storage", self.modules)
+        self.assertIn(":libraries:notifications", self.modules)
         self.assertIn(":integrations:play-billing", self.modules)
         self.assertIn(":demo-app", self.modules)
         self.assertIn(":starter-template", self.modules)

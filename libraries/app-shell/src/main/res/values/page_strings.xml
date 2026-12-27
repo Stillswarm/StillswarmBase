@@ -20,4 +20,8 @@
     <string name="stillswarm_feedback_sent">Thanks! Your feedback was sent.</string>
     <string name="stillswarm_feedback_queued">You appear to be offline. We will send your feedback later.</string>
     <string name="stillswarm_feedback_rejected">Feedback could not be sent.</string>
+    <string name="stillswarm_notifications_permission_denied">Notifications are turned off in system settings.</string>
+    <string name="stillswarm_notifications_channel_muted">This notification channel is muted in system settings.</string>
+    <string name="stillswarm_notifications_open_settings">Open notification settings</string>
+    <string name="stillswarm_notifications_open_settings_summary">Allow reminders in Android Settings</string>
 </resources>

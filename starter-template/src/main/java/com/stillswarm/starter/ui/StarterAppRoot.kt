@@ -60,6 +60,8 @@ fun StarterAppRoot(
                 telemetry = container.telemetry,
                 billing = container.billing,
                 navigator = coordinator,
+                notificationScheduler = container.notificationScheduler,
+                dailyReminder = container.dailyReminderNotification,
             )
         },
     )

@@ -140,6 +140,7 @@ dependencies {
     implementation("com.stillswarm.base:foundation-telemetry:$foundationVersion")
     implementation("com.stillswarm.base:foundation-billing:$foundationVersion")
     implementation("com.stillswarm.base:foundation-feedback:$foundationVersion")
+    implementation("com.stillswarm.base:foundation-notifications:$foundationVersion")
     implementation("com.stillswarm.base:foundation-firebase-config:$foundationVersion")
     implementation("com.stillswarm.base:foundation-firebase-telemetry:$foundationVersion")
     implementation("com.stillswarm.base:foundation-firebase-appcheck:$foundationVersion")

@@ -18,6 +18,11 @@ import com.stillswarm.base.feedback.FeedbackTransport
 import com.stillswarm.base.feedback.FeedbackTransportResult
 import com.stillswarm.base.feedback.HttpUrlConnectionFeedbackTransport
 import com.stillswarm.base.feedback.preferenceFeedbackClientIdProvider
+import com.stillswarm.base.notifications.AndroidNotificationConfig
+import com.stillswarm.base.notifications.NotificationChannelSpec
+import com.stillswarm.base.notifications.NotificationImportance
+import com.stillswarm.base.notifications.NotificationScheduler
+import com.stillswarm.base.notifications.StillswarmNotifications
 import com.stillswarm.base.telemetry.BufferedTelemetry
 import com.stillswarm.base.telemetry.Telemetry
 import kotlinx.coroutines.*
@@ -146,10 +151,29 @@ open class DemoApplication : Application() {
 
     protected open val configNamespace: String = "demo_firebase"
 
+    internal lateinit var notificationScheduler: NotificationScheduler
+        private set
+
     override fun onCreate() {
         super.onCreate()
         bufferedTelemetry = BufferedTelemetry(delegate = createTelemetry())
         telemetry = bufferedTelemetry
+        notificationScheduler = StillswarmNotifications.initialize(
+            context = this,
+            config = AndroidNotificationConfig(
+                defaultSmallIconResId = R.mipmap.ic_launcher,
+            ),
+        )
+        notificationScheduler.registerChannels(
+            listOf(
+                NotificationChannelSpec(
+                    id = DEMO_NOTIFICATIONS_CHANNEL_ID,
+                    name = "Demo reminders",
+                    description = "Sample notifications from the Stillswarm Base gallery.",
+                    importance = NotificationImportance.DEFAULT,
+                ),
+            ),
+        )
         config =
             ConfigSession(
                 keys = DemoConfigKeys.all,
@@ -170,5 +194,9 @@ open class DemoApplication : Application() {
                 )
             }
         }
+    }
+
+    companion object {
+        const val DEMO_NOTIFICATIONS_CHANNEL_ID = "demo_reminders"
     }
 }

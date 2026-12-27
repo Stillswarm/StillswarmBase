@@ -1,0 +1,299 @@
+public enum com.stillswarm.base.notifications.AlarmPrecision {
+	public static final field com.stillswarm.base.notifications.AlarmPrecision EXACT_IF_PERMITTED
+	public static final field com.stillswarm.base.notifications.AlarmPrecision INEXACT
+	public static fun getEntries(): kotlin.enums.EnumEntries
+	public static fun valueOf(java.lang.String): com.stillswarm.base.notifications.AlarmPrecision
+	public static fun values(): com.stillswarm.base.notifications.AlarmPrecision[]
+}
+
+public enum com.stillswarm.base.notifications.NotificationEventType {
+	public static final field com.stillswarm.base.notifications.NotificationEventType CANCELLED
+	public static final field com.stillswarm.base.notifications.NotificationEventType DROPPED_STALE
+	public static final field com.stillswarm.base.notifications.NotificationEventType POSTED
+	public static final field com.stillswarm.base.notifications.NotificationEventType RESCHEDULED
+	public static final field com.stillswarm.base.notifications.NotificationEventType SCHEDULED
+	public static final field com.stillswarm.base.notifications.NotificationEventType SKIPPED_PERMISSION
+	public static fun getEntries(): kotlin.enums.EnumEntries
+	public static fun valueOf(java.lang.String): com.stillswarm.base.notifications.NotificationEventType
+	public static fun values(): com.stillswarm.base.notifications.NotificationEventType[]
+}
+
+public enum com.stillswarm.base.notifications.NotificationImportance {
+	public static final field com.stillswarm.base.notifications.NotificationImportance DEFAULT
+	public static final field com.stillswarm.base.notifications.NotificationImportance HIGH
+	public static final field com.stillswarm.base.notifications.NotificationImportance LOW
+	public static final field com.stillswarm.base.notifications.NotificationImportance MIN
+	public static fun getEntries(): kotlin.enums.EnumEntries
+	public static fun valueOf(java.lang.String): com.stillswarm.base.notifications.NotificationImportance
+	public static fun values(): com.stillswarm.base.notifications.NotificationImportance[]
+}
+
+public enum com.stillswarm.base.notifications.NotificationWeekday {
+	public final fun getCalendarValue(): int
+	public static final field com.stillswarm.base.notifications.NotificationWeekday FRIDAY
+	public static final field com.stillswarm.base.notifications.NotificationWeekday MONDAY
+	public static final field com.stillswarm.base.notifications.NotificationWeekday SATURDAY
+	public static final field com.stillswarm.base.notifications.NotificationWeekday SUNDAY
+	public static final field com.stillswarm.base.notifications.NotificationWeekday THURSDAY
+	public static final field com.stillswarm.base.notifications.NotificationWeekday TUESDAY
+	public static final field com.stillswarm.base.notifications.NotificationWeekday WEDNESDAY
+	public static final field com.stillswarm.base.notifications.NotificationWeekday$Companion Companion
+	public static fun getEntries(): kotlin.enums.EnumEntries
+	public static fun valueOf(java.lang.String): com.stillswarm.base.notifications.NotificationWeekday
+	public static fun values(): com.stillswarm.base.notifications.NotificationWeekday[]
+}
+
+public final class com.stillswarm.base.notifications.AndroidNotificationConfig {
+	public constructor (int, java.lang.String, com.stillswarm.base.notifications.NotificationEventListener)
+	public final fun component1(): int
+	public final fun component2(): java.lang.String
+	public final fun component3(): com.stillswarm.base.notifications.NotificationEventListener
+	public final fun copy(int, java.lang.String, com.stillswarm.base.notifications.NotificationEventListener): com.stillswarm.base.notifications.AndroidNotificationConfig
+	public final fun getDefaultSmallIconResId(): int
+	public final fun getEventListener(): com.stillswarm.base.notifications.NotificationEventListener
+	public final fun getNamespace(): java.lang.String
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.notifications.NotificationChannelSpec {
+	public constructor (java.lang.String, java.lang.String, java.lang.String, com.stillswarm.base.notifications.NotificationImportance)
+	public final fun component1(): java.lang.String
+	public final fun component2(): java.lang.String
+	public final fun component3(): java.lang.String
+	public final fun component4(): com.stillswarm.base.notifications.NotificationImportance
+	public final fun copy(java.lang.String, java.lang.String, java.lang.String, com.stillswarm.base.notifications.NotificationImportance): com.stillswarm.base.notifications.NotificationChannelSpec
+	public final fun getDescription(): java.lang.String
+	public final fun getId(): java.lang.String
+	public final fun getImportance(): com.stillswarm.base.notifications.NotificationImportance
+	public final fun getName(): java.lang.String
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.notifications.NotificationContent {
+	public constructor (java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.Integer, boolean, java.lang.Integer)
+	public final fun component1(): java.lang.String
+	public final fun component2(): java.lang.String
+	public final fun component3(): java.lang.String
+	public final fun component4(): java.lang.String
+	public final fun component5(): java.lang.Integer
+	public final fun component6(): boolean
+	public final fun component7(): java.lang.Integer
+	public final fun copy(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.Integer, boolean, java.lang.Integer): com.stillswarm.base.notifications.NotificationContent
+	public final fun getAutoCancel(): boolean
+	public final fun getBody(): java.lang.String
+	public final fun getChannelId(): java.lang.String
+	public final fun getDeepLinkUri(): java.lang.String
+	public final fun getNotificationId(): java.lang.Integer
+	public final fun getSmallIconResId(): java.lang.Integer
+	public final fun getTitle(): java.lang.String
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.notifications.NotificationEvent {
+	public constructor (com.stillswarm.base.notifications.NotificationEventType, java.lang.String, java.lang.String)
+	public final fun component1(): com.stillswarm.base.notifications.NotificationEventType
+	public final fun component2(): java.lang.String
+	public final fun component3(): java.lang.String
+	public final fun copy(com.stillswarm.base.notifications.NotificationEventType, java.lang.String, java.lang.String): com.stillswarm.base.notifications.NotificationEvent
+	public final fun getDetail(): java.lang.String
+	public final fun getId(): java.lang.String
+	public final fun getType(): com.stillswarm.base.notifications.NotificationEventType
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.notifications.NotificationScheduleCalculator {
+	public final fun nextWallClockTriggerMillis(int, int, java.util.Set, long, java.util.TimeZone): long
+	public final fun reconcileOnSystemEvent(com.stillswarm.base.notifications.NotificationTrigger, java.lang.Long, long, java.util.TimeZone): com.stillswarm.base.notifications.ReconciliationAction
+	public final fun stableIntId(java.lang.String): int
+	public static final field com.stillswarm.base.notifications.NotificationScheduleCalculator INSTANCE
+}
+
+public final class com.stillswarm.base.notifications.NotificationSettingsIntents {
+	public final fun appNotificationSettingsIntent(android.content.Context): android.content.Intent
+	public final fun channelNotificationSettingsIntent(android.content.Context, java.lang.String): android.content.Intent
+	public final fun exactAlarmSettingsIntent(android.content.Context): android.content.Intent
+	public static final field com.stillswarm.base.notifications.NotificationSettingsIntents INSTANCE
+}
+
+public final class com.stillswarm.base.notifications.NotificationTrigger$AtTime : com.stillswarm.base.notifications.NotificationTrigger {
+	public constructor (long, com.stillswarm.base.notifications.AlarmPrecision, boolean, long)
+	public final fun component1(): long
+	public final fun component2(): com.stillswarm.base.notifications.AlarmPrecision
+	public final fun component3(): boolean
+	public final fun component4(): long
+	public final fun copy(long, com.stillswarm.base.notifications.AlarmPrecision, boolean, long): com.stillswarm.base.notifications.NotificationTrigger$AtTime
+	public final fun getFlexible(): boolean
+	public final fun getMissedGraceWindowMillis(): long
+	public final fun getPrecision(): com.stillswarm.base.notifications.AlarmPrecision
+	public final fun getTriggerAtMillis(): long
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.notifications.NotificationTrigger$Companion {
+	public static final field long DEFAULT_MISSED_GRACE_WINDOW_MILLIS
+	public static final field long MIN_PERIODIC_INTERVAL_MINUTES
+}
+
+public final class com.stillswarm.base.notifications.NotificationTrigger$Periodic : com.stillswarm.base.notifications.NotificationTrigger {
+	public constructor (long, long)
+	public final fun component1(): long
+	public final fun component2(): long
+	public final fun copy(long, long): com.stillswarm.base.notifications.NotificationTrigger$Periodic
+	public final fun getInitialDelayMinutes(): long
+	public final fun getIntervalMinutes(): long
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.notifications.NotificationTrigger$WallClock : com.stillswarm.base.notifications.NotificationTrigger {
+	public constructor (int, int, java.util.Set, com.stillswarm.base.notifications.AlarmPrecision)
+	public final fun component1(): int
+	public final fun component2(): int
+	public final fun component3(): java.util.Set
+	public final fun component4(): com.stillswarm.base.notifications.AlarmPrecision
+	public final fun copy(int, int, java.util.Set, com.stillswarm.base.notifications.AlarmPrecision): com.stillswarm.base.notifications.NotificationTrigger$WallClock
+	public final fun getDaysOfWeek(): java.util.Set
+	public final fun getHour(): int
+	public final fun getMinute(): int
+	public final fun getPrecision(): com.stillswarm.base.notifications.AlarmPrecision
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.notifications.NotificationWeekday$Companion {
+	public final fun fromCalendarValue(int): com.stillswarm.base.notifications.NotificationWeekday
+	public final fun getAll(): java.util.Set
+}
+
+public final class com.stillswarm.base.notifications.ReconciliationAction$ArmAlarm : com.stillswarm.base.notifications.ReconciliationAction {
+	public constructor (long)
+	public final fun component1(): long
+	public final fun copy(long): com.stillswarm.base.notifications.ReconciliationAction$ArmAlarm
+	public final fun getTriggerAtMillis(): long
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.notifications.ReconciliationAction$DropExpired : com.stillswarm.base.notifications.ReconciliationAction {
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+	public static final field com.stillswarm.base.notifications.ReconciliationAction$DropExpired INSTANCE
+}
+
+public final class com.stillswarm.base.notifications.ReconciliationAction$FireNowAndClear : com.stillswarm.base.notifications.ReconciliationAction {
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+	public static final field com.stillswarm.base.notifications.ReconciliationAction$FireNowAndClear INSTANCE
+}
+
+public final class com.stillswarm.base.notifications.ReconciliationAction$ManagedByWorkManager : com.stillswarm.base.notifications.ReconciliationAction {
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+	public static final field com.stillswarm.base.notifications.ReconciliationAction$ManagedByWorkManager INSTANCE
+}
+
+public final class com.stillswarm.base.notifications.ScheduleResult$Invalid : com.stillswarm.base.notifications.ScheduleResult {
+	public constructor (java.lang.String)
+	public final fun component1(): java.lang.String
+	public final fun copy(java.lang.String): com.stillswarm.base.notifications.ScheduleResult$Invalid
+	public final fun getReason(): java.lang.String
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.notifications.ScheduleResult$Scheduled : com.stillswarm.base.notifications.ScheduleResult {
+	public constructor (java.lang.Long, boolean)
+	public final fun component1(): java.lang.Long
+	public final fun component2(): boolean
+	public final fun copy(java.lang.Long, boolean): com.stillswarm.base.notifications.ScheduleResult$Scheduled
+	public final fun getNextTriggerAtMillis(): java.lang.Long
+	public final fun getUsedExactAlarm(): boolean
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.notifications.ScheduledNotification {
+	public constructor (java.lang.String, com.stillswarm.base.notifications.NotificationContent, com.stillswarm.base.notifications.NotificationTrigger)
+	public final fun component1(): java.lang.String
+	public final fun component2(): com.stillswarm.base.notifications.NotificationContent
+	public final fun component3(): com.stillswarm.base.notifications.NotificationTrigger
+	public final fun copy(java.lang.String, com.stillswarm.base.notifications.NotificationContent, com.stillswarm.base.notifications.NotificationTrigger): com.stillswarm.base.notifications.ScheduledNotification
+	public final fun getContent(): com.stillswarm.base.notifications.NotificationContent
+	public final fun getId(): java.lang.String
+	public final fun getTrigger(): com.stillswarm.base.notifications.NotificationTrigger
+	public fun equals(java.lang.Object): boolean
+	public fun hashCode(): int
+	public fun toString(): java.lang.String
+}
+
+public final class com.stillswarm.base.notifications.StillswarmNotifications {
+	public final fun initialize(android.content.Context, com.stillswarm.base.notifications.AndroidNotificationConfig, com.stillswarm.base.storage.PreferenceStore): com.stillswarm.base.notifications.NotificationScheduler
+	public final fun scheduler(android.content.Context): com.stillswarm.base.notifications.NotificationScheduler
+	public static final field com.stillswarm.base.notifications.StillswarmNotifications INSTANCE
+}
+
+public final class com.stillswarm.base.notifications.internal.NotificationAlarmEngine$Companion {
+}
+
+public final class com.stillswarm.base.notifications.internal.NotificationWorkEngine$Companion {
+}
+
+public final class com.stillswarm.base.notifications.internal.StoredNotificationContent$Companion {
+	public final fun serializer(): kotlinx.serialization.KSerializer
+}
+
+public final class com.stillswarm.base.notifications.internal.StoredNotificationRecord$Companion {
+	public final fun serializer(): kotlinx.serialization.KSerializer
+}
+
+public final class com.stillswarm.base.notifications.internal.StoredTrigger$Companion {
+	public final fun serializer(): kotlinx.serialization.KSerializer
+}
+
+public interface com.stillswarm.base.notifications.NotificationEventListener {
+	public abstract fun onEvent(com.stillswarm.base.notifications.NotificationEvent): void
+}
+
+public interface com.stillswarm.base.notifications.NotificationScheduler {
+	public abstract fun canScheduleExactAlarms(): boolean
+	public abstract fun cancel(java.lang.String, kotlin.coroutines.Continuation): java.lang.Object
+	public abstract fun cancelAll(kotlin.coroutines.Continuation): java.lang.Object
+	public abstract fun hasPermission(): boolean
+	public abstract fun isChannelEnabled(java.lang.String): boolean
+	public abstract fun observeScheduled(): kotlinx.coroutines.flow.Flow
+	public abstract fun postNow(java.lang.String, com.stillswarm.base.notifications.NotificationContent): boolean
+	public abstract fun registerChannels(java.util.List): void
+	public abstract fun rescheduleAll(kotlin.coroutines.Continuation): java.lang.Object
+	public abstract fun schedule(com.stillswarm.base.notifications.ScheduledNotification, kotlin.coroutines.Continuation): java.lang.Object
+}
+
+public interface com.stillswarm.base.notifications.NotificationTrigger {
+	public static final field com.stillswarm.base.notifications.NotificationTrigger$Companion Companion
+	public static final field long DEFAULT_MISSED_GRACE_WINDOW_MILLIS
+	public static final field long MIN_PERIODIC_INTERVAL_MINUTES
+}
+
+public interface com.stillswarm.base.notifications.ReconciliationAction {
+}
+
+public interface com.stillswarm.base.notifications.ScheduleResult {
+}
+

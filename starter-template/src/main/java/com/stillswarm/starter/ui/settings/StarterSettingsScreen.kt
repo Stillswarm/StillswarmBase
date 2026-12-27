@@ -6,12 +6,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.stillswarm.base.shell.notifications.NotificationReminderRows
 import com.stillswarm.base.shell.pages.SettingsActionRow
 import com.stillswarm.base.shell.pages.SettingsScreen
 import com.stillswarm.base.shell.pages.SettingsSection
 import com.stillswarm.base.shell.pages.SettingsSwitchRow
 import com.stillswarm.starter.R
 import com.stillswarm.starter.data.ThemePreference
+import com.stillswarm.starter.di.StarterNotifications
 
 @Composable
 fun StarterSettingsScreen(
@@ -79,6 +81,19 @@ fun StarterSettingsScreen(
                         checked = current.crashReportingEnabled,
                         onCheckedChange = viewModel::setCrashReportingEnabled,
                         summary = stringResource(R.string.settings_crash_summary),
+                    )
+                }
+            }
+            item {
+                SettingsSection(
+                    title = stringResource(R.string.settings_section_notifications),
+                ) {
+                    NotificationReminderRows(
+                        title = stringResource(R.string.settings_daily_reminder_title),
+                        checked = current.dailyReminderEnabled,
+                        onCheckedChange = viewModel::setDailyReminderEnabled,
+                        summary = stringResource(R.string.settings_daily_reminder_summary),
+                        channelId = StarterNotifications.REMINDERS_CHANNEL_ID,
                     )
                 }
             }

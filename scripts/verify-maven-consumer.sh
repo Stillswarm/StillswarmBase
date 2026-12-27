@@ -52,7 +52,7 @@ android {
 val foundationVersion = providers.gradleProperty("foundationVersion").get()
 dependencies {
     listOf("ui", "navigation", "app-shell", "config", "telemetry", "storage", "storage-room",
-        "billing", "feedback", "firebase-config", "firebase-telemetry", "firebase-appcheck", "play-billing", "testing").forEach {
+        "billing", "feedback", "notifications", "firebase-config", "firebase-telemetry", "firebase-appcheck", "play-billing", "testing").forEach {
         implementation("com.stillswarm.base:foundation-$it:$foundationVersion")
     }
 }
@@ -72,6 +72,7 @@ public final class Smoke {
             com.stillswarm.base.telemetry.Telemetry.class,
             com.stillswarm.base.billing.BillingSession.class,
             com.stillswarm.base.feedback.FeedbackSession.class,
+            com.stillswarm.base.notifications.NotificationScheduler.class,
             com.stillswarm.base.firebase.appcheck.FirebaseAppCheckTokenProvider.class,
             com.stillswarm.base.firebase.config.FirebaseRemoteConfigSource.class,
             com.stillswarm.base.firebase.telemetry.FirebaseTelemetry.class,

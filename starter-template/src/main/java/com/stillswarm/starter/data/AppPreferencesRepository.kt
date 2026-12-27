@@ -21,6 +21,7 @@ data class AppPreferences(
     val theme: ThemePreference = ThemePreference.SYSTEM,
     val analyticsEnabled: Boolean = false,
     val crashReportingEnabled: Boolean = false,
+    val dailyReminderEnabled: Boolean = false,
 )
 
 class AppPreferencesRepository(private val store: PreferenceStore) {
@@ -36,17 +37,23 @@ class AppPreferencesRepository(private val store: PreferenceStore) {
         name = "app.crash_reporting_enabled",
         defaultValue = false,
     )
+    private val dailyReminderKey = PreferenceKey.boolean(
+        name = "app.daily_reminder_enabled",
+        defaultValue = false,
+    )
 
     fun observe(): Flow<AppPreferences> =
         combine(
             store.observe(themeKey),
             store.observe(analyticsKey),
             store.observe(crashReportingKey),
-        ) { themeName, analyticsEnabled, crashReportingEnabled ->
+            store.observe(dailyReminderKey),
+        ) { themeName, analyticsEnabled, crashReportingEnabled, dailyReminderEnabled ->
             AppPreferences(
                 theme = ThemePreference.fromStored(themeName),
                 analyticsEnabled = analyticsEnabled,
                 crashReportingEnabled = crashReportingEnabled,
+                dailyReminderEnabled = dailyReminderEnabled,
             )
         }
 
@@ -60,5 +67,9 @@ class AppPreferencesRepository(private val store: PreferenceStore) {
 
     suspend fun setCrashReportingEnabled(enabled: Boolean) {
         store.set(crashReportingKey, enabled)
+    }
+
+    suspend fun setDailyReminderEnabled(enabled: Boolean) {
+        store.set(dailyReminderKey, enabled)
     }
 }

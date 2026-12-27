@@ -22,6 +22,14 @@ import com.stillswarm.base.feedback.HttpUrlConnectionFeedbackTransport
 import com.stillswarm.base.feedback.preferenceFeedbackClientIdProvider
 import com.stillswarm.base.firebase.appcheck.FirebaseAppCheckTokenProvider
 import com.stillswarm.base.firebase.config.FirebaseRemoteConfigSource
+import com.stillswarm.base.notifications.AndroidNotificationConfig
+import com.stillswarm.base.notifications.NotificationChannelSpec
+import com.stillswarm.base.notifications.NotificationContent
+import com.stillswarm.base.notifications.NotificationImportance
+import com.stillswarm.base.notifications.NotificationScheduler
+import com.stillswarm.base.notifications.NotificationTrigger
+import com.stillswarm.base.notifications.ScheduledNotification
+import com.stillswarm.base.notifications.StillswarmNotifications
 import com.stillswarm.base.play.billing.LocalSignatureVerifier
 import com.stillswarm.base.play.billing.PlayBilling
 import com.stillswarm.base.storage.DataStorePreferenceStore
@@ -29,12 +37,14 @@ import com.stillswarm.base.storage.PreferenceStore
 import com.stillswarm.base.storage.defaultPreferenceStore
 import com.stillswarm.base.telemetry.Telemetry
 import com.stillswarm.starter.BuildConfig
+import com.stillswarm.starter.R
 import com.stillswarm.starter.config.AppConfigKeys
 import com.stillswarm.starter.data.AppPreferencesRepository
 import com.stillswarm.starter.telemetry.AppTelemetryFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 // Dedicated DataStores excluded from cloud backup and device transfer via backup_rules.xml
@@ -46,6 +56,13 @@ private val Context.feedbackDataStore: DataStore<Preferences> by preferencesData
     name = "stillswarm_feedback",
 )
 
+object StarterNotifications {
+    const val REMINDERS_CHANNEL_ID = "reminders"
+    const val DAILY_REMINDER_ID = "daily_checkin"
+    const val DAILY_REMINDER_HOUR = 9
+    const val DAILY_REMINDER_MINUTE = 0
+}
+
 interface AppContainer {
     val preferencesRepository: AppPreferencesRepository
     val configSession: ConfigSession
@@ -53,6 +70,8 @@ interface AppContainer {
     val billing: Billing?
     val playBilling: PlayBilling?
     val feedbackSession: FeedbackSession
+    val notificationScheduler: NotificationScheduler
+    val dailyReminderNotification: ScheduledNotification
     val billingProductId: String
     val billingSetupMessage: String?
 
@@ -115,9 +134,46 @@ class DefaultAppContainer(context: Context) : AppContainer {
         namespace = "starter_feedback",
     )
 
+    override val notificationScheduler: NotificationScheduler = StillswarmNotifications.initialize(
+        context = appContext,
+        config = AndroidNotificationConfig(
+            defaultSmallIconResId = R.mipmap.ic_launcher,
+        ),
+    )
+
+    override val dailyReminderNotification: ScheduledNotification = ScheduledNotification(
+        id = StarterNotifications.DAILY_REMINDER_ID,
+        content = NotificationContent(
+            channelId = StarterNotifications.REMINDERS_CHANNEL_ID,
+            title = appContext.getString(R.string.notification_daily_title),
+            body = appContext.getString(R.string.notification_daily_body),
+            deepLinkUri = "${appContext.getString(R.string.deep_link_scheme)}://app/home",
+        ),
+        trigger = NotificationTrigger.WallClock(
+            hour = StarterNotifications.DAILY_REMINDER_HOUR,
+            minute = StarterNotifications.DAILY_REMINDER_MINUTE,
+        ),
+    )
+
     override fun start() {
+        notificationScheduler.registerChannels(
+            listOf(
+                NotificationChannelSpec(
+                    id = StarterNotifications.REMINDERS_CHANNEL_ID,
+                    name = appContext.getString(R.string.notification_channel_reminders_name),
+                    description = appContext.getString(R.string.notification_channel_reminders_description),
+                    importance = NotificationImportance.DEFAULT,
+                ),
+            ),
+        )
         if (hasLiveFirebaseProject()) {
             FirebaseAppCheckTokenProvider.installPlayIntegrity()
+        }
+        appScope.launch {
+            val prefs = preferencesRepository.observe().first()
+            if (prefs.dailyReminderEnabled) {
+                notificationScheduler.schedule(dailyReminderNotification)
+            }
         }
         appScope.launch {
             preferencesRepository.observe().collect { prefs ->

@@ -83,6 +83,7 @@ internal fun ComponentDemo(
     onOpenRoomDemo: () -> Unit = {},
     onOpenConfigDemo: () -> Unit = {},
     onOpenTelemetryDemo: () -> Unit = {},
+    onOpenNotificationsDemo: () -> Unit = {},
     onOpenBillingDemo: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenAbout: () -> Unit = {},
@@ -223,6 +224,10 @@ internal fun ComponentDemo(
                             InlineButton(
                                 text = "Try telemetry",
                                 onClick = onOpenTelemetryDemo,
+                            )
+                            InlineButton(
+                                text = "Try notifications",
+                                onClick = onOpenNotificationsDemo,
                             )
                             InlineButton(
                                 text = "Try payments",

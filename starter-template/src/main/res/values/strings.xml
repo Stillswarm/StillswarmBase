@@ -55,7 +55,14 @@
     <string name="settings_upgrade_summary">View one-time lifetime unlock options.</string>
     <string name="settings_restore_summary">Re-check Google Play for previous purchases.</string>
     <string name="settings_section_information">Information</string>
+    <string name="settings_section_notifications">Notifications</string>
+    <string name="settings_daily_reminder_title">Daily reminder</string>
+    <string name="settings_daily_reminder_summary">Get a gentle nudge at 9:00 AM each day.</string>
+    <string name="notification_channel_reminders_name">Reminders</string>
+    <string name="notification_channel_reminders_description">Scheduled daily reminders from this app.</string>
+    <string name="notification_daily_title">Daily check-in</string>
+    <string name="notification_daily_body">Open the app to continue where you left off.</string>
 
     <string name="about_version_label">Version %1$s (%2$d)</string>
-    <string name="about_description">Built on Stillswarm Base foundation libraries with offline-first preferences, remote config, privacy-first telemetry, Play Billing, and in-app feedback.</string>
+    <string name="about_description">Built on Stillswarm Base foundation libraries with offline-first preferences, remote config, privacy-first telemetry, Play Billing, notifications, and in-app feedback.</string>
 </resources>
