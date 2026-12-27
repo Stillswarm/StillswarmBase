@@ -134,9 +134,9 @@ public final class com.stillswarm.base.ui.components.AppMenuItem {
 }
 
 public final class com.stillswarm.base.ui.components.AppSnackbarKt {
-	public static final fun AppSnackbar(java.lang.String, kotlin.jvm.functions.Function0, androidx.compose.ui.Modifier, java.lang.String, androidx.compose.ui.graphics.Shape, androidx.compose.foundation.BorderStroke, androidx.compose.runtime.Composer, int, int): void
+	public static final fun AppSnackbar(java.lang.String, kotlin.jvm.functions.Function0, androidx.compose.ui.Modifier, java.lang.String, java.lang.String, kotlin.jvm.functions.Function0, androidx.compose.ui.graphics.Shape, androidx.compose.foundation.BorderStroke, androidx.compose.runtime.Composer, int, int): void
 	public static final fun AppSnackbarHost(androidx.compose.material3.SnackbarHostState, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int): void
-	public static final fun showAppSnackbar(androidx.compose.material3.SnackbarHostState, java.lang.String, androidx.compose.material3.SnackbarDuration, kotlin.coroutines.Continuation): java.lang.Object
+	public static final fun showAppSnackbar(androidx.compose.material3.SnackbarHostState, java.lang.String, androidx.compose.material3.SnackbarDuration, java.lang.String, kotlin.coroutines.Continuation): java.lang.Object
 }
 
 public final class com.stillswarm.base.ui.components.AppStatusAction {

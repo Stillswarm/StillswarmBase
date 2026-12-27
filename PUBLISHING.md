@@ -52,9 +52,10 @@ implementation("com.stillswarm.base:foundation-play-billing:0.1.3")
 testImplementation("com.stillswarm.base:foundation-testing:0.1.3")
 ```
 
-Transitive foundation dependencies use the same version. There are 14 artifacts:
+Transitive foundation dependencies use the same version. There are 16 artifacts:
 ui, navigation, app-shell, config, telemetry, storage, storage-room, billing,
-feedback, firebase-config, firebase-telemetry, firebase-appcheck, play-billing, testing. The demo, starter, and
+feedback, growth, firebase-config, firebase-telemetry, firebase-appcheck, play-billing,
+play-review, testing. The demo, starter, and
 build-logic are not published. Consumers still configure their own Android/Compose
 plugins, Firebase app configuration, Crashlytics build plugin (if used), signing,
 and billing products. Current artifacts use compile SDK 37 and min SDK 24; use a

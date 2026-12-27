@@ -1,10 +1,13 @@
 package com.stillswarm.base.shell.pages
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import com.stillswarm.base.growth.StoreListingOpener
+import com.stillswarm.base.shell.growth.LocalStoreListingOpener
 import com.stillswarm.base.ui.StillswarmColors
 import com.stillswarm.base.ui.StillswarmTheme
 import org.junit.Assert.*
@@ -75,5 +78,37 @@ class SharedPagesTest {
             assertEquals(1, actions)
             assertEquals(StillswarmColors.Light.primary, primary)
         }
+    }
+
+    @Test fun rateOnGooglePlayRowInvokesStoreListingOpenerInSettingsAndAbout() {
+        var opens = 0
+        val opener = StoreListingOpener {
+            opens++
+            true
+        }
+        compose.setContent {
+            StillswarmTheme {
+                CompositionLocalProvider(LocalStoreListingOpener provides opener) {
+                    SettingsScreen(onBack = {}) {}
+                }
+            }
+        }
+        compose.onNodeWithText("Rate on Google Play").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(1, opens) }
+
+        compose.setContent {
+            StillswarmTheme {
+                CompositionLocalProvider(LocalStoreListingOpener provides opener) {
+                    AboutScreen(
+                        appName = "Sample app",
+                        versionLabel = "Version 1",
+                        description = "Description",
+                        onBack = {},
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText("Rate on Google Play").performScrollTo().performClick()
+        compose.runOnIdle { assertEquals(2, opens) }
     }
 }

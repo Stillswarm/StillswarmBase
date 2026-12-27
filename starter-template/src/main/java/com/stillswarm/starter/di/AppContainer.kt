@@ -22,8 +22,14 @@ import com.stillswarm.base.feedback.HttpUrlConnectionFeedbackTransport
 import com.stillswarm.base.feedback.preferenceFeedbackClientIdProvider
 import com.stillswarm.base.firebase.appcheck.FirebaseAppCheckTokenProvider
 import com.stillswarm.base.firebase.config.FirebaseRemoteConfigSource
+import com.stillswarm.base.growth.PlayStoreListingOpener
+import com.stillswarm.base.growth.ReviewLauncher
+import com.stillswarm.base.growth.ReviewSession
+import com.stillswarm.base.growth.StoreListingOpener
+import com.stillswarm.base.growth.UpdateGateSession
 import com.stillswarm.base.play.billing.LocalSignatureVerifier
 import com.stillswarm.base.play.billing.PlayBilling
+import com.stillswarm.base.play.review.PlayReviewLauncher
 import com.stillswarm.base.storage.DataStorePreferenceStore
 import com.stillswarm.base.storage.PreferenceStore
 import com.stillswarm.base.storage.defaultPreferenceStore
@@ -45,6 +51,9 @@ private val Context.entitlementDataStore: DataStore<Preferences> by preferencesD
 private val Context.feedbackDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "stillswarm_feedback",
 )
+private val Context.growthDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "stillswarm_growth",
+)
 
 interface AppContainer {
     val preferencesRepository: AppPreferencesRepository
@@ -53,6 +62,10 @@ interface AppContainer {
     val billing: Billing?
     val playBilling: PlayBilling?
     val feedbackSession: FeedbackSession
+    val updateGateSession: UpdateGateSession
+    val reviewSession: ReviewSession
+    val reviewLauncher: ReviewLauncher
+    val storeListingOpener: StoreListingOpener
     val billingProductId: String
     val billingSetupMessage: String?
 
@@ -67,6 +80,7 @@ class DefaultAppContainer(context: Context) : AppContainer {
     private val userPreferences: PreferenceStore = defaultPreferenceStore(appContext)
     private val entitlementPreferences: PreferenceStore = DataStorePreferenceStore(appContext.entitlementDataStore)
     private val feedbackPreferences: PreferenceStore = DataStorePreferenceStore(appContext.feedbackDataStore)
+    private val growthPreferences: PreferenceStore = DataStorePreferenceStore(appContext.growthDataStore)
 
     override val preferencesRepository = AppPreferencesRepository(userPreferences)
 
@@ -115,6 +129,23 @@ class DefaultAppContainer(context: Context) : AppContainer {
         namespace = "starter_feedback",
     )
 
+    override val updateGateSession: UpdateGateSession = UpdateGateSession(
+        installedVersionName = BuildConfig.VERSION_NAME,
+        configSession = configSession,
+        storage = growthPreferences,
+        namespace = "starter_growth",
+    )
+
+    override val reviewSession: ReviewSession = ReviewSession(
+        storage = growthPreferences,
+        configSession = configSession,
+        namespace = "starter_growth",
+    )
+
+    override val reviewLauncher: ReviewLauncher = PlayReviewLauncher(context = appContext)
+
+    override val storeListingOpener: StoreListingOpener = PlayStoreListingOpener()
+
     override fun start() {
         if (hasLiveFirebaseProject()) {
             FirebaseAppCheckTokenProvider.installPlayIntegrity()
@@ -136,6 +167,8 @@ class DefaultAppContainer(context: Context) : AppContainer {
                 )
             }
         }
+        appScope.launch { updateGateSession.start() }
+        appScope.launch { reviewSession.start() }
     }
 
     override fun onRouteChanged(route: String) {

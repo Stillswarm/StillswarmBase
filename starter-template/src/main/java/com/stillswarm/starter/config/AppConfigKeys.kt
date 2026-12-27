@@ -1,6 +1,8 @@
 package com.stillswarm.starter.config
 
 import com.stillswarm.base.config.ConfigKey
+import com.stillswarm.base.growth.ReviewConfigKeys
+import com.stillswarm.base.growth.UpdateConfigKeys
 
 object AppConfigKeys {
     val welcomeHeadline = ConfigKey.string(
@@ -18,5 +20,8 @@ object AppConfigKeys {
         validate = { it in 1..100 },
     )
 
-    val all = listOf(welcomeHeadline, premiumBannerEnabled, freeDailyLimit)
+    val all: List<ConfigKey<*>> =
+        listOf(welcomeHeadline, premiumBannerEnabled, freeDailyLimit) +
+            UpdateConfigKeys.all +
+            ReviewConfigKeys.all
 }

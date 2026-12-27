@@ -20,6 +20,8 @@ fun AppSnackbar(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     dismissLabel: String = stringResource(R.string.stillswarm_dismiss_notification),
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
     shape: Shape = RoundedCornerShape(Dimens.small),
     border: BorderStroke? = null,
 ) {
@@ -29,14 +31,27 @@ fun AppSnackbar(
         shape = shape,
         containerColor = MaterialTheme.colorScheme.inverseSurface,
         contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+        actionContentColor = MaterialTheme.colorScheme.inversePrimary,
         dismissActionContentColor = MaterialTheme.colorScheme.inverseOnSurface,
+        action =
+            if (actionLabel != null && onAction != null) {
+                {
+                    TextButton(
+                        onClick = onAction,
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.inversePrimary,
+                        ),
+                    ) {
+                        Text(text = actionLabel)
+                    }
+                }
+            } else {
+                null
+            },
         dismissAction = {
-            IconButton(
-                onClick = onDismiss,
-                content = {
-                    Icon(imageVector = Icons.Rounded.Close, contentDescription = dismissLabel)
-                },
-            )
+            IconButton(onClick = onDismiss) {
+                Icon(imageVector = Icons.Rounded.Close, contentDescription = dismissLabel)
+            }
         },
     ) {
         Text(text = message, style = MaterialTheme.typography.bodyMedium)
@@ -53,6 +68,8 @@ fun AppSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier)
                 message = data.visuals.message,
                 onDismiss = data::dismiss,
                 modifier = Modifier.padding(Dimens.small),
+                actionLabel = data.visuals.actionLabel,
+                onAction = data::performAction,
             )
         },
     )
@@ -61,10 +78,11 @@ fun AppSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier)
 suspend fun SnackbarHostState.showAppSnackbar(
     message: String,
     duration: SnackbarDuration = SnackbarDuration.Short,
+    actionLabel: String? = null,
 ): SnackbarResult =
     showSnackbar(
         message = message,
-        actionLabel = null,
+        actionLabel = actionLabel,
         withDismissAction = true,
         duration = duration,
     )

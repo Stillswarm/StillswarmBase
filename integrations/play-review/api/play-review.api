@@ -1,0 +1,5 @@
+public final class com.stillswarm.base.play.review.PlayReviewLauncher : com.stillswarm.base.growth.ReviewLauncher {
+	public constructor (android.content.Context)
+	public fun launchReview(android.app.Activity, kotlin.coroutines.Continuation): java.lang.Object
+}
+

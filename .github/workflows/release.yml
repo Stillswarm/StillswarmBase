@@ -159,7 +159,7 @@ jobs:
       - name: Full verification, stage Maven artifacts, and verify consumer
         shell: bash
         run: |
-          modules=(libraries:ui libraries:navigation libraries:app-shell libraries:config libraries:telemetry libraries:storage libraries:storage-room libraries:billing libraries:feedback integrations:firebase-config integrations:firebase-telemetry integrations:firebase-appcheck integrations:play-billing testing)
+          modules=(libraries:ui libraries:navigation libraries:app-shell libraries:config libraries:telemetry libraries:storage libraries:storage-room libraries:billing libraries:feedback libraries:growth integrations:firebase-config integrations:firebase-telemetry integrations:firebase-appcheck integrations:play-billing integrations:play-review testing)
           tasks=()
           for module in "${modules[@]}"; do
             tasks+=(":$module:detekt" ":$module:apiCheck" ":$module:testDebugUnitTest" ":$module:lintRelease")
