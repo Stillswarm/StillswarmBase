@@ -17,6 +17,12 @@ APP_REGISTRY_JSON = """
     "repo": "Stillswarm/StarterApp",
     "firebaseProjectNumber": "123456789012",
     "privateRepo": false
+  },
+  "1:359051311286:android:b33788eff15401b8700e17": {
+    "applicationId": "com.stillswarm.cutoff",
+    "repo": "Stillswarm/Cutoff",
+    "firebaseProjectNumber": "359051311286",
+    "privateRepo": true
   }
 }
 """
