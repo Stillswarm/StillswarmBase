@@ -30,6 +30,21 @@ public final class com.stillswarm.base.shell.growth.UpdateGateHostKt {
 	public static final fun UpdateGateHost(com.stillswarm.base.growth.UpdateGateSession, com.stillswarm.base.growth.StoreListingOpener, androidx.compose.runtime.Composer, int, int): void
 }
 
+public final class com.stillswarm.base.shell.notifications.NotificationPermissionHelperKt {
+	public static final fun NotificationReminderRows(java.lang.String, boolean, kotlin.jvm.functions.Function1, androidx.compose.ui.Modifier, java.lang.String, java.lang.String, boolean, androidx.compose.runtime.Composer, int, int): void
+	public static final fun rememberNotificationPermissionState(java.lang.String, kotlin.jvm.functions.Function1, androidx.compose.runtime.Composer, int, int): com.stillswarm.base.shell.notifications.NotificationPermissionState
+}
+
+public final class com.stillswarm.base.shell.notifications.NotificationPermissionState {
+	public final fun getCanPost(): boolean
+	public final fun getChannelEnabled(): boolean
+	public final fun getHasPermission(): boolean
+	public final fun openAppSettings(): void
+	public final fun openChannelSettings(): void
+	public final fun requestPermission(): void
+	public static final field int $stable
+}
+
 public final class com.stillswarm.base.shell.pages.AboutAction {
 	public constructor (java.lang.String, kotlin.jvm.functions.Function0, java.lang.String, boolean)
 	public final fun getEnabled(): boolean

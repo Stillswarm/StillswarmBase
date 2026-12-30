@@ -25,6 +25,7 @@ project(":starter-template") {
         "foundation-billing" to ":libraries:billing",
         "foundation-feedback" to ":libraries:feedback",
         "foundation-growth" to ":libraries:growth",
+        "foundation-notifications" to ":libraries:notifications",
         "foundation-firebase-config" to ":integrations:firebase-config",
         "foundation-firebase-telemetry" to ":integrations:firebase-telemetry",
         "foundation-firebase-appcheck" to ":integrations:firebase-appcheck",

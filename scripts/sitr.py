@@ -89,6 +89,7 @@ FOUNDATION_ARTIFACT_TO_MODULE = {
     "foundation-billing": ":libraries:billing",
     "foundation-feedback": ":libraries:feedback",
     "foundation-growth": ":libraries:growth",
+    "foundation-notifications": ":libraries:notifications",
     "foundation-firebase-config": ":integrations:firebase-config",
     "foundation-firebase-telemetry": ":integrations:firebase-telemetry",
     "foundation-firebase-appcheck": ":integrations:firebase-appcheck",

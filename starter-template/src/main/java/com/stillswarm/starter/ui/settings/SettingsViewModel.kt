@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.stillswarm.base.billing.Billing
 import com.stillswarm.base.navigation.Navigator
+import com.stillswarm.base.notifications.NotificationScheduler
+import com.stillswarm.base.notifications.ScheduledNotification
 import com.stillswarm.base.telemetry.Telemetry
 import com.stillswarm.starter.data.AppPreferences
 import com.stillswarm.starter.data.AppPreferencesRepository
@@ -22,6 +24,8 @@ class SettingsViewModel(
     private val telemetry: Telemetry,
     private val billing: Billing?,
     private val navigator: Navigator,
+    private val notificationScheduler: NotificationScheduler,
+    private val dailyReminder: ScheduledNotification,
 ) : ViewModel() {
     private val mutablePreferences = MutableStateFlow<AppPreferences?>(null)
     val preferences: StateFlow<AppPreferences?> = mutablePreferences.asStateFlow()
@@ -57,6 +61,15 @@ class SettingsViewModel(
     fun setCrashReportingEnabled(enabled: Boolean) = perform {
         repository.setCrashReportingEnabled(enabled)
         telemetry.setCrashReportingEnabled(enabled)
+    }
+
+    fun setDailyReminderEnabled(enabled: Boolean) = perform {
+        repository.setDailyReminderEnabled(enabled)
+        if (enabled) {
+            notificationScheduler.schedule(dailyReminder)
+        } else {
+            notificationScheduler.cancel(dailyReminder.id)
+        }
     }
 
     fun restorePurchases() {

@@ -9,6 +9,9 @@
             path="datastore/stillswarm_feedback.preferences_pb" />
         <exclude
             domain="file"
+            path="datastore/stillswarm_notifications.preferences_pb" />
+        <exclude
+            domain="file"
             path="datastore/stillswarm_growth.preferences_pb" />
     </cloud-backup>
     <device-transfer>
@@ -18,6 +21,9 @@
         <exclude
             domain="file"
             path="datastore/stillswarm_feedback.preferences_pb" />
+        <exclude
+            domain="file"
+            path="datastore/stillswarm_notifications.preferences_pb" />
         <exclude
             domain="file"
             path="datastore/stillswarm_growth.preferences_pb" />

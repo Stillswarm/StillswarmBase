@@ -41,6 +41,32 @@ public final class com.stillswarm.base.testing.FakeFeedbackTransport : com.still
 	public fun send(com.stillswarm.base.feedback.FeedbackPayload, kotlin.coroutines.Continuation): java.lang.Object
 }
 
+public final class com.stillswarm.base.testing.FakeNotificationScheduler : com.stillswarm.base.notifications.NotificationScheduler {
+	public constructor ()
+	public constructor (boolean, boolean, boolean, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0)
+	public final fun currentScheduled(): java.util.List
+	public final fun getCancelledIds(): java.util.List
+	public final fun getChannelEnabled(): boolean
+	public final fun getExactAlarmsAllowed(): boolean
+	public final fun getPermissionGranted(): boolean
+	public final fun getPosted(): java.util.List
+	public final fun getRegisteredChannels(): java.util.List
+	public final fun getRescheduleCount(): int
+	public final fun setChannelEnabled(boolean): void
+	public final fun setExactAlarmsAllowed(boolean): void
+	public final fun setPermissionGranted(boolean): void
+	public fun canScheduleExactAlarms(): boolean
+	public fun cancel(java.lang.String, kotlin.coroutines.Continuation): java.lang.Object
+	public fun cancelAll(kotlin.coroutines.Continuation): java.lang.Object
+	public fun hasPermission(): boolean
+	public fun isChannelEnabled(java.lang.String): boolean
+	public fun observeScheduled(): kotlinx.coroutines.flow.Flow
+	public fun postNow(java.lang.String, com.stillswarm.base.notifications.NotificationContent): boolean
+	public fun registerChannels(java.util.List): void
+	public fun rescheduleAll(kotlin.coroutines.Continuation): java.lang.Object
+	public fun schedule(com.stillswarm.base.notifications.ScheduledNotification, kotlin.coroutines.Continuation): java.lang.Object
+}
+
 public final class com.stillswarm.base.testing.FakeRemoteConfigSource : com.stillswarm.base.config.RemoteConfigSource {
 	public constructor ()
 	public constructor (java.util.Map, long, java.lang.Exception)
