@@ -5,7 +5,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import com.stillswarm.base.notifications.AlarmPrecision
 import com.stillswarm.base.notifications.NotificationScheduleCalculator
 
 internal interface AlarmSchedulerBackend {
@@ -14,7 +13,6 @@ internal interface AlarmSchedulerBackend {
     fun scheduleAlarm(
         id: String,
         triggerAtMillis: Long,
-        precision: AlarmPrecision,
     ): Boolean
 
     fun cancelAlarm(id: String)
@@ -39,12 +37,10 @@ internal class NotificationAlarmEngine(
     override fun scheduleAlarm(
         id: String,
         triggerAtMillis: Long,
-        precision: AlarmPrecision,
     ): Boolean {
         val manager = alarmManager ?: return false
         val pendingIntent = buildPendingIntent(id = id, createIfMissing = true) ?: return false
-        val shouldUseExact = precision == AlarmPrecision.EXACT_IF_PERMITTED && canScheduleExactAlarms()
-        return if (shouldUseExact) {
+        return if (canScheduleExactAlarms()) {
             try {
                 manager.setExactAndAllowWhileIdle(
                     AlarmManager.RTC_WAKEUP,

@@ -24,4 +24,13 @@
     <string name="stillswarm_notifications_channel_muted">This notification channel is muted in system settings.</string>
     <string name="stillswarm_notifications_open_settings">Open notification settings</string>
     <string name="stillswarm_notifications_open_settings_summary">Allow reminders in Android Settings</string>
+    <string name="stillswarm_update_force_title">Update required</string>
+    <string name="stillswarm_update_force_message">A newer version (%1$s) is required to keep using this app. Please update from Google Play to continue.</string>
+    <string name="stillswarm_update_soft_title">Update available</string>
+    <string name="stillswarm_update_soft_message">Version %1$s is available on Google Play with improvements and fixes.</string>
+    <string name="stillswarm_update_action">Update</string>
+    <string name="stillswarm_update_not_now">Not now</string>
+    <string name="stillswarm_growth_issue_snackbar">Ran into an issue?</string>
+    <string name="stillswarm_growth_rate_action">Rate on Google Play</string>
+    <string name="stillswarm_growth_rate_action_summary">Open the store listing to leave a rating</string>
 </resources>

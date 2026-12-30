@@ -12,6 +12,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -60,9 +61,7 @@ fun rememberNotificationPermissionState(
     onPermissionResult: (Boolean) -> Unit = {},
 ): NotificationPermissionState {
     val context = LocalContext.current
-    val currentOnResult = remember { mutableStateOf(onPermissionResult) }.apply {
-        value = onPermissionResult
-    }
+    val currentOnResult by rememberUpdatedState(onPermissionResult)
 
     val requestActionHolder = remember { mutableStateOf({}) }
     val state = remember(context, channelId) {
@@ -93,7 +92,7 @@ fun rememberNotificationPermissionState(
         val effectiveGranted = granted && checkNotificationPermission(context)
         state.hasPermission = effectiveGranted
         state.channelEnabled = checkChannelEnabled(context = context, channelId = channelId)
-        currentOnResult.value(effectiveGranted)
+        currentOnResult(effectiveGranted)
     }
 
     requestActionHolder.value = {

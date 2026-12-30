@@ -33,9 +33,12 @@ fun AboutScreen(
     actions: List<AboutAction> = emptyList(),
     showFeedbackAction: Boolean = true,
     onSendFeedback: (() -> Unit)? = null,
+    showRateAppAction: Boolean = true,
+    onRateApp: (() -> Unit)? = null,
     footer: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val feedbackClick = rememberFeedbackClick(showFeedbackAction = showFeedbackAction, onSendFeedback = onSendFeedback)
+    val rateAppClick = rememberRateAppClick(showRateAppAction = showRateAppAction, onRateApp = onRateApp)
     val feedbackAction =
         feedbackClick?.let {
             AboutAction(
@@ -44,7 +47,15 @@ fun AboutScreen(
                 summary = stringResource(R.string.stillswarm_feedback_action_summary),
             )
         }
-    val allActions = actions + listOfNotNull(feedbackAction)
+    val rateAppAction =
+        rateAppClick?.let {
+            AboutAction(
+                title = stringResource(R.string.stillswarm_growth_rate_action),
+                onClick = it,
+                summary = stringResource(R.string.stillswarm_growth_rate_action_summary),
+            )
+        }
+    val allActions = actions + listOfNotNull(rateAppAction, feedbackAction)
     BasePage(
         title = title,
         onBack = onBack,

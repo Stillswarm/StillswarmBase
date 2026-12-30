@@ -70,7 +70,7 @@ class NotificationSchedulerCoreTest {
     private class RecordingAlarmBackend(
         var exactAllowed: Boolean = false,
     ) : AlarmSchedulerBackend {
-        val scheduled = mutableListOf<Triple<String, Long, AlarmPrecision>>()
+        val scheduled = mutableListOf<Pair<String, Long>>()
         val cancelled = mutableListOf<String>()
 
         override fun canScheduleExactAlarms(): Boolean = exactAllowed
@@ -78,10 +78,9 @@ class NotificationSchedulerCoreTest {
         override fun scheduleAlarm(
             id: String,
             triggerAtMillis: Long,
-            precision: AlarmPrecision,
         ): Boolean {
-            scheduled.add(Triple(id, triggerAtMillis, precision))
-            return precision == AlarmPrecision.EXACT_IF_PERMITTED && exactAllowed
+            scheduled.add(id to triggerAtMillis)
+            return exactAllowed
         }
 
         override fun cancelAlarm(id: String) {
@@ -152,7 +151,6 @@ class NotificationSchedulerCoreTest {
                 content = sampleContent,
                 trigger = NotificationTrigger.AtTime(
                     triggerAtMillis = 10_000L,
-                    precision = AlarmPrecision.EXACT_IF_PERMITTED,
                 ),
             ),
         )

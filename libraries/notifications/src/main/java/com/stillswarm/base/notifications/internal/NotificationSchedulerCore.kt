@@ -47,7 +47,7 @@ internal class NotificationSchedulerCore(
         content: NotificationContent,
     ): Boolean {
         val posted = poster.post(id = id, content = content)
-        emit(
+        notifyEvent(
             type = if (posted) NotificationEventType.POSTED else NotificationEventType.SKIPPED_PERMISSION,
             id = id,
             detail = "immediate",
@@ -74,7 +74,7 @@ internal class NotificationSchedulerCore(
                         id = notification.id,
                         delayMillis = trigger.triggerAtMillis - now,
                     )
-                    emit(type = NotificationEventType.SCHEDULED, id = notification.id, detail = "work_one_time")
+                    notifyEvent(type = NotificationEventType.SCHEDULED, id = notification.id, detail = "work_one_time")
                     ScheduleResult.Scheduled(
                         nextTriggerAtMillis = trigger.triggerAtMillis,
                         usedExactAlarm = false,
@@ -83,9 +83,8 @@ internal class NotificationSchedulerCore(
                     val usedExact = alarmBackend.scheduleAlarm(
                         id = notification.id,
                         triggerAtMillis = trigger.triggerAtMillis,
-                        precision = trigger.precision,
                     )
-                    emit(
+                    notifyEvent(
                         type = NotificationEventType.SCHEDULED,
                         id = notification.id,
                         detail = if (usedExact) "alarm_exact" else "alarm_inexact",
@@ -109,9 +108,8 @@ internal class NotificationSchedulerCore(
                 val usedExact = alarmBackend.scheduleAlarm(
                     id = notification.id,
                     triggerAtMillis = next,
-                    precision = trigger.precision,
                 )
-                emit(
+                notifyEvent(
                     type = NotificationEventType.SCHEDULED,
                     id = notification.id,
                     detail = if (usedExact) "wall_clock_exact" else "wall_clock_inexact",
@@ -129,7 +127,7 @@ internal class NotificationSchedulerCore(
                     intervalMinutes = trigger.intervalMinutes,
                     initialDelayMinutes = trigger.initialDelayMinutes,
                 )
-                emit(type = NotificationEventType.SCHEDULED, id = notification.id, detail = "work_periodic")
+                notifyEvent(type = NotificationEventType.SCHEDULED, id = notification.id, detail = "work_periodic")
                 ScheduleResult.Scheduled(
                     nextTriggerAtMillis = null,
                     usedExactAlarm = false,
@@ -142,7 +140,7 @@ internal class NotificationSchedulerCore(
         alarmBackend.cancelAlarm(id)
         workBackend.cancelWork(id)
         storage.remove(id)
-        emit(type = NotificationEventType.CANCELLED, id = id, detail = null)
+        notifyEvent(type = NotificationEventType.CANCELLED, id = id, detail = null)
     }
 
     override suspend fun cancelAll() {
@@ -150,7 +148,7 @@ internal class NotificationSchedulerCore(
         records.forEach { record ->
             alarmBackend.cancelAlarm(record.id)
             workBackend.cancelWork(record.id)
-            emit(type = NotificationEventType.CANCELLED, id = record.id, detail = "cancel_all")
+            notifyEvent(type = NotificationEventType.CANCELLED, id = record.id, detail = "cancel_all")
         }
         storage.clear()
     }
@@ -178,24 +176,18 @@ internal class NotificationSchedulerCore(
             )
             when (action) {
                 is ReconciliationAction.ArmAlarm -> {
-                    val precision = when (val t = domain.trigger) {
-                        is NotificationTrigger.AtTime -> t.precision
-                        is NotificationTrigger.WallClock -> t.precision
-                        is NotificationTrigger.Periodic -> return@forEach
-                    }
                     storage.updateNextTrigger(id = domain.id, nextTriggerAtMillis = action.triggerAtMillis)
                     alarmBackend.scheduleAlarm(
                         id = domain.id,
                         triggerAtMillis = action.triggerAtMillis,
-                        precision = precision,
                     )
-                    emit(type = NotificationEventType.RESCHEDULED, id = domain.id, detail = "armed")
+                    notifyEvent(type = NotificationEventType.RESCHEDULED, id = domain.id, detail = "armed")
                 }
 
                 ReconciliationAction.FireNowAndClear -> {
                     val posted = poster.post(id = domain.id, content = domain.content)
                     storage.remove(domain.id)
-                    emit(
+                    notifyEvent(
                         type = if (posted) NotificationEventType.POSTED else NotificationEventType.SKIPPED_PERMISSION,
                         id = domain.id,
                         detail = "grace_fire",
@@ -204,7 +196,7 @@ internal class NotificationSchedulerCore(
 
                 ReconciliationAction.DropExpired -> {
                     storage.remove(domain.id)
-                    emit(type = NotificationEventType.DROPPED_STALE, id = domain.id, detail = "expired_one_off")
+                    notifyEvent(type = NotificationEventType.DROPPED_STALE, id = domain.id, detail = "expired_one_off")
                 }
 
                 ReconciliationAction.ManagedByWorkManager -> Unit
@@ -221,7 +213,7 @@ internal class NotificationSchedulerCore(
         }
 
         val posted = poster.post(id = domain.id, content = domain.content)
-        emit(
+        notifyEvent(
             type = if (posted) NotificationEventType.POSTED else NotificationEventType.SKIPPED_PERMISSION,
             id = domain.id,
             detail = "alarm",
@@ -242,7 +234,6 @@ internal class NotificationSchedulerCore(
                 alarmBackend.scheduleAlarm(
                     id = domain.id,
                     triggerAtMillis = next,
-                    precision = trigger.precision,
                 )
             }
 
@@ -261,7 +252,7 @@ internal class NotificationSchedulerCore(
         }
 
         val posted = poster.post(id = domain.id, content = domain.content)
-        emit(
+        notifyEvent(
             type = if (posted) NotificationEventType.POSTED else NotificationEventType.SKIPPED_PERMISSION,
             id = domain.id,
             detail = "work",
@@ -272,7 +263,7 @@ internal class NotificationSchedulerCore(
         }
     }
 
-    private fun emit(
+    private fun notifyEvent(
         type: NotificationEventType,
         id: String,
         detail: String?,

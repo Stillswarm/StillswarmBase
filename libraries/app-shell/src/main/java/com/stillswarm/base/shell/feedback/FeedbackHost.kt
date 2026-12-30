@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -38,13 +39,22 @@ val LocalFeedbackController = staticCompositionLocalOf<FeedbackController?> { nu
 fun FeedbackHost(
     session: FeedbackSession,
     modifier: Modifier = Modifier,
+    onFeedbackOpened: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     var visible by remember { mutableStateOf(false) }
     var submitting by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val controller = remember { FeedbackController(onShow = { visible = true }) }
+    val currentOnFeedbackOpened by rememberUpdatedState(onFeedbackOpened)
+    val controller = remember {
+        FeedbackController(
+            onShow = {
+                visible = true
+                currentOnFeedbackOpened?.invoke()
+            },
+        )
+    }
     val sentText = stringResource(R.string.stillswarm_feedback_sent)
     val queuedText = stringResource(R.string.stillswarm_feedback_queued)
     val rejectedText = stringResource(R.string.stillswarm_feedback_rejected)

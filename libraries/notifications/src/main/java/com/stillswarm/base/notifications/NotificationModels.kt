@@ -23,18 +23,6 @@ data class NotificationChannelSpec(
     }
 }
 
-/**
- * Alarm precision requested for AlarmManager-backed triggers.
- *
- * [EXACT_IF_PERMITTED] uses exact timing only when the consuming app declares
- * `SCHEDULE_EXACT_ALARM` and the user has granted it; otherwise it falls back
- * gracefully to [INEXACT] without crashing.
- */
-enum class AlarmPrecision {
-    INEXACT,
-    EXACT_IF_PERMITTED,
-}
-
 /** Day of week values backed by [Calendar] constants for minSdk 24 compatibility. */
 enum class NotificationWeekday(val calendarValue: Int) {
     SUNDAY(Calendar.SUNDAY),
@@ -74,11 +62,11 @@ data class NotificationContent(
 sealed interface NotificationTrigger {
     /**
      * One-off notification trigger at [triggerAtMillis] (epoch ms).
-     * When [flexible] is true, runs via WorkManager; otherwise via AlarmManager.
+     * When [flexible] is true, runs via WorkManager; otherwise via AlarmManager
+     * (using exact timing whenever the app holds exact-alarm permission, else falling back safely).
      */
     data class AtTime(
         val triggerAtMillis: Long,
-        val precision: AlarmPrecision = AlarmPrecision.INEXACT,
         val flexible: Boolean = false,
         val missedGraceWindowMillis: Long = DEFAULT_MISSED_GRACE_WINDOW_MILLIS,
     ) : NotificationTrigger {
@@ -97,7 +85,6 @@ sealed interface NotificationTrigger {
         val hour: Int,
         val minute: Int,
         val daysOfWeek: Set<NotificationWeekday> = NotificationWeekday.all,
-        val precision: AlarmPrecision = AlarmPrecision.INEXACT,
     ) : NotificationTrigger {
         init {
             require(hour in HOURS_RANGE) { "hour must be in 0..23, got $hour" }

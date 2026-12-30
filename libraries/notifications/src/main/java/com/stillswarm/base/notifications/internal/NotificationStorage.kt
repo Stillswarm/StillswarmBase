@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
-import com.stillswarm.base.notifications.AlarmPrecision
 import com.stillswarm.base.notifications.NotificationContent
 import com.stillswarm.base.notifications.NotificationTrigger
 import com.stillswarm.base.notifications.NotificationWeekday
@@ -50,7 +49,6 @@ internal data class StoredNotificationContent(
 internal data class StoredTrigger(
     val type: String,
     val triggerAtMillis: Long? = null,
-    val precision: String = AlarmPrecision.INEXACT.name,
     val flexible: Boolean = false,
     val missedGraceWindowMillis: Long = NotificationTrigger.DEFAULT_MISSED_GRACE_WINDOW_MILLIS,
     val hour: Int? = null,
@@ -100,14 +98,12 @@ private fun NotificationTrigger.toStored(): StoredTrigger =
         is NotificationTrigger.AtTime -> StoredTrigger(
             type = TYPE_AT_TIME,
             triggerAtMillis = triggerAtMillis,
-            precision = precision.name,
             flexible = flexible,
             missedGraceWindowMillis = missedGraceWindowMillis,
         )
 
         is NotificationTrigger.WallClock -> StoredTrigger(
             type = TYPE_WALL_CLOCK,
-            precision = precision.name,
             hour = hour,
             minute = minute,
             daysOfWeek = daysOfWeek.map { it.name },
@@ -126,7 +122,6 @@ private fun StoredTrigger.toDomain(): NotificationTrigger? {
             val at = triggerAtMillis ?: return null
             NotificationTrigger.AtTime(
                 triggerAtMillis = at,
-                precision = precision.toAlarmPrecision(),
                 flexible = flexible,
                 missedGraceWindowMillis = missedGraceWindowMillis,
             )
@@ -143,7 +138,6 @@ private fun StoredTrigger.toDomain(): NotificationTrigger? {
                 hour = h,
                 minute = m,
                 daysOfWeek = days,
-                precision = precision.toAlarmPrecision(),
             )
         }
 
@@ -158,9 +152,6 @@ private fun StoredTrigger.toDomain(): NotificationTrigger? {
         else -> null
     }
 }
-
-private fun String.toAlarmPrecision(): AlarmPrecision =
-    AlarmPrecision.entries.firstOrNull { it.name == this } ?: AlarmPrecision.INEXACT
 
 private const val TYPE_AT_TIME = "at_time"
 private const val TYPE_WALL_CLOCK = "wall_clock"

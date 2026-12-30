@@ -1,11 +1,3 @@
-public enum com.stillswarm.base.notifications.AlarmPrecision {
-	public static final field com.stillswarm.base.notifications.AlarmPrecision EXACT_IF_PERMITTED
-	public static final field com.stillswarm.base.notifications.AlarmPrecision INEXACT
-	public static fun getEntries(): kotlin.enums.EnumEntries
-	public static fun valueOf(java.lang.String): com.stillswarm.base.notifications.AlarmPrecision
-	public static fun values(): com.stillswarm.base.notifications.AlarmPrecision[]
-}
-
 public enum com.stillswarm.base.notifications.NotificationEventType {
 	public static final field com.stillswarm.base.notifications.NotificationEventType CANCELLED
 	public static final field com.stillswarm.base.notifications.NotificationEventType DROPPED_STALE
@@ -124,15 +116,13 @@ public final class com.stillswarm.base.notifications.NotificationSettingsIntents
 }
 
 public final class com.stillswarm.base.notifications.NotificationTrigger$AtTime : com.stillswarm.base.notifications.NotificationTrigger {
-	public constructor (long, com.stillswarm.base.notifications.AlarmPrecision, boolean, long)
+	public constructor (long, boolean, long)
 	public final fun component1(): long
-	public final fun component2(): com.stillswarm.base.notifications.AlarmPrecision
-	public final fun component3(): boolean
-	public final fun component4(): long
-	public final fun copy(long, com.stillswarm.base.notifications.AlarmPrecision, boolean, long): com.stillswarm.base.notifications.NotificationTrigger$AtTime
+	public final fun component2(): boolean
+	public final fun component3(): long
+	public final fun copy(long, boolean, long): com.stillswarm.base.notifications.NotificationTrigger$AtTime
 	public final fun getFlexible(): boolean
 	public final fun getMissedGraceWindowMillis(): long
-	public final fun getPrecision(): com.stillswarm.base.notifications.AlarmPrecision
 	public final fun getTriggerAtMillis(): long
 	public fun equals(java.lang.Object): boolean
 	public fun hashCode(): int
@@ -157,16 +147,14 @@ public final class com.stillswarm.base.notifications.NotificationTrigger$Periodi
 }
 
 public final class com.stillswarm.base.notifications.NotificationTrigger$WallClock : com.stillswarm.base.notifications.NotificationTrigger {
-	public constructor (int, int, java.util.Set, com.stillswarm.base.notifications.AlarmPrecision)
+	public constructor (int, int, java.util.Set)
 	public final fun component1(): int
 	public final fun component2(): int
 	public final fun component3(): java.util.Set
-	public final fun component4(): com.stillswarm.base.notifications.AlarmPrecision
-	public final fun copy(int, int, java.util.Set, com.stillswarm.base.notifications.AlarmPrecision): com.stillswarm.base.notifications.NotificationTrigger$WallClock
+	public final fun copy(int, int, java.util.Set): com.stillswarm.base.notifications.NotificationTrigger$WallClock
 	public final fun getDaysOfWeek(): java.util.Set
 	public final fun getHour(): int
 	public final fun getMinute(): int
-	public final fun getPrecision(): com.stillswarm.base.notifications.AlarmPrecision
 	public fun equals(java.lang.Object): boolean
 	public fun hashCode(): int
 	public fun toString(): java.lang.String

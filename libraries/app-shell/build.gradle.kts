@@ -22,6 +22,7 @@ dependencies {
     api(project(":libraries:ui"))
     api(project(":libraries:navigation"))
     api(project(":libraries:feedback"))
+    api(project(":libraries:growth"))
     api(project(":libraries:notifications"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)

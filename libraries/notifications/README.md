@@ -60,8 +60,9 @@ notifications.schedule(
   `WorkManager`.
 - `NotificationTrigger.Periodic` (minimum 15 minutes) uses `WorkManager`.
 - The library manifest declares **only** `POST_NOTIFICATIONS` and `RECEIVE_BOOT_COMPLETED`.
-  Apps needing exact timing opt in via `SCHEDULE_EXACT_ALARM` in their own manifest and pass
-  `AlarmPrecision.EXACT_IF_PERMITTED`; otherwise scheduling falls back gracefully to inexact alarms.
+  `AlarmManager` calls `setExactAndAllowWhileIdle` whenever the app holds exact-alarm permission
+  (e.g. if the shell app declares `SCHEDULE_EXACT_ALARM` and the user grants it); otherwise it
+  falls back gracefully to `setAndAllowWhileIdle`.
 
 ## Reboot & Permission Behaviour
 

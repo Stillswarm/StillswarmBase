@@ -9,7 +9,8 @@
     <!--
         Intentionally omits SCHEDULE_EXACT_ALARM / USE_EXACT_ALARM to keep all shell apps
         Google Play exact-alarm policy safe by default. Apps needing exact timing opt in
-        via their own app manifest and AlarmPrecision.EXACT_IF_PERMITTED.
+        via their own app manifest; AlarmManager automatically uses exact timing when granted
+        and falls back gracefully to inexact alarms otherwise.
     -->
     <application>
         <receiver

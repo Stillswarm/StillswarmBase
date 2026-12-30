@@ -185,4 +185,46 @@ class ComponentInteractionTest {
         }
         compose.onNodeWithText("Settings").assertDoesNotExist()
     }
+
+    @Test
+    fun dialogWithoutDismissTextHidesCancelButton() {
+        var confirmed = 0
+        compose.setContent {
+            StillswarmTheme {
+                AppDialog(
+                    title = "Update required",
+                    confirmText = "Update",
+                    onConfirm = { confirmed++ },
+                    onDismissRequest = {},
+                    dismissText = null,
+                ) {
+                    Text(text = "Please update to continue.")
+                }
+            }
+        }
+        compose.onNodeWithText("Cancel").assertDoesNotExist()
+        compose.onNodeWithText("Update").performClick()
+        compose.runOnIdle { assertEquals(1, confirmed) }
+    }
+
+    @Test
+    fun snackbarActionReturnsActionPerformed() {
+        val host = SnackbarHostState()
+        var result: SnackbarResult? = null
+        compose.setContent {
+            StillswarmTheme {
+                AppSnackbarHost(hostState = host)
+                LaunchedEffect(Unit) {
+                    result = host.showAppSnackbar(
+                        message = "Something went wrong",
+                        duration = SnackbarDuration.Indefinite,
+                        actionLabel = "Send feedback",
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText("Something went wrong").assertIsDisplayed()
+        compose.onNodeWithText("Send feedback").performClick()
+        compose.runOnIdle { assertEquals(SnackbarResult.ActionPerformed, result) }
+    }
 }

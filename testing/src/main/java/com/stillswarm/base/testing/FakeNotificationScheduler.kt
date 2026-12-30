@@ -1,6 +1,5 @@
 package com.stillswarm.base.testing
 
-import com.stillswarm.base.notifications.AlarmPrecision
 import com.stillswarm.base.notifications.NotificationChannelSpec
 import com.stillswarm.base.notifications.NotificationContent
 import com.stillswarm.base.notifications.NotificationScheduleCalculator
@@ -64,9 +63,7 @@ class FakeNotificationScheduler(
                     scheduledMap.value = scheduledMap.value + (notification.id to notification)
                     ScheduleResult.Scheduled(
                         nextTriggerAtMillis = trigger.triggerAtMillis,
-                        usedExactAlarm = !trigger.flexible &&
-                            trigger.precision == AlarmPrecision.EXACT_IF_PERMITTED &&
-                            exactAlarmsAllowed,
+                        usedExactAlarm = !trigger.flexible && exactAlarmsAllowed,
                     )
                 }
             }
@@ -82,7 +79,7 @@ class FakeNotificationScheduler(
                 scheduledMap.value = scheduledMap.value + (notification.id to notification)
                 ScheduleResult.Scheduled(
                     nextTriggerAtMillis = next,
-                    usedExactAlarm = trigger.precision == AlarmPrecision.EXACT_IF_PERMITTED && exactAlarmsAllowed,
+                    usedExactAlarm = exactAlarmsAllowed,
                 )
             }
 
