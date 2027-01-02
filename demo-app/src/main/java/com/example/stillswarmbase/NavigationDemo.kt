@@ -29,6 +29,8 @@ import com.stillswarm.base.navigation.Navigator
 import com.stillswarm.base.shell.NavigationHandler
 import com.stillswarm.base.shell.StillswarmAppShell
 import com.stillswarm.base.shell.feedback.FeedbackHost
+import com.stillswarm.base.shell.LocalShellAnalytics
+import androidx.compose.runtime.CompositionLocalProvider
 import com.stillswarm.base.shell.pages.AboutScreen
 import com.stillswarm.base.shell.rememberActiveTabIndex
 import com.stillswarm.base.storage.defaultPreferenceStore
@@ -240,10 +242,12 @@ internal fun NavigationDemo(coordinator: NavigationCoordinator) {
             }
         }
         if (session != null) {
-            FeedbackHost(
-                session = session,
-                content = hostContent,
-            )
+            CompositionLocalProvider(LocalShellAnalytics provides demoApp.telemetry) {
+                FeedbackHost(
+                    session = session,
+                    content = hostContent,
+                )
+            }
         } else {
             hostContent()
         }

@@ -26,6 +26,15 @@ public enum com.stillswarm.base.feedback.FeedbackValidationIssue {
 	public static fun values(): com.stillswarm.base.feedback.FeedbackValidationIssue[]
 }
 
+public enum com.stillswarm.base.feedback.ScreenshotOutcome {
+	public static final field com.stillswarm.base.feedback.ScreenshotOutcome Omitted
+	public static final field com.stillswarm.base.feedback.ScreenshotOutcome Stored
+	public static final field com.stillswarm.base.feedback.ScreenshotOutcome Unconfirmed
+	public static fun getEntries(): kotlin.enums.EnumEntries
+	public static fun valueOf(java.lang.String): com.stillswarm.base.feedback.ScreenshotOutcome
+	public static fun values(): com.stillswarm.base.feedback.ScreenshotOutcome[]
+}
+
 public final class com.stillswarm.base.feedback.AppBuildMetadata {
 	public constructor (java.lang.String, java.lang.String, long)
 	public final fun component1(): java.lang.String
@@ -43,6 +52,11 @@ public final class com.stillswarm.base.feedback.AppBuildMetadata {
 
 public final class com.stillswarm.base.feedback.AppBuildMetadata$Companion {
 	public final fun fromContext(android.content.Context): com.stillswarm.base.feedback.AppBuildMetadata
+}
+
+public final class com.stillswarm.base.feedback.DisabledFeedbackTransport : com.stillswarm.base.feedback.FeedbackTransport {
+	public fun send(com.stillswarm.base.feedback.FeedbackPayload, kotlin.coroutines.Continuation): java.lang.Object
+	public static final field com.stillswarm.base.feedback.DisabledFeedbackTransport INSTANCE
 }
 
 public final class com.stillswarm.base.feedback.FeedbackContextCollectorKt {
@@ -168,11 +182,35 @@ public final class com.stillswarm.base.feedback.FeedbackQueueState {
 	public fun toString(): java.lang.String
 }
 
+public final class com.stillswarm.base.feedback.FeedbackReceipt {
+	public final fun attach(com.stillswarm.base.feedback.FeedbackScreenshot, kotlin.coroutines.Continuation): java.lang.Object
+	public final fun getResult(): com.stillswarm.base.feedback.FeedbackSubmitResult
+	public static final field long UPLOAD_TIMEOUT_MS
+}
+
+public final class com.stillswarm.base.feedback.FeedbackResponse {
+	public constructor (com.stillswarm.base.feedback.FeedbackTransportResult, com.stillswarm.base.feedback.ScreenshotUpload)
+	public final fun getResult(): com.stillswarm.base.feedback.FeedbackTransportResult
+	public final fun getUpload(): com.stillswarm.base.feedback.ScreenshotUpload
+}
+
+public final class com.stillswarm.base.feedback.FeedbackScreenshot {
+	public constructor (byte[])
+	public static final field com.stillswarm.base.feedback.FeedbackScreenshot$Companion Companion
+	public static final field int MAX_BYTES
+}
+
+public final class com.stillswarm.base.feedback.FeedbackScreenshot$Companion {
+}
+
 public final class com.stillswarm.base.feedback.FeedbackSession {
 	public constructor (com.stillswarm.base.storage.PreferenceStore, com.stillswarm.base.feedback.FeedbackTransport, com.stillswarm.base.feedback.FeedbackDiagnosticsCollector, java.lang.String, int, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0)
 	public final fun flushPending(kotlin.coroutines.Continuation): java.lang.Object
+	public final fun getEnabled(): boolean
 	public final fun getState(): kotlinx.coroutines.flow.StateFlow
+	public final fun screenshotsAvailable(kotlin.coroutines.Continuation): java.lang.Object
 	public final fun submit(com.stillswarm.base.feedback.FeedbackDraft, kotlin.coroutines.Continuation): java.lang.Object
+	public final fun submitReport(com.stillswarm.base.feedback.FeedbackDraft, boolean, java.lang.String, kotlin.coroutines.Continuation): java.lang.Object
 	public static final field com.stillswarm.base.feedback.FeedbackSession$Companion Companion
 	public static final field int DEFAULT_MAX_QUEUE
 }
@@ -248,8 +286,10 @@ public final class com.stillswarm.base.feedback.FeedbackTransportResult$Transien
 	public fun toString(): java.lang.String
 }
 
-public final class com.stillswarm.base.feedback.HttpUrlConnectionFeedbackTransport : com.stillswarm.base.feedback.FeedbackTransport {
+public final class com.stillswarm.base.feedback.HttpUrlConnectionFeedbackTransport : com.stillswarm.base.feedback.ScreenshotFeedbackTransport {
 	public constructor (java.lang.String, com.stillswarm.base.feedback.AttestationTokenProvider, kotlin.jvm.functions.Function1)
+	public fun requestUpload(com.stillswarm.base.feedback.FeedbackPayload, kotlin.coroutines.Continuation): java.lang.Object
+	public fun screenshotsAvailable(kotlin.coroutines.Continuation): java.lang.Object
 	public fun send(com.stillswarm.base.feedback.FeedbackPayload, kotlin.coroutines.Continuation): java.lang.Object
 }
 
@@ -273,5 +313,14 @@ public interface com.stillswarm.base.feedback.FeedbackTransport {
 }
 
 public interface com.stillswarm.base.feedback.FeedbackTransportResult {
+}
+
+public interface com.stillswarm.base.feedback.ScreenshotFeedbackTransport : com.stillswarm.base.feedback.FeedbackTransport {
+	public abstract fun requestUpload(com.stillswarm.base.feedback.FeedbackPayload, kotlin.coroutines.Continuation): java.lang.Object
+	public abstract fun screenshotsAvailable(kotlin.coroutines.Continuation): java.lang.Object
+}
+
+public interface com.stillswarm.base.feedback.ScreenshotUpload {
+	public abstract fun send(byte[], kotlin.coroutines.Continuation): java.lang.Object
 }
 

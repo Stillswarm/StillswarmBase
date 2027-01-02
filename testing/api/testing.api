@@ -32,12 +32,17 @@ public final class com.stillswarm.base.testing.FakeBilling : com.stillswarm.base
 public final class com.stillswarm.base.testing.FakeBilling$Companion {
 }
 
-public final class com.stillswarm.base.testing.FakeFeedbackTransport : com.stillswarm.base.feedback.FeedbackTransport {
+public final class com.stillswarm.base.testing.FakeFeedbackTransport : com.stillswarm.base.feedback.ScreenshotFeedbackTransport {
 	public constructor ()
 	public constructor (com.stillswarm.base.feedback.FeedbackTransportResult)
 	public final fun getNextResult(): com.stillswarm.base.feedback.FeedbackTransportResult
 	public final fun getRequests(): java.util.List
+	public final fun getScreenshotOutcome(): com.stillswarm.base.feedback.ScreenshotOutcome
+	public final fun getUploadCount(): int
 	public final fun setNextResult(com.stillswarm.base.feedback.FeedbackTransportResult): void
+	public final fun setScreenshotOutcome(com.stillswarm.base.feedback.ScreenshotOutcome): void
+	public fun requestUpload(com.stillswarm.base.feedback.FeedbackPayload, kotlin.coroutines.Continuation): java.lang.Object
+	public fun screenshotsAvailable(kotlin.coroutines.Continuation): java.lang.Object
 	public fun send(com.stillswarm.base.feedback.FeedbackPayload, kotlin.coroutines.Continuation): java.lang.Object
 }
 

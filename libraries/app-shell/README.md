@@ -102,3 +102,8 @@ to `LocalFeedbackController`, and provides `LocalStoreListingOpener` so `Setting
 Pass `onFeedbackOpened = { scope.launch { reviewSession.recordFeedbackOpened() } }` to `FeedbackHost`
 so opening the feedback sheet suppresses upcoming In-App Review prompts.
 
+### Bug screenshot picker
+
+Only Bug offers a system image picker when the relay advertises support. Source PNG, JPEG and WebP files are bounded at 12 MiB. Preview and remove before sending. Android re-encodes the selected image to a JPEG up to 2,048 pixels per side and 1 MiB. The host closes after text acceptance, attempts one upload and reports its outcome. Offline submissions queue text only. Changing category or leaving the form discards the screenshot. Diagnostic details are expandable.
+
+Provide `LocalShellAnalytics` with the app's analytics instance for explicit shared interactions. The default is a no-op. `ShellImpression` records a presentation on composition entry. `shellClick` records an accepted action. Only predefined IDs are allowed. Screen tracking stays in navigation.

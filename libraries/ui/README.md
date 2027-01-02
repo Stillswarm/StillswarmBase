@@ -84,3 +84,5 @@ The demo depends on `androidx.compose.material:material-icons-extended` and uses
 Dialog actions retain FlowRow: when larger text or longer labels no longer fit side by side, actions wrap instead of clipping. Each action keeps its accessible touch target despite the compact visible padding.
 
 Call-site conventions are recorded in the root AGENTS.md and .cursor/rules/kotlin-conventions.mdc.
+
+The outer Stillswarm theme applies system bar icon contrast. `AppPickerField` makes the label, value and icon one accessible action. `AppTimePickerDialog` follows the system clock format with a ripple-free clock and keyboard toggle.

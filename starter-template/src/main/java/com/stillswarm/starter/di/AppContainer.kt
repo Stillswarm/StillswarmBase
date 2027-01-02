@@ -17,7 +17,7 @@ import com.stillswarm.base.feedback.AppBuildMetadata
 import com.stillswarm.base.feedback.FeedbackDiagnosticsCollector
 import com.stillswarm.base.feedback.FeedbackSession
 import com.stillswarm.base.feedback.FeedbackTransport
-import com.stillswarm.base.feedback.FeedbackTransportResult
+import com.stillswarm.base.feedback.DisabledFeedbackTransport
 import com.stillswarm.base.feedback.HttpUrlConnectionFeedbackTransport
 import com.stillswarm.base.feedback.preferenceFeedbackClientIdProvider
 import com.stillswarm.base.firebase.appcheck.FirebaseAppCheckTokenProvider
@@ -197,7 +197,7 @@ class DefaultAppContainer(context: Context) : AppContainer {
             ),
         )
         if (hasLiveFirebaseProject()) {
-            FirebaseAppCheckTokenProvider.installPlayIntegrity()
+            installAppCheckProvider()
         }
         appScope.launch {
             val prefs = preferencesRepository.observe().first()
@@ -260,7 +260,7 @@ class DefaultAppContainer(context: Context) : AppContainer {
     private fun createFeedbackTransport(): FeedbackTransport {
         val relayUrl = BuildConfig.FEEDBACK_RELAY_URL
         if (relayUrl.isBlank()) {
-            return FeedbackTransport { FeedbackTransportResult.Delivered(issueNumber = null) }
+            return DisabledFeedbackTransport
         }
         return HttpUrlConnectionFeedbackTransport(
             relayBaseUrl = relayUrl,

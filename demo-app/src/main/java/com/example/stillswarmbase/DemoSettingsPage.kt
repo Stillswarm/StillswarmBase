@@ -1,5 +1,13 @@
 package com.example.stillswarmbase
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.stillswarm.base.ui.components.AppPickerField
+import com.stillswarm.base.ui.components.AppTimePickerDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.material3.Text
@@ -15,6 +23,22 @@ internal fun DemoSettingsPage(
 ) {
     val settings by model.settings.collectAsStateWithLifecycle()
     val error by model.error.collectAsStateWithLifecycle()
+    val app = LocalContext.current.applicationContext as? DemoApplication
+    var open by rememberSaveable { mutableStateOf(false) }
+    var hour by rememberSaveable { mutableStateOf(9) }
+    var minute by rememberSaveable { mutableStateOf(0) }
+    if (open) {
+        AppTimePickerDialog(
+            title = "Choose time",
+            hour = hour,
+            minute = minute,
+            onDismiss = { open = false },
+        ) { h, m ->
+            hour = h
+            minute = m
+            open = false
+        }
+    }
     SettingsScreen(
         onBack = onBack,
         bottomBar = bottomBar,
@@ -27,6 +51,25 @@ internal fun DemoSettingsPage(
                     onClick = model::load,
                 )
             }
+        }
+        if (app != null && BuildConfig.FEEDBACK_RELAY_URL.isBlank()) {
+            item {
+                SettingsSection(title = "Local feedback demo") {
+                    SettingsSwitchRow(
+                        title = "Simulate screenshot failure",
+                        checked = app.simulateImageFailure,
+                        onCheckedChange = { app.simulateImageFailure = it },
+                        summary = "Reports and images stay on this device.",
+                    )
+                }
+            }
+        }
+        item {
+            AppPickerField(
+                label = "Time picker demo",
+                value = "$hour:" + minute.toString().padStart(2, '0'),
+                icon = Icons.Rounded.Edit,
+            ) { open = true }
         }
         val current = settings
         if (current == null) item { Text(text = "Loading settings…") }

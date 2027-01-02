@@ -28,7 +28,17 @@ APP_REGISTRY_JSON = """
 """
 # Emergency incident kill switch ("true" rejects all POSTs with 503 so clients queue offline).
 FEEDBACK_DISABLED = "false"
+# Enable only after provisioning a private bucket and the 30-day bugs/ lifecycle rule.
+SCREENSHOTS_ENABLED = "false"
 # Never set to true in production.
 ALLOW_UNATTESTED_DEV = "false"
 
 # Secrets (wrangler secret put): GITHUB_APP_ID, GITHUB_APP_INSTALLATION_ID, GITHUB_APP_PRIVATE_KEY_PEM
+
+# Uncomment after provisioning. Replace the example bucket name with the actual private bucket.
+# [images]
+# binding = "IMAGES"
+#
+# [[r2_buckets]]
+# binding = "SCREENSHOTS"
+# bucket_name = "stillswarm-feedback-screenshots"

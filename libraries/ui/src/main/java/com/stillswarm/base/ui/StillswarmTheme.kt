@@ -1,5 +1,11 @@
 package com.stillswarm.base.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +25,18 @@ fun StillswarmTheme(
     typography: Typography = StillswarmTypography,
     content: @Composable () -> Unit,
 ) {
+    if (LocalStillswarmDarkTheme.current == null) {
+        val view = LocalView.current
+        val window = view.context.activity()?.window
+        if (!view.isInEditMode && window != null) {
+            SideEffect {
+                WindowCompat.getInsetsController(window, view).apply {
+                    isAppearanceLightStatusBars = !darkTheme
+                    isAppearanceLightNavigationBars = !darkTheme
+                }
+            }
+        }
+    }
     CompositionLocalProvider(LocalStillswarmDarkTheme provides darkTheme) {
         MaterialTheme(
             colorScheme = if (darkTheme) darkColorScheme else lightColorScheme,
@@ -35,4 +53,10 @@ fun StillswarmBaseTheme(
     content: @Composable () -> Unit,
 ) {
     StillswarmTheme(darkTheme = darkTheme, content = content)
+}
+
+private tailrec fun Context.activity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.activity()
+    else -> null
 }

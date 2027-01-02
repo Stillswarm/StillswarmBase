@@ -252,11 +252,11 @@ for src_path in src_root.rglob("*"):
     rel = src_path.relative_to(src_root)
     if rel.parts[0] in skip_top:
         continue
-    if src_path.is_dir():
+    if src_path.is_dir() or src_path.name == "google-services.json":
         continue
 
     rel_str = rel.as_posix()
-    for split in ("src/main/java", "src/test/java", "src/androidTest/java"):
+    for split in ("src/main/java", "src/debug/java", "src/release/java", "src/test/java", "src/androidTest/java"):
         prefix = f"{split}/{old_pkg_rel.as_posix()}/"
         if rel_str.startswith(prefix):
             tail = rel_str[len(prefix):]
@@ -267,6 +267,8 @@ for src_path in src_root.rglob("*"):
     dst_path.parent.mkdir(parents=True, exist_ok=True)
     if src_path.suffix.lower() in text_suffixes:
         content = src_path.read_text(encoding="utf-8")
+        if rel_str == "build.gradle.kts":
+            content = content.replace("alias(libs.plugins.android.application)", "alias(libs.plugins.android.application)\n    alias(libs.plugins.play.publisher)", 1)
         content = content.replace("com.stillswarm.starter", pkg)
         content = content.replace("Theme.StillswarmStarter", theme_name)
         content = content.replace("stillswarm-starter-ci-placeholder", f"{scheme}-ci-placeholder")
@@ -291,6 +293,9 @@ PY
 
 cp "$REPO_ROOT/starter-template/.agents/skills/triage-feedback/SKILL.md" \
   "$OUTPUT_ABS/.agents/skills/triage-feedback/SKILL.md"
+for check in verify-release-config.py test-release-config.py; do
+  sed "s/com\\.stillswarm\\.starter/$PACKAGE_NAME/g" "$REPO_ROOT/starter-template/ci-templates/$check" > "$OUTPUT_ABS/scripts/$check"
+done
 cp "$REPO_ROOT/starter-template/ci-templates/ci.yml" "$OUTPUT_ABS/.github/workflows/ci.yml"
 cp "$REPO_ROOT/starter-template/ci-templates/release.yml" "$OUTPUT_ABS/.github/workflows/release.yml"
 
