@@ -172,6 +172,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.core)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
+    debugImplementation(libs.firebase.appcheck.debug)
 
     testImplementation("com.stillswarm.base:foundation-testing:$foundationVersion")
     testImplementation(libs.junit)

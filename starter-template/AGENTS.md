@@ -51,4 +51,5 @@ Run locally before pushing a `feature/*` branch:
 Releases use **Option A (Manual Trigger)** via `.github/workflows/release.yml`:
 1. Trigger `mode = prepare-pr` with `version = x.y.z` (bumps `app/version.properties` and `app/src/main/play/screenshots-review.json`).
 2. Merge the release PR once `CI` is green.
-3. Trigger `mode = publish` on `master` (verifies SemVer tag + screenshots, builds signed R8 AAB `< 15 MiB`, uploads to Play Closed Testing, and tags `v<versionName>`).
+3. Configure `FIREBASE_GOOGLE_SERVICES_JSON`, `BILLING_PRODUCT_ID`, `BILLING_PUBLIC_KEY` and `FEEDBACK_RELAY_URL` for publication.
+4. Trigger `mode = publish` on the default branch (verifies SemVer tag + screenshots, builds signed R8 AAB `< 15 MiB`, uploads to Play Closed Testing, and tags `v<versionName>`).

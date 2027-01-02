@@ -1,3 +1,14 @@
+public enum com.stillswarm.base.shell.ShellAction {
+	public static final field com.stillswarm.base.shell.ShellAction ChooseScreenshot
+	public static final field com.stillswarm.base.shell.ShellAction Feedback
+	public static final field com.stillswarm.base.shell.ShellAction FeedbackDetails
+	public static final field com.stillswarm.base.shell.ShellAction RemoveScreenshot
+	public static final field com.stillswarm.base.shell.ShellAction SubmitFeedback
+	public static fun getEntries(): kotlin.enums.EnumEntries
+	public static fun valueOf(java.lang.String): com.stillswarm.base.shell.ShellAction
+	public static fun values(): com.stillswarm.base.shell.ShellAction[]
+}
+
 public final class com.stillswarm.base.shell.ActiveTabIndexKt {
 	public static final fun rememberActiveTabIndex(androidx.navigation.NavHostController, java.util.List, androidx.compose.runtime.Composer, int): int
 }
@@ -5,6 +16,12 @@ public final class com.stillswarm.base.shell.ActiveTabIndexKt {
 public final class com.stillswarm.base.shell.NavigationHandlerKt {
 	public static final fun NavigationHandler(com.stillswarm.base.navigation.NavigationCoordinator, androidx.navigation.NavHostController, androidx.compose.runtime.Composer, int): void
 	public static final fun NavigationHandler(com.stillswarm.base.navigation.NavigationCoordinator, androidx.navigation.NavHostController, kotlin.jvm.functions.Function1, androidx.compose.runtime.Composer, int): void
+}
+
+public final class com.stillswarm.base.shell.ShellAnalyticsKt {
+	public static final fun ShellImpression(com.stillswarm.base.shell.ShellAction, androidx.compose.runtime.Composer, int): void
+	public static final fun getLocalShellAnalytics(): androidx.compose.runtime.ProvidableCompositionLocal
+	public static final fun shellClick(com.stillswarm.base.telemetry.Analytics, com.stillswarm.base.shell.ShellAction): void
 }
 
 public final class com.stillswarm.base.shell.StillswarmAppShellKt {

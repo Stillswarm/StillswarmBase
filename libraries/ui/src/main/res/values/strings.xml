@@ -3,4 +3,6 @@
     <string name="stillswarm_dismiss_notification">Dismiss notification</string>
     <string name="stillswarm_clear">Clear</string>
     <string name="stillswarm_remove">Remove</string>
+    <string name="stillswarm_clock_mode">Use clock</string>
+    <string name="stillswarm_type_time">Type time</string>
 </resources>

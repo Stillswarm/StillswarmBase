@@ -1,6 +1,8 @@
 package com.example.stillswarmbase
 
 import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
@@ -16,6 +18,10 @@ import com.stillswarm.base.feedback.FeedbackDiagnosticsCollector
 import com.stillswarm.base.feedback.FeedbackSession
 import com.stillswarm.base.feedback.FeedbackTransport
 import com.stillswarm.base.feedback.FeedbackTransportResult
+import com.stillswarm.base.feedback.FeedbackResponse
+import com.stillswarm.base.feedback.FeedbackPayload
+import com.stillswarm.base.feedback.ScreenshotFeedbackTransport
+import com.stillswarm.base.feedback.ScreenshotOutcome
 import com.stillswarm.base.feedback.HttpUrlConnectionFeedbackTransport
 import com.stillswarm.base.feedback.preferenceFeedbackClientIdProvider
 import com.stillswarm.base.notifications.AndroidNotificationConfig
@@ -88,10 +94,19 @@ open class DemoApplication : Application() {
 
     private lateinit var bufferedTelemetry: BufferedTelemetry
 
+    internal var simulateImageFailure by androidx.compose.runtime.mutableStateOf(false)
+
     /** Real relay when `feedback.relayUrl` is set in local.properties; otherwise reports are accepted locally. */
     protected open fun createFeedbackTransport(): FeedbackTransport =
         if (BuildConfig.FEEDBACK_RELAY_URL.isBlank()) {
-            FeedbackTransport { FeedbackTransportResult.Delivered(issueNumber = null) }
+            object : ScreenshotFeedbackTransport {
+                override suspend fun send(payload: FeedbackPayload) = FeedbackTransportResult.Delivered(null)
+                override suspend fun screenshotsAvailable() = true
+                override suspend fun requestUpload(payload: FeedbackPayload): FeedbackResponse =
+                    FeedbackResponse(send(payload)) {
+                        if (simulateImageFailure) ScreenshotOutcome.Omitted else ScreenshotOutcome.Stored
+                    }
+            }
         } else {
             HttpUrlConnectionFeedbackTransport(
                 relayBaseUrl = BuildConfig.FEEDBACK_RELAY_URL,
@@ -156,6 +171,9 @@ open class DemoApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        if (BuildConfig.FEEDBACK_RELAY_URL.startsWith("https://")) {
+            FirebaseAppCheckTokenProvider.installPlayIntegrity()
+        }
         bufferedTelemetry = BufferedTelemetry(delegate = createTelemetry())
         telemetry = bufferedTelemetry
         notificationScheduler = StillswarmNotifications.initialize(

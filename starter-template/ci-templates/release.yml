@@ -3,16 +3,15 @@
 #   - STILLSWARM_PACKAGES_TOKEN (classic read:packages)
 #   - ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
 #   - PLAY_SERVICE_ACCOUNT_JSON (Google Play Developer API service account)
-# Optional repository secrets/vars:
 #   - FIREBASE_GOOGLE_SERVICES_JSON (real google-services.json content)
-#   - BILLING_PRODUCT_ID, BILLING_PUBLIC_KEY, FEEDBACK_RELAY_URL (vars)
+# Required repository variables: BILLING_PRODUCT_ID, BILLING_PUBLIC_KEY, FEEDBACK_RELAY_URL
 name: Release Shell App (Option A)
 
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'prepare-pr: bump app/version.properties & screenshot marker via PR; publish: build, tag & upload master'
+        description: 'prepare-pr: bump app/version.properties & screenshot marker via PR; publish: build, tag & upload the default branch'
         required: true
         type: choice
         default: publish
@@ -51,7 +50,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: master
+          ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
 
       - name: Validate target versionName against app/version.properties and v* tags
@@ -66,6 +65,7 @@ jobs:
       - name: Bump app/version.properties, screenshots-review.json, and open Release PR
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           TARGET_VERSION: ${{ steps.ver.outputs.version }}
           SHOTS_UPDATED: ${{ github.event.inputs.screenshots_updated }}
           SHOTS_REASON: ${{ github.event.inputs.screenshots_reason }}
@@ -94,7 +94,7 @@ jobs:
           git push -f -u origin "$branch"
           if ! gh pr view "$branch" >/dev/null 2>&1; then
             gh pr create \
-              --base master \
+              --base "$DEFAULT_BRANCH" \
               --head "$branch" \
               --title "Release v${TARGET_VERSION}" \
               --body "Bumps \`versionName=${TARGET_VERSION}\` in \`app/version.properties\` and updates \`screenshots-review.json\`. Add any new screenshots to this branch if needed, merge when CI is green, then run **Release Shell App (Option A)** with \`mode=publish\`."
@@ -104,15 +104,29 @@ jobs:
     if: github.event.inputs.mode == 'publish'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Both bundleRelease and the Play upload can configure or rebuild the app.
+    env:
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      BILLING_PRODUCT_ID: ${{ vars.BILLING_PRODUCT_ID }}
+      BILLING_PUBLIC_KEY: ${{ vars.BILLING_PUBLIC_KEY }}
+      FEEDBACK_RELAY_URL: ${{ vars.FEEDBACK_RELAY_URL }}
     steps:
-      - name: Ensure workflow runs from master
+      - name: Ensure workflow runs from the default branch
         shell: bash
         run: |
-          [[ "$GITHUB_REF" == "refs/heads/master" ]] || { echo "Publish mode must run on master"; exit 1; }
+          [[ "$GITHUB_REF" == "refs/heads/$DEFAULT_BRANCH" ]] || { echo "Publish mode must run on $DEFAULT_BRANCH"; exit 1; }
 
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Require live shell Firebase, Play Billing and feedback configuration
+        env:
+          FIREBASE_GOOGLE_SERVICES_JSON: ${{ secrets.FIREBASE_GOOGLE_SERVICES_JSON }}
+        shell: bash
+        run: |
+          printf '%s' "$FIREBASE_GOOGLE_SERVICES_JSON" > app/google-services.json
+          python3 scripts/verify-release-config.py
 
       - name: Verify versionName in app/version.properties was bumped above all v* tags
         id: ver
@@ -147,18 +161,14 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Provision release keystore and optional google-services.json
+      - name: Provision release keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          FIREBASE_GOOGLE_SERVICES_JSON: ${{ secrets.FIREBASE_GOOGLE_SERVICES_JSON }}
         shell: bash
         run: |
           keystore_path="$RUNNER_TEMP/release.jks"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore_path"
           echo "ANDROID_KEYSTORE_PATH=$keystore_path" >> "$GITHUB_ENV"
-          if [[ -n "$FIREBASE_GOOGLE_SERVICES_JSON" ]]; then
-            printf '%s' "$FIREBASE_GOOGLE_SERVICES_JSON" > app/google-services.json
-          fi
 
       - name: Build signed Release AAB & check size (< 15 MiB)
         env:
@@ -167,13 +177,13 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          BILLING_PRODUCT_ID: ${{ vars.BILLING_PRODUCT_ID }}
-          BILLING_PUBLIC_KEY: ${{ vars.BILLING_PUBLIC_KEY }}
-          FEEDBACK_RELAY_URL: ${{ vars.FEEDBACK_RELAY_URL }}
         run: |
           ./gradlew bundleRelease --console=plain
           aab=$(find app/build/outputs/bundle/release -name '*.aab' | head -n 1)
+          python3 scripts/verify-release-config.py "$aab"
           python3 scripts/check-artifact-size.py --artifact "$aab" --max-mb 15.0
+          mkdir "$RUNNER_TEMP/verified-bundle"
+          cp "$aab" "$RUNNER_TEMP/verified-bundle/"
 
       - name: Upload AAB (and updated screenshots) to Play Closed Testing
         env:
@@ -182,9 +192,9 @@ jobs:
           ANDROID_PUBLISHER_CREDENTIALS: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: |
           if [[ "${{ steps.screenshots.outputs.graphics_changed }}" == "true" ]]; then
-            ./gradlew publishReleaseListing publishReleaseBundle --track alpha --console=plain
+            ./gradlew publishReleaseListing publishReleaseBundle --artifact-dir "$RUNNER_TEMP/verified-bundle" --track alpha --no-configuration-cache --console=plain
           else
-            ./gradlew publishReleaseBundle --track alpha --console=plain
+            ./gradlew publishReleaseBundle --artifact-dir "$RUNNER_TEMP/verified-bundle" --track alpha --no-configuration-cache --console=plain
           fi
 
       - name: Tag and create GitHub Release

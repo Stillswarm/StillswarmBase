@@ -10,6 +10,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.compose.material.icons.core)
     api(platform(libs.androidx.compose.bom))
     api(libs.androidx.compose.material3)

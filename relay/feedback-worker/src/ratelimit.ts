@@ -74,6 +74,7 @@ export const LIMITS = {
   // Per-app fairness caps (keyed by verified firebaseAppId):
   appPerHour: 60,
   appPerDay: 250,
+  screenshotsPerDay: 100,
   // Global GitHub App installation secondary-rate-limit protection (< 80/min & < 500/hr):
   githubGlobalPerMinute: 30,
   githubGlobalPerHour: 300,
@@ -119,22 +120,30 @@ export async function enforceClientRateLimit(
   ip: string,
   clientId: string | null,
   nowMs: number,
+  scope: "text" | "image" = "text",
 ): Promise<number | null> {
   const hour = Math.floor(nowMs / 3_600_000);
   const day = Math.floor(nowMs / 86_400_000);
   const retryHour = Math.max(1, HOUR - Math.floor((nowMs / 1000) % HOUR));
   const retryDay = Math.max(1, DAY - Math.floor((nowMs / 1000) % DAY));
-  const ipKey = await shortHash(`ip:${ip}`);
+  const prefix = scope === "image" ? "image:" : "";
+  const ipKey = await shortHash(`${prefix}ip:${ip}`);
   if (!(await bump(kv, `rl:ip:${ipKey}:${hour}`, LIMITS.ipPerHour, 2 * HOUR))) return retryHour;
   if (!(await bump(kv, `rl:ipd:${ipKey}:${day}`, LIMITS.ipPerDay, 2 * DAY))) return retryDay;
 
   const trimmedClient = clientId?.trim() ?? "";
   if (trimmedClient.length >= 8 && trimmedClient.length <= 128) {
-    const cidKey = await shortHash(`cid:${trimmedClient}`);
+    const cidKey = await shortHash(`${prefix}cid:${trimmedClient}`);
     if (!(await bump(kv, `rl:cid:${cidKey}:${hour}`, LIMITS.clientPerHour, 2 * HOUR))) return retryHour;
     if (!(await bump(kv, `rl:cidd:${cidKey}:${day}`, LIMITS.clientPerDay, 2 * DAY))) return retryDay;
   }
   return null;
+}
+
+// Shared across apps to bound transformation spend. KV quotas are best-effort.
+export async function allowScreenshot(kv: KV, nowMs: number): Promise<boolean> {
+  const day = Math.floor(nowMs / 86_400_000);
+  return bump(kv, "rl:shots:" + day, LIMITS.screenshotsPerDay, 2 * DAY);
 }
 
 /**

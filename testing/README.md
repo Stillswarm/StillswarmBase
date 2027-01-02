@@ -21,3 +21,5 @@ production feature gate. Its price is labelled simulated.
 `FakeFeedbackTransport` / `FakeAttestationTokenProvider` fake the feedback relay; `RecordingTelemetry` is also a `BreadcrumbProvider`.
 
 `FakeReviewLauncher` and `FakeStoreListingOpener` fake Play In-App Review launches and explicit Play Store listing opens, recording invocation counts (and opened package names) with `reset()` support.
+
+Set `FakeFeedbackTransport.screenshotOutcome` to simulate screenshot support and inspect `uploadCount`. The fake never records image bytes.

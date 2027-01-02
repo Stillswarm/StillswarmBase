@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -20,7 +21,7 @@ class CreateShellAppTest(unittest.TestCase):
             for bad_pkg in ("InvalidPkg", "com.stillswarm.base.foo", "com.stillswarm.starter"):
                 result = subprocess.run(
                     [
-                        "bash",
+                        shutil.which("bash") or "bash",
                         str(GENERATOR),
                         "--name",
                         "Bad App",
@@ -40,7 +41,7 @@ class CreateShellAppTest(unittest.TestCase):
             out = Path(tmp) / "FocusTimer"
             result = subprocess.run(
                 [
-                    "bash",
+                    shutil.which("bash") or "bash",
                     str(GENERATOR),
                     "--name",
                     "Focus Timer",
@@ -89,6 +90,18 @@ class CreateShellAppTest(unittest.TestCase):
                 self.assertNotIn("Theme.StillswarmStarter", text, f"Leftover theme in {path}")
 
             build_text = (out / "app" / "build.gradle.kts").read_text(encoding="utf-8")
+            for variant in ("debug", "release"):
+                provider = out / f"app/src/{variant}/java/com/stillswarm/focustimer/di/AppCheckProvider.kt"
+                self.assertTrue(provider.is_file())
+                self.assertEqual("DebugAppCheckProviderFactory" in provider.read_text(), variant == "debug")
+            self.assertIn("libs.plugins.play.publisher", build_text)
+            workflow = (out / ".github/workflows/release.yml").read_text()
+            self.assertEqual(workflow.count("id: screenshots"), 1)
+            self.assertIn('python3 scripts/verify-release-config.py "$aab"', workflow)
+            self.assertIn('publishReleaseBundle --artifact-dir "$RUNNER_TEMP/verified-bundle"', workflow)
+            self.assertIn("FEEDBACK_RELAY_URL:", workflow)
+            self.assertIn("com.stillswarm.focustimer", (out / "scripts/verify-release-config.py").read_text())
+            self.assertTrue((out / "scripts/test-release-config.py").is_file())
             self.assertIn('applicationId = "com.stillswarm.focustimer"', build_text)
             self.assertIn('com.stillswarm.base:foundation-app-shell:$foundationVersion', build_text)
             self.assertNotIn('project(":libraries:', build_text)

@@ -8,7 +8,8 @@ import {
   recordIdempotency,
   type RegistryEntry,
 } from "./ratelimit";
-import { MAX_BODY_BYTES, parseFeedback, utf8ByteLength } from "./schema";
+import { MAX_JPEG_BYTES, issueGrant, readLimited, uploadScreenshot, screenshotsEnabled } from "./screenshots";
+import { MAX_BODY_BYTES, parseFeedback } from "./schema";
 import type { Deps, Env } from "./types";
 
 const json = (status: number, body: unknown, headers: Record<string, string> = {}): Response =>
@@ -27,7 +28,11 @@ export function createHandler(deps: Deps) {
   return async function handle(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === "/healthz" && request.method === "GET") return new Response("OK", { status: 200 });
-    if (url.pathname !== "/v1/feedback" || request.method !== "POST") return err(404, "not_found");
+    const attachment = url.pathname === "/v1/feedback/screenshots";
+    if (attachment && request.method === "GET") {
+      return new Response(null, { status: screenshotsEnabled(env) && env.FEEDBACK_DISABLED !== "true" ? 204 : 404, headers: { "Cache-Control": "no-store" } });
+    }
+    if ((!attachment && url.pathname !== "/v1/feedback") || request.method !== "POST") return err(404, "not_found");
 
     // 0. Kill switch (incident circuit breaker — 503 causes clients to queue offline).
     if (env.FEEDBACK_DISABLED === "true") {
@@ -36,14 +41,17 @@ export function createHandler(deps: Deps) {
 
     // 1. Body size cap (cheap header check + actual UTF-8 byte check).
     const declared = Number(request.headers.get("Content-Length") ?? "0");
-    if (declared > MAX_BODY_BYTES) return err(413, "payload_too_large");
-    const rawBody = await request.text();
-    if (utf8ByteLength(rawBody) > MAX_BODY_BYTES) return err(413, "payload_too_large");
+    if (declared > (attachment ? MAX_JPEG_BYTES : MAX_BODY_BYTES)) return err(413, "payload_too_large");
+    if (attachment && !screenshotsEnabled(env)) return err(503, "screenshots_disabled");
+    if (attachment && request.headers.get("Content-Type") !== "image/jpeg") return err(415, "expected_jpeg");
+    // Retain early size rejection for the original text-only endpoint.
+    const textBytes = attachment ? undefined : await readLimited(request, MAX_BODY_BYTES);
+    if (textBytes === null) return err(413, "payload_too_large");
 
     // 2. Pre-auth client rate limit (hashed IP + optional hashed X-Feedback-Client-Id).
     const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
     const clientId = request.headers.get("X-Feedback-Client-Id");
-    const clientRetry = await enforceClientRateLimit(env.FEEDBACK_KV, ip, clientId, deps.now());
+    const clientRetry = await enforceClientRateLimit(env.FEEDBACK_KV, ip, clientId, deps.now(), attachment ? "image" : "text");
     if (clientRetry !== null) {
       return err(429, "rate_limited", { retryAfterSeconds: clientRetry }, { "Retry-After": String(clientRetry) });
     }
@@ -54,12 +62,18 @@ export function createHandler(deps: Deps) {
     if (token) {
       app = await appCheck.verifyAndResolveApp(token, env);
       if (!app) return err(401, "invalid_attestation");
-    } else if (env.ALLOW_UNATTESTED_DEV !== "true") {
+    } else if (attachment || env.ALLOW_UNATTESTED_DEV !== "true") {
       return err(401, "missing_attestation");
     }
 
-    // 4. Schema validation.
-    const parsed = parseFeedback(rawBody);
+    // No path from the image handler to GitHub issue creation.
+    if (attachment) {
+      if (!app) return err(401, "missing_attestation");
+      const result = await uploadScreenshot(request, env, app, deps.now());
+      console.log("feedback_screenshot", result.status);
+      return result;
+    }
+    const parsed = parseFeedback(new TextDecoder().decode(textBytes));
     if (!parsed.ok) return err(parsed.status, parsed.error);
     const p = parsed.value;
 
@@ -84,16 +98,30 @@ export function createHandler(deps: Deps) {
       return err(429, "rate_limited", { retryAfterSeconds: quotaRetry }, { "Retry-After": String(quotaRetry) });
     }
 
-    // 7. Create GitHub Issue & record idempotency.
     let issueNumber: number;
     try {
       issueNumber = await github.createIssue(env, app, p);
-    } catch (e) {
-      console.error("feedback_relay_upstream_error", e instanceof Error ? e.message : "unknown");
+    } catch {
+      console.error("feedback_relay_upstream_error");
       return err(502, "upstream_error");
     }
-    await recordIdempotency(env.FEEDBACK_KV, app.firebaseAppId, p.idempotencyKey, issueNumber);
-    return json(201, { status: "created", issueNumber });
+    // Never encourage a second submission after GitHub accepted the text.
+    try {
+      await recordIdempotency(env.FEEDBACK_KV, app.firebaseAppId, p.idempotencyKey, issueNumber);
+    } catch {
+      console.error("feedback_dedupe_write_failed");
+      return json(201, { status: "created", issueNumber });
+    }
+    let screenshotGrant: string | undefined;
+    if (token && p.category === "bug" && request.headers.get("X-Feedback-Screenshot") === "v2" &&
+        clientId && /^[a-zA-Z0-9-]{8,128}$/.test(clientId) && screenshotsEnabled(env)) {
+      try {
+        screenshotGrant = await issueGrant(env, app, clientId, p.idempotencyKey, issueNumber, deps.now());
+      } catch {
+        console.error("feedback_grant_unavailable");
+      }
+    }
+    return json(201, { status: "created", issueNumber, screenshotGrant }, { "Cache-Control": "no-store" });
   };
 }
 

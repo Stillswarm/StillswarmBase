@@ -141,6 +141,124 @@ async function setup(registryOver: Record<string, unknown> = {}) {
   };
 }
 
+describe("private screenshots", () => {
+  async function fixture() {
+    const t = await setup();
+    const stored = new Map<string, number>();
+    t.env.SCREENSHOTS_ENABLED = "true";
+    t.env.SCREENSHOT_SIGNING_SECRET = crypto.randomUUID();
+    t.env.SCREENSHOTS = {
+      head: async (key: string) => stored.has(key) ? {} : null,
+      put: async (key: string, data: ArrayBuffer, options: R2PutOptions) => {
+        if (stored.has(key) || (options.onlyIf as R2Conditional).etagDoesNotMatch !== "*") return null;
+        stored.set(key, data.byteLength);
+        return {};
+      },
+    } as unknown as R2Bucket;
+    t.env.IMAGES = {
+      info: async () => ({ format: "image/jpeg", width: 1080, height: 2048 }),
+      input: () => ({ output: async () => ({ response: () => new Response(new Uint8Array([255, 216, 255, 224, 0, 3, 0, 255, 217])) }) }),
+    } as unknown as ImagesBinding;
+    const url = "https://relay.test/v1/feedback/screenshots";
+    const report = payload();
+    const headers = { "X-Firebase-AppCheck": await t.token(), "X-Feedback-Client-Id": "test-installation" };
+    const send = async (body = report) =>
+      (await t.post(body, { ...headers, "X-Feedback-Screenshot": "v2" })).json() as Promise<{
+        screenshotGrant?: string; issueNumber: number; status: string;
+      }>;
+    const upload = (grant: string, extra = {}, image = new Uint8Array([255, 216, 255, 0, 255, 217])) =>
+      t.handle(new Request(url, {
+        method: "POST", body: image,
+        headers: { ...headers, "X-Screenshot-Grant": grant, "Idempotency-Key": report.idempotencyKey,
+          "Content-Type": "image/jpeg", ...extra },
+      }), t.env);
+    return { ...t, send, upload, stored, report, headers, capability: () => t.handle(new Request(url), t.env) };
+  }
+
+  it("creates the issue first and stores only one re-encoded image privately", async () => {
+    const t = await fixture();
+    expect((await t.capability()).status).toBe(204);
+    const { screenshotGrant, issueNumber } = await t.send();
+    expect(issueNumber).toBe(101);
+    expect(t.issues).toHaveLength(1);
+    expect(t.stored.size).toBe(0);
+    expect((await t.send()).screenshotGrant).toBeUndefined();
+    expect((await t.upload(screenshotGrant!)).status).toBe(201);
+    expect((await t.upload(screenshotGrant!)).status).toBe(409);
+    expect([...t.stored.values()]).toEqual([9]);
+    expect([...t.stored.keys()][0]).toMatch(/^bugs[/]Stillswarm[/]StarterApp[/]101[/].+[.]jpg$/);
+    expect(JSON.stringify(t.issues)).not.toContain(screenshotGrant);
+    expect(t.issues).toHaveLength(1);
+  });
+
+  it("never requires screenshot support to accept valid text", async () => {
+    const t = await fixture();
+    expect((await t.send(payload({ category: "ux" }))).screenshotGrant).toBeUndefined();
+    t.env.SCREENSHOTS_ENABLED = "false";
+    expect((await t.capability()).status).toBe(404);
+    expect((await t.send()).issueNumber).toBe(102);
+    t.env.SCREENSHOTS_ENABLED = "true";
+    t.env.SCREENSHOT_SIGNING_SECRET = "";
+    expect((await t.send(payload())).screenshotGrant).toBeUndefined();
+    t.env.IMAGES = undefined;
+    expect((await t.capability()).status).toBe(404);
+    expect(t.issues).toHaveLength(3);
+  });
+
+  it("binds a short-lived grant to the app, report and installation", async () => {
+    const t = await fixture();
+    const grant = (await t.send()).screenshotGrant!;
+    expect((await t.upload(grant, { "X-Firebase-AppCheck": await t.token(OTHER_APP_ID) })).status).toBe(403);
+    expect((await t.upload(grant, { "Idempotency-Key": crypto.randomUUID() })).status).toBe(403);
+    expect((await t.upload(grant, { "X-Feedback-Client-Id": "another-install" })).status).toBe(403);
+    t.env.ALLOW_UNATTESTED_DEV = "true";
+    expect((await t.upload(grant, { "X-Firebase-AppCheck": "" })).status).toBe(401);
+    t.setNow(T0 + 91000);
+    expect((await t.upload(grant)).status).toBe(403);
+    expect(t.stored.size).toBe(0);
+  });
+
+  it("rejects oversized, malformed and disguised uploads without affecting text", async () => {
+    const t = await fixture();
+    const grant = (await t.send()).screenshotGrant!;
+    expect((await t.upload(grant, {}, new Uint8Array(1048577))).status).toBe(413);
+    expect((await t.upload(grant, {}, new Uint8Array(12))).status).toBe(422);
+    t.env.IMAGES!.info = async () => ({ width: 2049, height: 1, fileSize: 50, format: "image/jpeg" });
+    expect((await t.upload(grant)).status).toBe(422);
+    t.env.IMAGES!.info = async () => ({ format: "image/svg+xml" });
+    expect((await t.upload(grant)).status).toBe(422);
+    expect(t.stored.size).toBe(0);
+    expect(t.issues).toHaveLength(1);
+  });
+
+  it("does not store encoder error bodies or images containing private metadata", async () => {
+    const t = await fixture();
+    const grant = (await t.send()).screenshotGrant!;
+    for (const response of [
+      new Response("failed", { status: 503 }),
+      new Response("not a JPEG"),
+      new Response(new Uint8Array([255, 216, 255, 225, 0, 3, 0, 255, 217])),
+    ]) {
+      t.env.IMAGES!.input = (() => ({ output: async () => ({ response: () => response }) })) as unknown as ImagesBinding["input"];
+      expect((await t.upload(grant)).status).toBe(422);
+    }
+    expect(t.stored.size).toBe(0);
+    expect(t.issues).toHaveLength(1);
+  });
+
+  it("keeps one issue through storage, quota and kill-switch failures", async () => {
+    const t = await fixture();
+    const grant = (await t.send()).screenshotGrant!;
+    t.env.SCREENSHOTS!.put = async () => { throw new Error("storage unavailable"); };
+    expect((await t.upload(grant)).status).toBe(503);
+    await t.kv.put("rl:shots:" + Math.floor(T0 / 86400000), String(LIMITS.screenshotsPerDay));
+    expect((await t.upload(grant)).status).toBe(429);
+    t.env.FEEDBACK_DISABLED = "true";
+    expect((await t.upload(grant)).status).toBe(503);
+    expect(t.issues).toHaveLength(1);
+  });
+});
+
 describe("relay", () => {
   it("healthz", async () => {
     const t = await setup();

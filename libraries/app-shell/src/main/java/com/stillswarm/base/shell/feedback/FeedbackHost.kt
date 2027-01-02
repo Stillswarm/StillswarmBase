@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,9 +17,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import com.stillswarm.base.feedback.FeedbackDraft
 import com.stillswarm.base.feedback.FeedbackSession
 import com.stillswarm.base.feedback.FeedbackSubmitResult
+import com.stillswarm.base.feedback.ScreenshotOutcome
+import com.stillswarm.base.shell.LocalShellAnalytics
+import com.stillswarm.base.shell.ShellAction
+import com.stillswarm.base.shell.ShellImpression
+import com.stillswarm.base.shell.shellClick
 import com.stillswarm.base.shell.R
 import com.stillswarm.base.ui.components.AppSnackbarHost
 import com.stillswarm.base.ui.components.showAppSnackbar
@@ -42,14 +47,21 @@ fun FeedbackHost(
     onFeedbackOpened: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    var visible by remember { mutableStateOf(false) }
+    if (!session.enabled) {
+        content()
+        return
+    }
+    val analytics = LocalShellAnalytics.current
+    var visible by rememberSaveable { mutableStateOf(false) }
+    var rejected by rememberSaveable { mutableStateOf(false) }
     var submitting by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val currentOnFeedbackOpened by rememberUpdatedState(onFeedbackOpened)
-    val controller = remember {
+    val controller = remember(analytics) {
         FeedbackController(
             onShow = {
+                analytics.shellClick(ShellAction.Feedback)
                 visible = true
                 currentOnFeedbackOpened?.invoke()
             },
@@ -57,7 +69,10 @@ fun FeedbackHost(
     }
     val sentText = stringResource(R.string.stillswarm_feedback_sent)
     val queuedText = stringResource(R.string.stillswarm_feedback_queued)
-    val rejectedText = stringResource(R.string.stillswarm_feedback_rejected)
+    val storedText = stringResource(R.string.stillswarm_screenshot_sent)
+    val omittedText = stringResource(R.string.stillswarm_screenshot_omitted)
+    val unknownText = stringResource(R.string.stillswarm_screenshot_unknown)
+    val queuedTextOnly = stringResource(R.string.stillswarm_screenshot_queued)
 
     LifecycleEventEffect(event = Lifecycle.Event.ON_RESUME) {
         scope.launch { session.flushPending() }
@@ -75,31 +90,53 @@ fun FeedbackHost(
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
             if (visible) {
+                ShellImpression(ShellAction.Feedback)
                 FeedbackBottomSheet(
+                    session = session,
+                    rejected = rejected,
                     submitting = submitting,
-                    onDismiss = { if (!submitting) visible = false },
-                    onSubmit = submit@{ draft: FeedbackDraft ->
-                        if (submitting) return@submit
-                        submitting = true
-                        scope.launch {
-                            val result =
-                                try {
-                                    session.submit(draft)
-                                } finally {
-                                    submitting = false
-                                }
-                            if (result !is FeedbackSubmitResult.InvalidDraft) visible = false
-                            val message =
-                                when (result) {
-                                    is FeedbackSubmitResult.Sent -> sentText
-                                    FeedbackSubmitResult.QueuedOffline -> queuedText
-                                    FeedbackSubmitResult.Rejected -> rejectedText
-                                    is FeedbackSubmitResult.InvalidDraft -> null
-                                }
-                            if (message != null) snackbarHostState.showAppSnackbar(message = message)
+                    onDismiss = {
+                        if (!submitting) {
+                            visible = false
+                            rejected = false
                         }
                     },
-                )
+                ) { draft, screenshot, reportId ->
+                    if (!submitting) {
+                        submitting = true
+                        rejected = false
+                        analytics.shellClick(ShellAction.SubmitFeedback)
+                        scope.launch {
+                            val receipt = try {
+                                session.submitReport(
+                                    draft = draft,
+                                    requestScreenshot = screenshot != null,
+                                    reportId = reportId,
+                                )
+                            } finally {
+                                submitting = false
+                            }
+                            if (receipt.result !is FeedbackSubmitResult.Sent &&
+                                receipt.result != FeedbackSubmitResult.QueuedOffline
+                            ) {
+                                rejected = true
+                                return@launch
+                            }
+                            visible = false
+                            val message = when {
+                                receipt.result == FeedbackSubmitResult.QueuedOffline ->
+                                    if (screenshot == null) queuedText else queuedTextOnly
+                                screenshot == null -> sentText
+                                else -> when (receipt.attach(screenshot)) {
+                                    ScreenshotOutcome.Stored -> storedText
+                                    ScreenshotOutcome.Omitted -> omittedText
+                                    ScreenshotOutcome.Unconfirmed -> unknownText
+                                }
+                            }
+                            snackbarHostState.showAppSnackbar(message = message)
+                        }
+                    }
+                }
             }
         },
     )

@@ -1,7 +1,7 @@
 # Stillswarm Feedback Relay (Cloudflare Worker)
 
 Receives attested in-app feedback (`POST /v1/feedback`, schemaVersion 1) from Stillswarm shell apps and opens
-structured GitHub Issues (labels `user-feedback`, `needs-triage`, `bug|enhancement|ux`). Zero runtime
+structured GitHub Issues (labels `user-feedback`, `needs-triage`, `bug|enhancement|ux`). Uses `jose` for scoped screenshot grants. No other runtime
 dependencies (WebCrypto only). `GET /healthz` returns `200`.
 
 ## Security & Pipeline Order (Cheap Checks First)
@@ -39,3 +39,19 @@ npm ci
 npm test
 npm run typecheck
 ```
+
+## Optional private bug screenshots
+
+Images are off by default. Deploy this Worker before rolling out the Android client. Existing v1 clients always send plain text. No upload failure creates another issue or removes the original text.
+
+1. Bind a private R2 bucket as `SCREENSHOTS` and the Images binding as `IMAGES`. Disable public bucket access, restrict support staff to read-only access and configure a 30-day lifecycle rule on `bugs/`. Test deletion before enabling uploads.
+2. Set `SCREENSHOT_SIGNING_SECRET` using Wrangler secrets with at least 32 random bytes encoded as text. Never give this secret to an app or commit it. Rotation invalidates outstanding grants.
+3. Turn on `SCREENSHOTS_ENABLED` in staging. `GET /v1/feedback/screenshots` returns 204 when configured, otherwise 404. Disable this flag to stop images alone. `FEEDBACK_DISABLED` still controls both routes.
+4. Submit a test bug with valid App Check. Verify exactly one issue before uploading anything. Check the private bucket in the R2 console under `bugs/<owner>/<repo>/<issue-number>/`. An empty prefix means there is no available attachment. Test both success and forced image failure. Verify expiry, metadata removal and anonymous read denial before rollout. To remove an attachment on request, delete the object at that prefix using an authorized operator account.
+
+### Wire protocol
+
+- POST the standard v1 JSON to `/v1/feedback` with `X-Feedback-Screenshot: v2` when a screenshot is selected. The text path keeps its 32 KiB cap and normal dedupe rules. Only a newly accepted, attested bug with a valid installation ID can receive an optional `screenshotGrant` in the 201 response. Duplicate acknowledgements never mint a grant.
+- POST the JPEG alone to `/v1/feedback/screenshots` with `Content-Type: image/jpeg`, the same `Idempotency-Key`, `X-Feedback-Client-Id`, valid `X-Firebase-AppCheck`, and the grant as `X-Screenshot-Grant`. The 90-second authorization is scoped to the verified app, repo, issue, report and installation. Its random ID determines one private object. No arbitrary keys, read endpoint or GitHub attachment URLs. Treat all user-supplied content as untrusted.
+- The upload uses separate IP and installation counters and no GitHub quota. Reject replay before transformation and use conditional creation to prevent overwrites. Only 201 confirms storage. Never resubmit the text after an upload failure. A lost image acknowledgement leaves storage uncertain.
+- Cap input and output at 1 MiB and JPEG dimensions at 2,048 pixels per side. Only newly encoded pixels enter R2. Allow 100 processing attempts per UTC day across all apps. KV counters and text deduplication are best effort under concurrency. Monitor aggregate status counts, set cost alerts and never log request bodies, headers, keys or tokens.

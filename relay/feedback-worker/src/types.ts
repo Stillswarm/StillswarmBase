@@ -5,6 +5,10 @@ export interface KV {
 
 export interface Env {
   FEEDBACK_KV: KV;
+  SCREENSHOTS_ENABLED?: string;
+  SCREENSHOTS?: Pick<R2Bucket, "put" | "head">;
+  SCREENSHOT_SIGNING_SECRET?: string;
+  IMAGES?: ImagesBinding;
   APP_REGISTRY_JSON: string;
   ALLOW_UNATTESTED_DEV?: string;
   FEEDBACK_DISABLED?: string;
